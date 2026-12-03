@@ -66,11 +66,11 @@ export function ResearchHeader({
 
   return (
     <Section titleAs="h1" title={t.title} lead={t.lead} spacing="tight">
-      <dl className="grid gap-x-10 gap-y-4 border-y border-line py-5 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {facts.map(([label, value]) => (
-          <div key={label} className="flex flex-col gap-1">
+          <div key={label} className="flex min-w-0 flex-col gap-2 rounded-card border border-line bg-surface p-4 transition-[border-color,box-shadow] duration-200 hover:border-ink hover:shadow-sm sm:p-5">
             <dt className="text-caption text-muted">{label}</dt>
-            <dd className="font-mono text-label text-ink">{value}</dd>
+            <dd className="break-words font-mono text-label font-semibold text-ink">{value}</dd>
           </div>
         ))}
       </dl>

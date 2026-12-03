@@ -1,0 +1,23 @@
+[
+  {
+    "route": "/",
+    "domContentLoadedMs": 2971.1000000089407,
+    "loadMs": 4703.100000008941,
+    "mainCount": 1,
+    "unlabelledButtons": 0
+  },
+  {
+    "route": "/studio",
+    "domContentLoadedMs": 359.09999999403954,
+    "loadMs": 1253.5999999940395,
+    "mainCount": 1,
+    "unlabelledButtons": 0
+  },
+  {
+    "route": "/learn",
+    "domContentLoadedMs": 503,
+    "loadMs": 545.7999999970198,
+    "mainCount": 1,
+    "unlabelledButtons": 0
+  }
+]

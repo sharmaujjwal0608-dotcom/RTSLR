@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <radialGradient id="aura"><stop stop-color="#16caff" stop-opacity=".78"/><stop offset=".55" stop-color="#13baff" stop-opacity=".33"/><stop offset="1" stop-color="#009dff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="22" cy="21" r="21" fill="url(#aura)"/>
+  <path d="M11 10 33 17.5Q34.8 18.2 33 19L23.8 22 20.7 31.5Q20 33.3 19.1 31.5Z" fill="#030409" stroke="#fff" stroke-width="3.7" stroke-linejoin="round"/>
+</svg>

@@ -41,6 +41,7 @@ export type UseHandTrackingResult = {
   startSimulator: (options?: Partial<SimulatorOptions>) => void;
   /** Changes pose / two hands / paused while the simulator runs. */
   setSimulatorOptions: (patch: Partial<SimulatorOptions>) => void;
+  setOverlayLabelProvider: (provider: OverlayLabelProvider | null) => void;
   stop: () => void;
   /** Switches front/rear camera when `state.canFlip`. Call from a user gesture. */
   flip: () => Promise<void>;
@@ -90,6 +91,7 @@ export function useHandTracking(options: UseHandTrackingOptions = {}): UseHandTr
     startCamera,
     startSimulator,
     setSimulatorOptions: engine.setSimulatorOptions,
+    setOverlayLabelProvider: engine.setOverlayLabelProvider,
     stop: engine.stop,
     flip: engine.flip,
     resume: engine.resume,

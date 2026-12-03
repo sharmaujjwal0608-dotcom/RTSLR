@@ -18,16 +18,17 @@ import {
   GroundShadow,
   Ribbons,
   SceneMotionContext,
-  Solids,
   type SceneMaterials,
   type SceneMotion,
 } from "./Forms";
-import { Hand } from "./Hand";
+import { Hand, PointCloudHand } from "./Hand";
 import { useParallax } from "./hooks";
 
 export interface HeroSceneProps {
   /** Run the render loop. Pass false while off-screen or while the tab is hidden. */
   active: boolean;
+  handOnly?: boolean;
+
   /** Render one still frame in the final pose and never animate. */
   reducedMotion: boolean;
   /** Called once, after the first frame has been drawn. */
@@ -55,8 +56,8 @@ function useSceneMaterials(): SceneMaterials {
         sheenRoughness: 0.6,
         sheenColor: "#ffe6cf",
       }),
-      ivoryLight: new MeshPhysicalMaterial({
-        color: PALETTE.ivoryLight,
+      teal: new MeshPhysicalMaterial({
+        color: PALETTE.teal,
         roughness: 0.4,
         metalness: 0,
         clearcoat: 0.35,
@@ -69,7 +70,6 @@ function useSceneMaterials(): SceneMaterials {
         clearcoat: 0.2,
         clearcoatRoughness: 0.55,
       }),
-      ink: new MeshStandardMaterial({ color: PALETTE.ink, roughness: 0.45, metalness: 0 }),
       chipSide: new MeshStandardMaterial({ color: PALETTE.chipEdge, roughness: 0.7, metalness: 0 }),
     }),
     [],
@@ -148,11 +148,13 @@ function Rig({
   onReady,
   children,
   ground,
+
 }: {
   reducedMotion: boolean;
   onReady?: () => void;
   children: ReactNode;
   ground: ReactNode;
+
 }) {
   const sway = useRef<Group>(null);
   const time = useRef(0);
@@ -177,7 +179,11 @@ function Rig({
       onReady?.();
     }
     const group = sway.current;
-    if (!group || reducedMotion) return;
+    if (!group) return;
+    if (reducedMotion) {
+      group.rotation.set(0, 0, 0);
+      return;
+    }
 
     // Clamp so a paused loop (off-screen, hidden tab) resumes without a jump.
     const dt = Math.min(delta, 0.05);
@@ -207,8 +213,15 @@ function Rig({
   );
 }
 
-function Composition({ reducedMotion, onReady }: { reducedMotion: boolean; onReady?: () => void }) {
+function Composition({ reducedMotion, onReady, handOnly }: Pick<HeroSceneProps, "reducedMotion" | "onReady" | "handOnly">) {
   const materials = useSceneMaterials();
+  if (handOnly) {
+    return (
+      <Rig reducedMotion={reducedMotion} onReady={onReady} ground={null}>
+        <PointCloudHand />
+      </Rig>
+    );
+  }
   return (
     <>
       <Lighting />
@@ -220,14 +233,13 @@ function Composition({ reducedMotion, onReady }: { reducedMotion: boolean; onRea
           scale={HAND_POSE.scale}
         />
         <Ribbons materials={materials} />
-        <Solids materials={materials} />
         <Chips materials={materials} />
       </Rig>
     </>
   );
 }
 
-export default function HeroScene({ active, reducedMotion, onReady, onContextLost }: HeroSceneProps) {
+export default function HeroScene({ active, handOnly, reducedMotion, onReady, onContextLost }: HeroSceneProps) {
   const lostHandler = useRef(onContextLost);
   useEffect(() => {
     lostHandler.current = onContextLost;
@@ -264,7 +276,7 @@ export default function HeroScene({ active, reducedMotion, onReady, onContextLos
         );
       }}
     >
-      <Composition reducedMotion={reducedMotion} onReady={onReady} />
+      <Composition handOnly={handOnly} reducedMotion={reducedMotion} onReady={onReady} />
     </Canvas>
   );
 }

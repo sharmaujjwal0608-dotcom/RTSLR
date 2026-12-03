@@ -1,0 +1,100 @@
+{
+  "snapshot": {
+    "id": "n34wm8sb3x",
+    "version": 1,
+    "name": "ISL Hand Gesture Dataset",
+    "description": "The custom Indian Sign Language (ISL) dataset comprises 26 unique signs, collected using an RGB camera. Each sign class in the dataset is represented by a total of 550 images, providing a comprehensive and balanced representation of the gestures. The dataset serves as a valuable resource for training and evaluating machine learning models for sign language recognition tasks, offering a diverse range of visual data to support the development of accurate and robust sign language recognition systems.",
+    "doi": "10.17632/n34wm8sb3x.1",
+    "publish_date": "2024-05-15T07:31:43.254Z",
+    "last_modification_date": "2024-05-15T06:22:13.376Z",
+    "is_confidential": false,
+    "customer": {
+      "id": "7377952c-6404-4428-bbfc-77242cfc301e",
+      "name": "Mendeley Guests"
+    },
+    "owner": {
+      "id": "9665766e-faab-4adf-8f8f-478ea86272fb",
+      "first_name": "Sougatamoy",
+      "last_name": "Biswas",
+      "display_name": "Sougatamoy Biswas",
+      "$ref": "/profiles/9665766e-faab-4adf-8f8f-478ea86272fb",
+      "profile": {
+        "id": "9665766e-faab-4adf-8f8f-478ea86272fb",
+        "$ref": "/profiles/9665766e-faab-4adf-8f8f-478ea86272fb"
+      }
+    },
+    "categories": [
+      {
+        "id": "data.elsevier.com/vocabulary/OmniScience/Concept-500091799",
+        "label": "Gesture Recognition"
+      }
+    ],
+    "licence": {
+      "id": "01d9c749-3c4d-4431-9df3-620b2dcfe144",
+      "short_name": "CC BY 4.0",
+      "full_name": "Creative Commons Attribution 4.0 International",
+      "description": "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset. Note that further permission may be required for any content within the dataset that is identified as belonging to a third party.",
+      "url": "http://creativecommons.org/licenses/by/4.0",
+      "category": "Creative",
+      "customer_id": null
+    },
+    "institutions": [
+      {
+        "id": "6b6cc8e4-106d-5e65-865d-88e6ed38f5ac",
+        "name": "National Institute of Technology Rourkela Department of Computer Science and Engineering",
+        "url": "nitrkl.ac.in",
+        "location": {
+          "name": "Rourkela",
+          "country": "IN",
+          "country_code": "IN",
+          "country_subdivision": "Orissa"
+        }
+      }
+    ],
+    "funders": [
+      {
+        "grant_id": null,
+        "identity": "https://ror.org/03ffdsr55",
+        "name": "Science and Engineering Research Board",
+        "parent_name": null,
+        "location": "India",
+        "subdivision_location": "Delhi"
+      }
+    ],
+    "organisational_unit_names": [],
+    "contributors": [
+      {
+        "id": "9665766e-faab-4adf-8f8f-478ea86272fb",
+        "first_name": "Sougatamoy",
+        "last_name": "Biswas",
+        "$ref": "/profiles/9665766e-faab-4adf-8f8f-478ea86272fb",
+        "profile": {
+          "id": "9665766e-faab-4adf-8f8f-478ea86272fb",
+          "$ref": "/profiles/9665766e-faab-4adf-8f8f-478ea86272fb"
+        }
+      }
+    ],
+    "related_links": [],
+    "custom_metadata": {},
+    "is_metadata_only": false
+  },
+  "files": [
+    {
+      "filename": "ISL custom Data.rar",
+      "id": "6326c1dd-1775-4bfd-829f-e80782e92675",
+      "content_details": {
+        "id": "a405c271-1c42-40b9-8ba5-7910f3ba098e",
+        "sha256_hash": "2c0197e3eed37dfa4963bea1290fb405e31fa63986cbe17dafa83c9fca4a8f82",
+        "content_type": "application/octet-stream",
+        "size": 611559893,
+        "created_date": "2024-05-15T06:22:13.438Z",
+        "download_url": "https://data.mendeley.com/public-files/datasets/n34wm8sb3x/files/6326c1dd-1775-4bfd-829f-e80782e92675/file_downloaded",
+        "view_url": "https://data.mendeley.com/public-files/datasets/n34wm8sb3x/files/6326c1dd-1775-4bfd-829f-e80782e92675/file_viewed",
+        "download_expiry_time": "2126-11-28T11:48:41.515107382Z"
+      },
+      "size": 611559893,
+      "last_modified_date": "2024-05-15T06:22:13.438Z",
+      "status": "COMPLETED"
+    }
+  ]
+}

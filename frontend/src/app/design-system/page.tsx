@@ -57,16 +57,16 @@ const surfaces: Swatch[] = [
 ];
 
 const accents: Swatch[] = [
-  { name: "accent", utility: "bg-accent", hex: "#D79C72", swatch: "bg-accent", note: "Marks only. 2.19:1, never text" },
+  { name: "accent", utility: "bg-accent", hex: "#D96B43", swatch: "bg-accent", note: "Marks and fills. Black text contrast 6.13:1" },
   {
     name: "accent-ink",
     utility: "text-accent-ink",
-    hex: "#8A4F24",
+    hex: "#974124",
     swatch: "bg-accent-ink",
-    note: "Accent as text, 6.05:1",
+    note: "Accent text on cream, 6.30:1",
     dark: true,
   },
-  { name: "accent-soft", utility: "bg-accent-soft", hex: "#F6E6D8", swatch: "bg-accent-soft", note: "Tint behind text" },
+  { name: "accent-soft", utility: "bg-accent-soft", hex: "#FAE9E1", swatch: "bg-accent-soft", note: "Tint behind text" },
 ];
 
 const statuses: { name: string; ink: string; soft: string; mark: string; hex: string; ratio: string }[] = [
@@ -303,7 +303,7 @@ export default function DesignSystemPage() {
               <Button>Primary</Button>
               <Button variant="secondary">Secondary</Button>
               <Button variant="ghost">Ghost</Button>
-              <Button leadingIcon={<Camera />}>Start camera</Button>
+              <Button variant="accent" leadingIcon={<Camera />}>Start camera</Button>
               <Button disabled>Disabled</Button>
               <Button variant="secondary" disabled>
                 Disabled

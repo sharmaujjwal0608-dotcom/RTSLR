@@ -15,12 +15,13 @@ import {
   type RegistryEntry,
 } from "@/features/recognition";
 import { useTranscript, vocabulary } from "@/features/language";
-import type { CommitEvent, TrackedHand } from "@/types/recognition";
+import type { CommitEvent } from "@/types/recognition";
 import { STUDIO_SETTINGS_KEY } from "@/lib/localData";
 import { studioMessages } from "./messages";
 import { TranscriptPanel } from "./TranscriptPanel";
 import { TrainPanel } from "./TrainPanel";
 import { SettingsPanel, type StudioSettings, DEFAULT_STUDIO_SETTINGS } from "./SettingsPanel";
+import "./studio.css";
 import { HistoryPanel } from "./HistoryPanel";
 import { ModelPanel } from "./ModelPanel";
 
@@ -29,7 +30,18 @@ function loadSettings(): StudioSettings {
     const raw = window.localStorage.getItem(STUDIO_SETTINGS_KEY);
     if (!raw) return DEFAULT_STUDIO_SETTINGS;
     const parsed = JSON.parse(raw) as Partial<StudioSettings>;
-    return { ...DEFAULT_STUDIO_SETTINGS, ...parsed };
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return DEFAULT_STUDIO_SETTINGS;
+    const next = { ...DEFAULT_STUDIO_SETTINGS };
+    for (const key of ["repeatWhileHeld", "mirror", "skeleton", "bbox", "labels", "smoothing"] as const) {
+      if (typeof parsed[key] === "boolean") next[key] = parsed[key];
+    }
+    if (typeof parsed.holdSeconds === "number" && Number.isFinite(parsed.holdSeconds)) {
+      next.holdSeconds = Math.min(2.5, Math.max(0.5, parsed.holdSeconds));
+    }
+    if (typeof parsed.minScore === "number" && Number.isFinite(parsed.minScore)) {
+      next.minScore = Math.min(0.95, Math.max(0.5, parsed.minScore));
+    }
+    return next;
   } catch {
     return DEFAULT_STUDIO_SETTINGS;
   }
@@ -60,24 +72,23 @@ export function StudioClient() {
   }, []);
 
   const [models, setModels] = useState<RegistryEntry[]>(() => listModels(null));
-  const [modelId, setModelId] = useState<string>(MODEL_IDS.legacyAsl);
+  const [modelId, setModelId] = useState<string>(MODEL_IDS.bundledIsl);
   useEffect(() => {
     let cancelled = false;
     resolveDefaultModel().then((r) => {
       if (cancelled) return;
       setModels(r.models);
-      setModelId(r.modelId);
+      setModelId((current) => current === MODEL_IDS.bundledIsl ? r.modelId : current);
     });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const labelRef = useRef<string | null>(null);
-  const getOverlayLabel = useCallback((slot: 0 | 1, _hand: TrackedHand) => (slot === 0 ? labelRef.current : null), []);
-
-  const tracking = useHandTracking({ getOverlayLabel, simulatorBadge: t.simulatorLabel });
-  const { updateSettings: updateTracking } = tracking;
+  const {
+    state: st, videoRef, canvasRef, updateSettings: updateTracking, onFrame,
+    startCamera, startSimulator, setSimulatorOptions, stop, flip, resume, setOverlayLabelProvider,
+  } = useHandTracking({ simulatorBadge: t.simulatorLabel });
   useEffect(() => {
     if (!settingsLoaded) return;
     updateTracking({
@@ -99,7 +110,7 @@ export function StudioClient() {
     [transcript],
   );
 
-  const subscribe = tracking.state.source ? tracking.onFrame : null;
+  const subscribe = st.source ? onFrame : null;
   const recognition = useRecognition({
     subscribe,
     modelId,
@@ -110,14 +121,15 @@ export function StudioClient() {
     },
     onCommit,
   });
+  const activeLabel = recognition.state.label;
   useEffect(() => {
-    labelRef.current = recognition.state.label;
-  }, [recognition.state.label]);
+    setOverlayLabelProvider((slot) => slot === 0 ? activeLabel : null);
+  }, [setOverlayLabelProvider, activeLabel]);
 
   const { reset: resetRecognition } = recognition;
   useEffect(() => {
-    if (tracking.state.status === "idle") resetRecognition();
-  }, [tracking.state.status, resetRecognition]);
+    if (st.status === "idle") resetRecognition();
+  }, [st.status, resetRecognition]);
 
   // Register user-recorded classes with the vocabulary so the transcript can render them.
   useEffect(() => {
@@ -135,7 +147,6 @@ export function StudioClient() {
   }, [recognition.modelInfo]);
 
   const demoStarted = useRef(false);
-  const { startSimulator } = tracking;
   useEffect(() => {
     if (wantsDemo && !demoStarted.current) {
       demoStarted.current = true;
@@ -147,9 +158,9 @@ export function StudioClient() {
   const [simTwoHands, setSimTwoHands] = useState(false);
   const [simPaused, setSimPaused] = useState(false);
 
-  const st = tracking.state;
   const trackingError = st.error;
   const isRunning = st.status === "running";
+  const cameraPending = st.status === "requesting_permission" || st.status === "loading_model";
   const isSim = st.source === "simulator";
   const hasSource = st.source !== null && st.status !== "idle";
 
@@ -222,30 +233,14 @@ export function StudioClient() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Stage */}
         <section aria-label={t.title} className="flex flex-col gap-4 lg:col-span-8">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-panel bg-ink sm:aspect-video">
-            <video ref={tracking.videoRef} className="absolute inset-0 h-full w-full" playsInline muted />
-            <canvas ref={tracking.canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
-            {!hasSource && (
+          <div className="studio-viewfinder relative aspect-[4/3] w-full overflow-hidden rounded-panel bg-ink sm:aspect-video">
+            <video ref={videoRef} className="absolute inset-0 h-full w-full" playsInline muted />
+            <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
+            {(!hasSource || cameraPending || st.status === "paused_hidden") && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center text-on-ink">
-                <Camera aria-hidden="true" className="size-8 opacity-80" />
-                <p className="text-h3 font-bold">{t.idleTitle}</p>
-                <p className="max-w-[40ch] text-small opacity-80">{t.idleBody}</p>
-                <div className="flex flex-wrap justify-center gap-3">
-                  <Button
-                    variant="primary"
-                    className="border-on-ink bg-on-ink text-ink hover:shadow-none"
-                    onClick={() => void tracking.startCamera()}
-                  >
-                    {t.startCamera}
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    className="border-on-ink text-on-ink hover:bg-on-ink hover:text-ink"
-                    onClick={() => startSimulator({ pose: simPose, twoHands: simTwoHands })}
-                  >
-                    {t.openSimulator}
-                  </Button>
-                </div>
+                <span className="studio-camera-icon"><Camera aria-hidden="true" className="size-7" /></span>
+                <p className="text-h3 font-bold">{cameraPending || st.status === "paused_hidden" ? t.status[st.status] : t.idleTitle}</p>
+                <p className="max-w-[40ch] text-small opacity-90">{st.status === "paused_hidden" ? t.pausedHidden : t.idleBody}</p>
               </div>
             )}
             {isSim && (
@@ -275,10 +270,10 @@ export function StudioClient() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {!hasSource ? (
+          <div className="studio-camera-controls flex flex-wrap items-center gap-3">
+            {!hasSource && !cameraPending ? (
               <>
-                <Button variant="primary" leadingIcon={<Camera />} onClick={() => void tracking.startCamera()}>
+                <Button variant="primary" leadingIcon={<Camera />} onClick={() => void startCamera()}>
                   {t.startCamera}
                 </Button>
                 <Button variant="secondary" leadingIcon={<Play />} onClick={() => startSimulator({ pose: simPose, twoHands: simTwoHands })}>
@@ -286,37 +281,37 @@ export function StudioClient() {
                 </Button>
               </>
             ) : (
-              <Button variant="primary" leadingIcon={<Square />} onClick={tracking.stop}>
+              <Button variant="primary" leadingIcon={<Square />} onClick={stop}>
                 {t.stop}
               </Button>
             )}
             {st.canFlip && (
-              <Button variant="secondary" leadingIcon={<FlipHorizontal2 />} onClick={() => void tracking.flip()}>
+              <Button variant="secondary" leadingIcon={<FlipHorizontal2 />} onClick={() => void flip()}>
                 {t.flip}
               </Button>
             )}
             {st.status === "paused_hidden" && (
-              <Button variant="secondary" onClick={() => void tracking.resume()}>
+              <Button variant="secondary" onClick={() => void resume()}>
                 {t.resume}
               </Button>
             )}
-            <p className="ml-auto text-small text-muted" role="status">
-              {t.status[st.status]} · {st.handCount} {t.hands} · {st.fps} {t.fps}
-            </p>
+            <div className="studio-readouts text-caption text-muted">
+              <span role="status">{t.status[st.status]}</span>
+              {isRunning && <span>{st.handCount} {t.hands} · {st.fps} {t.fps}</span>}
+            </div>
           </div>
 
           <p className="sr-only" aria-live="polite">
             {lastCommit ? `${t.added}: ${lastCommit.label}` : ""}
           </p>
 
-          {st.status === "paused_hidden" && <Notice tone="info">{t.pausedHidden}</Notice>}
           {trackingError && (
             <Notice
               tone="danger"
               live="assertive"
               title={t.status.error}
               actions={
-                <Button variant="secondary" size="sm" onClick={() => void tracking.startCamera()}>
+                <Button variant="secondary" size="sm" onClick={() => void startCamera()}>
                   {t.retry}
                 </Button>
               }
@@ -334,7 +329,7 @@ export function StudioClient() {
                   onChange={(e) => {
                     const pose = e.target.value as SimulatorPose;
                     setSimPose(pose);
-                    tracking.setSimulatorOptions({ pose, paused: false });
+                    setSimulatorOptions({ pose, paused: false });
                     setSimPaused(false);
                   }}
                   options={SIMULATOR_POSES.map((p) => ({ value: p, label: p }))}
@@ -344,7 +339,7 @@ export function StudioClient() {
                   checked={simTwoHands}
                   onChange={(e) => {
                     setSimTwoHands(e.target.checked);
-                    tracking.setSimulatorOptions({ twoHands: e.target.checked });
+                    setSimulatorOptions({ twoHands: e.target.checked });
                   }}
                 />
                 <Switch
@@ -352,7 +347,7 @@ export function StudioClient() {
                   checked={simPaused}
                   onChange={(e) => {
                     setSimPaused(e.target.checked);
-                    tracking.setSimulatorOptions({ paused: e.target.checked });
+                    setSimulatorOptions({ paused: e.target.checked });
                   }}
                 />
               </div>
@@ -382,7 +377,7 @@ export function StudioClient() {
         </section>
 
         {/* Panel */}
-        <aside className="lg:col-span-4">
+        <aside className="min-w-0 lg:col-span-4">
           <Tabs items={tabs} label={t.title} defaultValue="transcript" variant="pill" />
         </aside>
       </div>

@@ -109,7 +109,7 @@ export function ProductPage() {
       <Section spacing="none" className="pb-section" title={t.specimen.title} lead={t.specimen.lead}>
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
           <figure className="lg:col-span-8">
-            <div className="overflow-hidden rounded-panel border border-line bg-background-secondary p-3 shadow-float sm:p-5">
+            <div className="group overflow-hidden rounded-panel border border-line bg-background-secondary p-3 shadow-float transition-[border-color,box-shadow] duration-200 hover:border-ink hover:shadow-lg sm:p-5">
               <StudioSchematic label={t.specimen.figureLabel} />
             </div>
             <figcaption className="mt-4 text-caption text-muted">{t.specimen.caption}</figcaption>

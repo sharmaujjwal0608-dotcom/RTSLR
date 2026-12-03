@@ -1,9 +1,9 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { Camera, Cpu, FileText, Hand, Layers, Pause, Play } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui";
+import { usePageVisible, usePrefersReducedMotion } from "@/components/hero3d/hooks";
 import { defineMessages, useMessages } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { FINGERTIP_INDICES, HAND_POINTS, HAND_VIEWBOX, HandGlyph } from "@/components/marketing/handGeometry";
@@ -12,9 +12,9 @@ const messages = defineMessages({
   en: {
     stagesLabel: "Recognition pipeline, in order",
     play: "Play the sequence",
+    stageLabels: ["Camera", "Landmarks", "Features", "Model", "Transcript"],
     pause: "Pause",
-    caption:
-      "Illustration of the processing steps. It is a drawing, not a recognition result, and the hand shown is not a sign.",
+    caption: "Illustrative sequence. The hand pose and transcript letter are separate examples.",
     stages: [
       {
         title: "Camera",
@@ -25,25 +25,25 @@ const messages = defineMessages({
         text: "A hand-tracking model finds up to two hands and places 21 points on each: the wrist and every finger joint.",
       },
       {
-        title: "Coordinated two-hand features",
+        title: "Feature extraction",
         text: "Each hand becomes 63 numbers. When two hands are present they are joined into one 156-number description that also records how the hands sit relative to each other.",
       },
       {
-        title: "Model",
+        title: "Model recognition",
         text: "The selected model scores that description against the signs it knows, or says it is uncertain. Which model is running is always labelled.",
       },
       {
-        title: "Stabilised transcript",
-        text: "A single frame never types anything. Recent frames must agree and the pose must be held before one entry is added to the transcript.",
+        title: "Editable transcript",
+        text: "Recent frames must agree and the pose must be held before a letter is added. In the Studio, you can edit it, have it read aloud or export the text.",
       },
     ],
   },
   hi: {
     stagesLabel: "पहचान की प्रक्रिया, क्रम से",
     play: "क्रम चलाएँ",
+    stageLabels: ["कैमरा", "लैंडमार्क", "फ़ीचर", "मॉडल", "ट्रांसक्रिप्ट"],
     pause: "रोकें",
-    caption:
-      "प्रोसेसिंग के चरणों का रेखाचित्र। यह एक चित्र है, पहचान का नतीजा नहीं, और दिखाया गया हाथ कोई संकेत नहीं है।",
+    caption: "प्रक्रिया का चित्रण। हाथ की मुद्रा और ट्रांसक्रिप्ट का अक्षर अलग-अलग उदाहरण हैं।",
     stages: [
       {
         title: "कैमरा",
@@ -54,29 +54,35 @@ const messages = defineMessages({
         text: "हाथ पहचानने वाला मॉडल अधिकतम दो हाथ ढूँढता है और हर हाथ पर 21 बिंदु रखता है: कलाई और उँगलियों का हर जोड़।",
       },
       {
-        title: "दोनों हाथों के समन्वित फ़ीचर",
+        title: "फ़ीचर निकालना",
         text: "हर हाथ 63 संख्याओं में बदलता है। दो हाथ होने पर उन्हें 156 संख्याओं के एक विवरण में जोड़ा जाता है, जिसमें यह भी दर्ज होता है कि दोनों हाथ एक-दूसरे के सापेक्ष कहाँ हैं।",
       },
       {
-        title: "मॉडल",
+        title: "मॉडल से पहचान",
         text: "चुना गया मॉडल इस विवरण की तुलना उन संकेतों से करता है जिन्हें वह जानता है, या बताता है कि वह अनिश्चित है। कौन-सा मॉडल चल रहा है, यह हमेशा लिखा रहता है।",
       },
       {
-        title: "स्थिर की गई ट्रांसक्रिप्ट",
-        text: "अकेला एक फ़्रेम कभी कुछ नहीं लिखता। हाल के फ़्रेम सहमत होने चाहिए और मुद्रा कुछ देर टिकनी चाहिए, तभी ट्रांसक्रिप्ट में एक प्रविष्टि जुड़ती है।",
+        title: "संपादन योग्य ट्रांसक्रिप्ट",
+        text: "अक्षर तभी जुड़ता है जब हाल के फ़्रेम सहमत हों और मुद्रा स्थिर रहे। स्टूडियो में आप पाठ संपादित कर सकते हैं, सुन सकते हैं या निर्यात कर सकते हैं।",
       },
     ],
   },
 });
 
-const STAGE_COUNT = 5;
-const STEP_MS = 2400;
+const stages = [
+  { icon: Camera, hue: "peach" },
+  { icon: Hand, hue: "teal" },
+  { icon: Layers, hue: "blue" },
+  { icon: Cpu, hue: "violet" },
+  { icon: FileText, hue: "sand" },
+] as const;
+const STEP_MS = 4200;
 
 /* ---------------------------------------------------------------- scenes */
 
 const FRAME = (
   <>
-    <rect x={20} y={16} width={280} height={208} rx={18} className="fill-background-secondary stroke-line-strong" strokeWidth={1.5} />
+    <rect x={20} y={16} width={280} height={208} rx={18} className="fill-surface stroke-[color:var(--home-highlight)]" strokeWidth={1.5} />
     <g className="stroke-ink" strokeWidth={2.5} strokeLinecap="round" fill="none">
       <path d="M36 52V40a8 8 0 0 1 8-8h12" />
       <path d="M264 32h12a8 8 0 0 1 8 8v12" />
@@ -125,7 +131,7 @@ function Scene({ stage }: { stage: number }) {
         <>
           <HandGlyph transform={`translate(${PAIR_A_X} ${PAIR_Y}) scale(${PAIR_SCALE})`} bones dots />
           <HandGlyph transform={`translate(${PAIR_B_X} ${PAIR_Y}) scale(${PAIR_SCALE})`} bones dots mirrored />
-          <g className="stroke-accent" strokeWidth={1.5} strokeDasharray="3 4" strokeLinecap="round">
+          <g className="stroke-[color:var(--home-highlight)]" strokeWidth={1.5} strokeDasharray="3 4" strokeLinecap="round">
             {FINGERTIP_INDICES.map((index) => {
               const a = tip(index, PAIR_A_X, false, PAIR_SCALE, PAIR_Y);
               const b = tip(index, PAIR_B_X, true, PAIR_SCALE, PAIR_Y);
@@ -154,7 +160,7 @@ function Scene({ stage }: { stage: number }) {
     case 3:
       return (
         <>
-          <g className="fill-line-strong">
+          <g className="fill-[var(--home-highlight)] opacity-60">
             {VECTOR_BARS.map((width, index) => (
               <rect key={index} x={24} y={36 + index * 14} width={width} height={6} rx={3} />
             ))}
@@ -164,7 +170,7 @@ function Scene({ stage }: { stage: number }) {
           <g className="stroke-line-strong" strokeWidth={1.5}>
             <path d="M152 96 192 108M152 96 192 132M152 120 192 108M152 120 192 132M152 144 192 108M152 144 192 132" />
           </g>
-          <g className="fill-ink">
+          <g className="fill-[var(--home-highlight)]">
             <circle cx={152} cy={96} r={5} />
             <circle cx={152} cy={120} r={5} />
             <circle cx={152} cy={144} r={5} />
@@ -191,125 +197,127 @@ function Scene({ stage }: { stage: number }) {
                 width={24}
                 height={10}
                 rx={5}
-                className={index < 6 ? "fill-ink" : "fill-surface stroke-line-strong"}
+                className={index < 6 ? "fill-success-ink" : "fill-surface stroke-line-strong"}
                 strokeWidth={1.5}
               />
             ))}
           </g>
           <rect x={36} y={64} width={248} height={10} rx={5} className="fill-surface stroke-line-strong" strokeWidth={1.5} />
-          <rect x={36} y={64} width={248} height={10} rx={5} className="fill-accent" />
+          <rect x={36} y={64} width={248} height={10} rx={5} className="fill-success" />
           <path d="M160 86v20m-7-7 7 7 7-7" className="stroke-ink" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
           <rect x={36} y={118} width={248} height={90} rx={16} className="fill-surface stroke-ink" strokeWidth={2} />
-          <g className="fill-line">
+          <g className="fill-[var(--home-highlight)] opacity-35">
             <rect x={54} y={138} width={150} height={10} rx={5} />
             <rect x={54} y={158} width={196} height={10} rx={5} />
             <rect x={54} y={178} width={64} height={10} rx={5} />
           </g>
-          <rect x={126} y={174} width={3} height={18} rx={1.5} className="fill-ink" />
+          <text x={129} y={189} className="fill-ink font-mono" fontSize={20} fontWeight={700}>A</text>
+          <rect x={146} y={174} width={2} height={18} rx={1} className="fill-ink" />
         </>
       );
   }
 }
 
-/* ------------------------------------------------------------- component */
-
-/**
- * The real pipeline (camera → hand landmarks → coordinated two-hand features
- * → model → stabilised transcript) as a five-stage illustration. It plays
- * once when scrolled into view, can be paused, and every stage can be picked
- * directly. All five explanations are always readable; with reduced motion
- * nothing moves on its own.
- */
+/** The sequence starts in view and can be paused or explored one step at a time. */
 export function PipelineDemo() {
   const t = useMessages(messages);
-  const reduce = useReducedMotion();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(rootRef, { once: true, amount: 0.4 });
-
+  const reduce = usePrefersReducedMotion();
+  const pageVisible = usePageVisible();
+  const descriptionId = useId();
   const [active, setActive] = useState(0);
-  /* null = the visitor has not chosen yet: play once when it scrolls into view. */
-  const [choice, setChoice] = useState<boolean | null>(null);
-  const playing = choice ?? (inView && !reduce);
+  const root = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [playback, setPlayback] = useState<boolean | null>(null);
+  const playing = playback ?? !reduce;
+  const stage = t.stages[active];
+  const StageIcon = stages[active].icon;
+  const lastStage = stages.length - 1;
 
   useEffect(() => {
-    if (!playing) return;
+    if (!root.current || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.25 },
+    );
+    observer.observe(root.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!playing || !inView || !pageVisible) return;
     const timer = setTimeout(() => {
-      if (active >= STAGE_COUNT - 1) setChoice(false);
+      if (active >= lastStage) setPlayback(false);
       else setActive(active + 1);
     }, STEP_MS);
     return () => clearTimeout(timer);
-  }, [playing, active]);
+  }, [playing, inView, pageVisible, active, lastStage]);
 
   function toggle() {
     if (playing) {
-      setChoice(false);
+      setPlayback(false);
       return;
     }
-    if (active >= STAGE_COUNT - 1) setActive(0);
-    setChoice(true);
+    if (active >= lastStage) setActive(0);
+    setPlayback(true);
   }
 
   return (
-    <div ref={rootRef} className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-      <div className="lg:col-span-6">
-        <div className="lg:sticky lg:top-[calc(var(--header-height)+2rem)]">
-          <figure className="overflow-hidden rounded-panel border border-line bg-surface">
-            <svg viewBox="0 0 320 240" aria-hidden="true" className="block aspect-[4/3] w-full">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.g
-                  key={active}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: reduce ? 0 : 0.28, ease: [0.22, 0.61, 0.36, 1] }}
-                >
-                  <Scene stage={active} />
-                </motion.g>
-              </AnimatePresence>
-            </svg>
-            <figcaption className="border-t border-line px-6 py-4 text-caption text-muted">{t.caption}</figcaption>
-          </figure>
-          <div className="mt-5">
-            <Button variant="secondary" leadingIcon={playing ? <Pause /> : <Play />} onClick={toggle}>
-              {playing ? t.pause : t.play}
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <ol aria-label={t.stagesLabel} className="flex flex-col lg:col-span-6">
-        {t.stages.map((stage, index) => {
+    <div ref={root} className="overflow-hidden rounded-panel border border-line bg-background shadow-soft">
+      <ol aria-label={t.stagesLabel} className="grid grid-cols-3 gap-2 border-b border-line p-3 sm:grid-cols-5 sm:p-4">
+        {stages.map(({ icon: Icon, hue }, index) => {
           const current = index === active;
           return (
-            <li key={index} className="border-t border-line last:border-b">
+            <li key={hue} data-hue={hue} className="home-tone">
               <button
                 type="button"
-                aria-current={current ? "step" : undefined}
+                aria-pressed={current}
+                aria-controls={descriptionId}
                 onClick={() => {
-                  setChoice(false);
+                  setPlayback(false);
                   setActive(index);
                 }}
-                className="group/stage flex w-full gap-5 py-5 text-left"
+                className={cn(
+                  "flex h-full min-h-14 w-full flex-col items-center justify-center gap-1.5 rounded-field border px-1 py-2 text-center text-caption font-semibold sm:px-2",
+                  current
+                    ? "border-[color:var(--home-highlight)] bg-[var(--home-tint)] text-[color:var(--home-highlight)]"
+                    : "border-transparent text-muted hover:border-line-strong hover:bg-surface",
+                )}
               >
-                <span
-                  className={cn(
-                    "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border font-mono text-label font-medium transition-colors duration-200 ease-calm",
-                    current
-                      ? "border-ink bg-ink text-on-ink"
-                      : "border-line-strong text-ink group-hover/stage:border-ink",
-                  )}
-                >
-                  {index + 1}
-                </span>
-                <span className="flex min-w-0 flex-col gap-1.5">
-                  <span className="text-h4 text-ink">{stage.title}</span>
-                  <span className="text-small text-muted">{stage.text}</span>
-                </span>
+                <Icon aria-hidden="true" className="size-5 shrink-0 text-[color:var(--home-highlight)]" />
+                {t.stageLabels[index]}
               </button>
             </li>
           );
         })}
       </ol>
+
+      <div className="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <figure data-hue={stages[active].hue} className="home-tone m-3 overflow-hidden rounded-card border border-line bg-surface sm:m-4">
+          <div className="home-scene">
+            <svg viewBox="0 0 320 240" aria-hidden="true" className="mx-auto block aspect-[4/3] w-full max-w-[24rem]">
+              <g key={active} className="home-pipeline-scene"><Scene stage={active} /></g>
+            </svg>
+          </div>
+          <figcaption className="border-t border-line px-4 py-3 text-caption text-muted">{t.caption}</figcaption>
+        </figure>
+        <div className="flex flex-col items-start justify-center gap-5 px-5 pb-6 sm:p-6 lg:p-10">
+          <div
+            id={descriptionId}
+            aria-live={playing ? "off" : "polite"}
+            data-hue={stages[active].hue}
+            className="home-tone"
+          >
+            <div aria-hidden="true" className="mb-4 flex items-center gap-2 text-small font-semibold text-[color:var(--home-highlight)]">
+              <StageIcon className="size-5" /> {active + 1} / {stages.length}
+            </div>
+            <h3 className="text-h3 font-semibold text-ink">{stage.title}</h3>
+            <p className="mt-2 max-w-[44ch] text-small text-muted">{stage.text}</p>
+          </div>
+          <Button variant="secondary" leadingIcon={playing ? <Pause /> : <Play />} onClick={toggle}>
+            {playing ? t.pause : t.play}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -44,9 +44,9 @@ Every token works with every colour utility: `bg-*`, `text-*`, `border-*`, `ring
 | `on-ink` | `#FAF6F0` | `text-on-ink` | Text on a `bg-ink` fill |
 | `line` | `#E5DED5` | `border-line` | Hairlines, card edges (decorative) |
 | `line-strong` | `#8C857B` | `border-line-strong` | Form control borders |
-| `accent` | `#D79C72` | `bg-accent`, `text-accent` (icons/large marks only) | Marks, rules, illustration |
-| `accent-ink` | `#8A4F24` | `text-accent-ink` | Accent as text |
-| `accent-soft` | `#F6E6D8` | `bg-accent-soft` | Tint behind `ink`/`accent-ink` text |
+| `accent` | `#D96B43` | `bg-accent`, `border-accent` | Selected calls to action and decorative marks |
+| `accent-ink` | `#974124` | `text-accent-ink` | Accent as text |
+| `accent-soft` | `#FAE9E1` | `bg-accent-soft` | Tint behind `ink`/`accent-ink` text |
 | `success` | `#23855B` | `bg-success`, `text-success` (icons/large only) | Dots, icons |
 | `success-ink` / `success-soft` | `#1A6B48` / `#E1F1E8` | `text-success-ink`, `bg-success-soft` | Status text / tint |
 | `warning` | `#B97A09` | `bg-warning` | Dots, icons |
@@ -65,26 +65,26 @@ AA needs 4.5:1 for text, 3:1 for large text (24px+, or 18.66px+ bold) and for UI
 | --- | --- | --- | --- | --- |
 | `ink` #101010 | 17.67 | 16.09 | 19.03 | AAA |
 | `muted` #686662 | 5.32 | 4.84 | 5.73 | AA text |
-| `accent-ink` #8A4F24 | 6.05 | 5.51 | 6.51 | AA text |
+| `accent-ink` #974124 | 6.30 | 5.73 | 6.78 | AA text |
 | `success-ink` #1A6B48 | 6.02 | 5.48 | 6.48 | AA text |
 | `warning-ink` #7A4F00 | 6.62 | 6.03 | 7.13 | AA text |
 | `danger-ink` #A8261C | 6.59 | 6.00 | 7.10 | AA text |
 | `info-ink` #28557F | 7.23 | 6.59 | 7.79 | AA text |
 | `line-strong` #8C857B | 3.39 | 3.08 | 3.65 | AA for control borders |
 | `success` #23855B | 4.26 | 3.88 | 4.59 | **Fails for body text** on cream: icons, dots, large text only |
-| `accent` #D79C72 | 2.19 | 2.00 | 2.36 | **Fails**: decorative marks only, never text or a required boundary |
+| `accent` #D96B43 | 3.18 | 2.89 | 3.42 | Use for fills and marks. Pair accent buttons with an `accent-ink` border. |
 | `line` #E5DED5 | 1.24 | 1.13 | 1.33 | Decorative only: never the sole boundary of a control |
 
 | Pair | Ratio |
 | --- | --- |
 | `on-ink` #FAF6F0 on `ink` #101010 (primary button) | 17.67 |
-| `accent-ink` on `accent-soft` | 5.34 |
+| `accent-ink` on `accent-soft` | 5.75 |
 | `success-ink` on `success-soft` | 5.54 |
 | `warning-ink` on `warning-soft` | 6.04 |
 | `danger-ink` on `danger-soft` | 5.84 |
 | `info-ink` on `info-soft` | 6.51 |
 | `ink` on any `*-soft` tint | 15.6 – 16.3 |
-| `ink` #101010 on `accent` #D79C72 | 8.05 |
+| Black #000000 on `accent` #D96B43 (accent button) | 6.13 |
 
 `muted` is **not** checked on the `*-soft` tints: inside a Notice or Badge use `text-ink` or the matching `*-ink`.
 
@@ -207,7 +207,7 @@ use it for layout (margin, width, grid placement), not to override a primitive's
 
 | Component | Props (defaults in bold) |
 | --- | --- |
-| `Button` | `variant` **primary** \| secondary \| ghost · `size` sm (36px) \| **md** (44px) \| lg (56px) · `icon` (trailing) · `leadingIcon` · `fullWidth` · `href` (renders Next `<Link>`; otherwise `<button type="button">`) · all button/Link props |
+| `Button` | `variant` **primary** \| accent \| secondary \| ghost · `size` sm (36px) \| **md** (44px) \| lg (56px) · `icon` (trailing) · `leadingIcon` · `fullWidth` · `href` (renders Next `<Link>`; otherwise `<button type="button">`) · all button/Link props |
 | `Container` | `size` reading \| narrow \| **page** \| wide · `as` |
 | `Section` | `tone` **cream** \| secondary \| surface \| ink · `eyebrow` · `title` · `lead` · `titleAs` h1 \| **h2** \| h3 · `titleSize` · `align` **start** \| center · `aside` · `spacing` **default** \| tight \| none · `container` · `contained` (**true**) · section props (`id`, …) |
 | `Heading` | `size` display \| h1 \| **h2** \| h3 \| h4 · `as` (defaults to the tag matching size; display → h1) |
@@ -421,7 +421,7 @@ its own `py-6`; almost no scroll on desktop.
 - Don't use purple, gradients as decoration, neon, glows, glass/blur panels, blobs or particles.
 - Don't add hex colours, arbitrary `text-[…]` sizes, arbitrary shadows or new keyframes.
 - Don't build a page from rows of identical cards, or put shadows on everything.
-- Don't use `accent` (#D79C72) or `success` (#23855B) for body text; use the `-ink` variants.
+- Don't use `accent` (#D96B43) or `success` (#23855B) for body text; use the `-ink` variants.
 - Don't use `text-muted` on a `*-soft` tint.
 - Don't set all-caps tracked labels, or colour a single word in a headline.
 - Don't use more than one `text-display` or more than one ink section per page.

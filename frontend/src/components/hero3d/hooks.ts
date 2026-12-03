@@ -199,7 +199,6 @@ const subscribeNever = () => () => {};
 /**
  * The rule that decides between the live 3D scene and the static SVG.
  * 3D is used only when ALL of these hold:
- *  - the viewport is at least 768px wide;
  *  - WebGL2 is available;
  *  - the browser is not in data-saver mode;
  *  - the device reports more than 2 logical cores;
@@ -207,9 +206,8 @@ const subscribeNever = () => () => {};
  * Always false on the server and during hydration.
  */
 export function useHero3DCapable(): boolean {
-  const wide = useMediaQuery("(min-width: 768px)");
   const coarse = useMediaQuery("(pointer: coarse)");
   const device = useSyncExternalStore(subscribeNever, deviceCanRender3D, () => false);
   const lowPowerTouch = useSyncExternalStore(subscribeNever, isLowPowerTouchDevice, () => true);
-  return wide && device && !(coarse && lowPowerTouch);
+  return device && !(coarse && lowPowerTouch);
 }

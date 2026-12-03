@@ -7,8 +7,10 @@ import { Suspense, useCallback, useEffect, useId, useRef, useState, useSyncExter
 import { Button, Container } from "@/components/ui";
 import { useMessages } from "@/i18n";
 import { cn } from "@/lib/cn";
+import { BrandMark } from "./BrandMark";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { NAV_ITEMS, STUDIO_HREF, isActiveRoute, layoutMessages } from "./navigation";
+import "./siteHeader.css";
 
 /* ------------------------------------------------------ external stores */
 
@@ -109,21 +111,22 @@ function HeaderView({ pathname }: { pathname: string | null }) {
     <header
       ref={headerRef}
       className={cn(
-        "sticky top-0 z-40 border-b bg-background transition-colors duration-200 ease-calm",
-        scrolled || open ? "border-line" : "border-transparent",
+        "site-header sticky top-0 z-40 border-b border-line transition-shadow duration-200 ease-calm motion-reduce:transition-none",
+        scrolled && !open && "shadow-soft",
       )}
     >
-      <Container size="wide" className="flex h-header items-center justify-between gap-4">
+      <Container size="wide" className="flex h-header items-center justify-between gap-2 sm:gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <Link
           href="/"
           aria-label={t.brandLabel}
-          className="inline-flex h-11 items-center rounded-field text-h3 font-extrabold text-ink"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-field font-extrabold text-ink xl:justify-self-start"
         >
-          RTSLR
+          <BrandMark className="size-8 sm:size-9" />
+          <span className="text-[1.25rem] tracking-[-0.045em] sm:text-[1.4rem]">RTSLR</span>
         </Link>
 
-        <nav aria-label={t.primaryNav} className="hidden lg:block">
-          <ul className="flex items-center gap-1 xl:gap-3">
+        <nav aria-label={t.primaryNav} className="hidden lg:block xl:justify-self-center">
+          <ul className="flex items-center gap-0.5 xl:gap-2">
             {NAV_ITEMS.map((item) => {
               const active = isActiveRoute(pathname, item.href);
               return (
@@ -131,16 +134,12 @@ function HeaderView({ pathname }: { pathname: string | null }) {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className="group/nav inline-flex h-11 items-center rounded-field px-3 text-small font-semibold text-ink"
+                    className={cn(
+                      "header-nav-link inline-flex h-12 items-center whitespace-nowrap rounded-field px-3 text-small font-semibold xl:px-4",
+                      active && "bg-[#edf6f1]",
+                    )}
                   >
-                    <span
-                      className={cn(
-                        "border-b-2 py-1 transition-colors duration-200 ease-calm",
-                        active ? "border-ink" : "border-transparent group-hover/nav:border-line-strong",
-                      )}
-                    >
-                      {t.nav[item.key]}
-                    </span>
+                    <span className="header-nav-label">{t.nav[item.key]}</span>
                   </Link>
                 </li>
               );
@@ -148,21 +147,23 @@ function HeaderView({ pathname }: { pathname: string | null }) {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <LanguageSwitch />
-          <Button href={STUDIO_HREF} icon={<ArrowUpRight />} className="hidden lg:inline-flex">
-            {t.getStarted}
-          </Button>
+        <div className="flex items-center gap-2 sm:gap-3 xl:justify-self-end">
+          <LanguageSwitch className="header-control header-language" />
+          <div className="hidden sm:block">
+            <Button href={STUDIO_HREF} variant="accent" className="header-control header-studio" icon={<ArrowUpRight />}>
+              {t.openStudio}
+            </Button>
+          </div>
           <Button
             id={menuButtonId}
             variant="secondary"
-            className="lg:hidden"
+            className="max-[359px]:w-11 max-[359px]:px-0 lg:hidden"
             leadingIcon={open ? <X /> : <Menu />}
             aria-expanded={open}
             aria-controls={sheetId}
             onClick={() => (open ? close(false) : setOpenedOn(pathname ?? ""))}
           >
-            {open ? t.close : t.menu}
+            <span className="max-[359px]:sr-only">{open ? t.close : t.menu}</span>
           </Button>
         </div>
       </Container>
@@ -190,7 +191,7 @@ function HeaderView({ pathname }: { pathname: string | null }) {
                       onClick={() => close(false)}
                       className="flex min-h-14 items-center justify-between gap-4 py-3 text-h2 break-words text-ink"
                     >
-                      <span className={cn(active && "underline decoration-2 underline-offset-8")}>
+                      <span className={cn(active && "text-[#174c40] underline decoration-2 underline-offset-8")}>
                         {t.nav[item.key]}
                       </span>
                     </Link>
@@ -199,8 +200,8 @@ function HeaderView({ pathname }: { pathname: string | null }) {
               })}
             </ul>
           </nav>
-          <Button href={STUDIO_HREF} size="lg" fullWidth icon={<ArrowUpRight />} onClick={() => close(false)}>
-            {t.getStarted}
+          <Button href={STUDIO_HREF} variant="accent" size="lg" fullWidth icon={<ArrowUpRight />} onClick={() => close(false)}>
+            {t.openStudio}
           </Button>
         </Container>
       </div>
@@ -214,7 +215,7 @@ function HeaderWithPathname() {
 
 /**
  * Sticky site header: wordmark, primary navigation with the current route
- * marked, language switch and the "Get Started" action. Below `lg` the links
+ * marked, language switch and the "Open Studio" action. Below `lg` the links
  * move into a full-screen sheet behind a "Menu" button.
  *
  * `usePathname` can suspend on routes with unknown dynamic params (Next 16,

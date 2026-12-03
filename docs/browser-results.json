@@ -1,0 +1,89 @@
+{
+  "rows": [
+    {
+      "width": 390,
+      "route": "/",
+      "status": 200,
+      "overflow": true
+    },
+    {
+      "width": 390,
+      "route": "/studio",
+      "status": 200,
+      "overflow": true
+    },
+    {
+      "width": 390,
+      "route": "/learn",
+      "status": 200,
+      "overflow": true
+    },
+    {
+      "width": 390,
+      "route": "/research",
+      "status": 200,
+      "overflow": true
+    },
+    {
+      "width": 390,
+      "route": "/about",
+      "status": 200,
+      "overflow": true
+    },
+    {
+      "width": 390,
+      "route": "/product",
+      "status": 200,
+      "overflow": true
+    },
+    {
+      "width": 390,
+      "route": "/use-cases",
+      "status": 200,
+      "overflow": true
+    },
+    {
+      "width": 1440,
+      "route": "/",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/studio",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/learn",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/research",
+      "status": 200,
+      "overflow": true
+    },
+    {
+      "width": 1440,
+      "route": "/about",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/product",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/use-cases",
+      "status": 200,
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

@@ -172,6 +172,8 @@ def build_model_document(
             "This model does not meet the validation policy, so it is not exported for the browser. "
             'The contract has no model kind for "trained but unvalidated"; fix the evaluation protocol instead.'
         )
+    if validated and sign_language != "ISL":
+        raise ExportError(f"The validated_isl browser adapter requires ISL. {sign_language} results remain in the training report.")
     if validated and not evaluation:
         raise ExportError("a validated model needs an evaluation block")
     if synthetic:

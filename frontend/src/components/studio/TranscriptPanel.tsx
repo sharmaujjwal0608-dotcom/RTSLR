@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Clipboard, CornerDownLeft, Delete, Download, Space, Undo2 } from "lucide-react";
 import { Button, Notice, Select, Slider } from "@/components/ui";
 import { useMessages } from "@/i18n";
 import {
@@ -36,22 +37,7 @@ export function TranscriptPanel({ transcript }: { transcript: UseTranscriptResul
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <Notice tone="info" compact title={m.notTranslationTitle}>
-        {m.notTranslationShort}
-      </Notice>
-
-      <Select
-        label={m.outputLanguageLabel}
-        hint={m.outputLanguageHelp}
-        value={lang}
-        onChange={(e) => transcript.setOutputLanguage(e.target.value as OutputLanguage)}
-        options={[
-          { value: "en", label: m.outputEnglish },
-          { value: "hi", label: m.outputHindi },
-        ]}
-      />
-
+    <div className="studio-transcript flex flex-col gap-4">
       <label className="flex flex-col gap-1">
         <span className="text-small font-semibold text-ink">{m.transcriptLabel}</span>
         <textarea
@@ -68,10 +54,10 @@ export function TranscriptPanel({ transcript }: { transcript: UseTranscriptResul
       {transcript.showsUnreviewedHindi && <Notice tone="info" compact>{m.hindiNotReviewedDetail}</Notice>}
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" onClick={transcript.insertSpace}>{m.insertSpace}</Button>
-        <Button variant="secondary" size="sm" onClick={transcript.insertNewLine}>{m.insertNewLine}</Button>
-        <Button variant="secondary" size="sm" onClick={transcript.backspace}>{m.backspace}</Button>
-        <Button variant="secondary" size="sm" onClick={transcript.undo} disabled={!transcript.canUndo}>{m.undo}</Button>
+        <Button variant="secondary" size="sm" leadingIcon={<Space />} onClick={transcript.insertSpace}>{m.insertSpace}</Button>
+        <Button variant="secondary" size="sm" leadingIcon={<CornerDownLeft />} onClick={transcript.insertNewLine}>{m.insertNewLine}</Button>
+        <Button variant="secondary" size="sm" leadingIcon={<Delete />} onClick={transcript.backspace} disabled={transcript.isEmpty}>{m.backspace}</Button>
+        <Button variant="secondary" size="sm" leadingIcon={<Undo2 />} onClick={transcript.undo} disabled={!transcript.canUndo}>{m.undo}</Button>
         <Button variant="ghost" size="sm" onClick={transcript.clear} disabled={transcript.isEmpty}>{m.clear}</Button>
       </div>
 
@@ -79,6 +65,8 @@ export function TranscriptPanel({ transcript }: { transcript: UseTranscriptResul
         <Button
           variant="primary"
           size="sm"
+          leadingIcon={<Clipboard />}
+          disabled={!transcript.text.trim()}
           onClick={async () => {
             const r = await copyText(transcript.text);
             setToast(r.ok ? m.copySuccess : r.reason === "empty" ? m.copyEmpty : r.reason === "unsupported" ? m.copyUnsupported : m.copyFailed);
@@ -86,9 +74,24 @@ export function TranscriptPanel({ transcript }: { transcript: UseTranscriptResul
         >
           {m.copy}
         </Button>
-        <Button variant="secondary" size="sm" onClick={() => exportAs("txt")}>{m.exportText}</Button>
-        <Button variant="secondary" size="sm" onClick={() => exportAs("json")}>{m.exportJson}</Button>
+        <Button variant="secondary" size="sm" leadingIcon={<Download />} disabled={transcript.isEmpty} onClick={() => exportAs("txt")}>{m.exportText}</Button>
+        <Button variant="secondary" size="sm" disabled={transcript.isEmpty} onClick={() => exportAs("json")}>{m.exportJson}</Button>
       </div>
+
+      <Notice tone="info" compact title={m.notTranslationTitle}>
+        {m.notTranslationShort}
+      </Notice>
+
+      <Select
+        label={m.outputLanguageLabel}
+        hint={m.outputLanguageHelp}
+        value={lang}
+        onChange={(e) => transcript.setOutputLanguage(e.target.value as OutputLanguage)}
+        options={[
+          { value: "en", label: m.outputEnglish },
+          { value: "hi", label: m.outputHindi },
+        ]}
+      />
 
       <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-3">
         <div className="flex flex-wrap gap-2">

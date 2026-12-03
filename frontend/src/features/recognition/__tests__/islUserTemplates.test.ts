@@ -117,12 +117,12 @@ describe("k-NN over templates", () => {
 });
 
 describe("IslUserTemplatesModel", () => {
-  it("is labelled as an experimental, unvalidated ISL model", async () => {
+  it("is labelled as an experimental, unvalidated ASL model", async () => {
     const { model } = await modelWith([]);
     expect(model.info).toMatchObject({
       id: ISL_USER_MODEL_ID,
       kind: "experimental_isl_user_trained",
-      signLanguage: "ISL",
+      signLanguage: "ASL",
       scoreType: "classifier_score",
       validated: false,
       input: "single_or_dual_static",
@@ -160,7 +160,7 @@ describe("IslUserTemplatesModel", () => {
       label: "B",
       handsUsed: 1,
       scoreType: "classifier_score",
-      signLanguage: "ISL",
+      signLanguage: "ASL",
       modelId: ISL_USER_MODEL_ID,
       timestamp: 42,
     });

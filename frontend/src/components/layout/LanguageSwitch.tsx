@@ -4,12 +4,11 @@ import { LOCALES, useI18n, useMessages } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { layoutMessages } from "./navigation";
 
-const SHORT: Record<string, string> = { en: "EN", hi: "हि" };
+const shortLabels: Record<string, string> = { en: "EN" };
 
 /**
  * English / हिन्दी interface switch. Two toggle buttons in a group: the
- * pressed one is the current language (state is carried by `aria-pressed`
- * and the filled pill, not by colour alone).
+ * pressed one is the current language.
  */
 export function LanguageSwitch({ className }: { className?: string }) {
   const { locale, setLocale } = useI18n();
@@ -19,7 +18,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
     <div
       role="group"
       aria-label={t.language}
-      className={cn("inline-flex shrink-0 items-center rounded-control border border-line-strong", className)}
+      className={cn("inline-flex shrink-0 items-center rounded-control border border-[#aac4b6] bg-[#f6faf7] p-0.5", className)}
     >
       {LOCALES.map(({ code, label }) => {
         const active = code === locale;
@@ -29,19 +28,17 @@ export function LanguageSwitch({ className }: { className?: string }) {
             type="button"
             lang={code}
             aria-pressed={active}
-            aria-label={label}
+            aria-label={code === "en" ? "EN English" : label}
+            title={label}
             onClick={() => setLocale(code)}
             className={cn(
-              "inline-flex h-11 min-w-11 items-center justify-center rounded-control px-3 text-small font-semibold transition-colors duration-200 ease-calm",
-              active ? "bg-ink text-on-ink" : "text-ink hover:bg-ink/8",
+              "relative grid size-11 shrink-0 place-items-center rounded-control text-small font-semibold transition-colors duration-200 ease-calm",
+              active
+                ? "bg-[#dceee4] text-[#174c40] after:absolute after:bottom-1.5 after:left-1/2 after:h-0.5 after:w-3 after:-translate-x-1/2 after:rounded-full after:bg-[#2b7a66]"
+                : "text-[#325d50] hover:bg-[#edf6f1]",
             )}
           >
-            <span aria-hidden="true" className="sm:hidden">
-              {SHORT[code] ?? code}
-            </span>
-            <span aria-hidden="true" className="hidden sm:inline">
-              {label}
-            </span>
+            {shortLabels[code] ?? label}
           </button>
         );
       })}

@@ -30,7 +30,7 @@ import { LANDMARKS_PER_HAND } from "../../../types/recognition";
 import { REASONS } from "../reasons";
 
 export const LEGACY_ASL_MODEL_ID = "rtslr-legacy-asl-rules";
-export const LEGACY_ASL_MODEL_VERSION = "1.0.0";
+export const LEGACY_ASL_MODEL_VERSION = "1.0.1";
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
@@ -439,7 +439,9 @@ export function scoreLegacyAslLetters(shape: HandShape): RecognitionCandidate[] 
   return LETTERS.map((letter) => ({
     classId: letter,
     label: letter,
-    score: ruleScore(LETTER_RULES[letter](shape)),
+    score: ((letter === "J" && !shape.motion.jMotion) || (letter === "Z" && !shape.motion.zMotion))
+      ? 0.01
+      : ruleScore(LETTER_RULES[letter](shape)),
   })).sort((a, b) => b.score - a.score);
 }
 

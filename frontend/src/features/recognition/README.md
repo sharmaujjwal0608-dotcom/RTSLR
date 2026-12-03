@@ -6,7 +6,8 @@ Owner: Agent 06. Turns `FrameFeatures` (from `features/tracking`) into stabilise
 
 | Model id | Kind | Language | What it is |
 |---|---|---|---|
-| `rtslr-isl-user-templates` | `experimental_isl_user_trained` | ISL | k-NN over samples the user records in this browser. Default. Not validated. |
+| `rtslr-isl-two-hand` | `experimental_isl_bundled` | ISL | Bundled A–Z static pose classifiers for one or two hands. Default when the validated slot is empty. |
+| `rtslr-isl-user-templates` | `experimental_isl_user_trained` | ISL | k-NN over samples the user records in this browser. Not validated. |
 | `rtslr-legacy-asl-rules` | `legacy_asl_prototype` | ASL | The prototype's hand-tuned A–Z rules. Not ISL. Not validated. |
 | `rtslr-isl-static` | `validated_isl` | ISL | Slot for a trained, evaluated model. **No file exists**, so it reports "not available". |
 
@@ -73,7 +74,7 @@ const NO_VALIDATED_ISL_MODEL: string;                     // the sentence to sho
 function listModels(probe?: ValidatedIslProbe | null): RegistryEntry[];
 // RegistryEntry = { id, info, kindLabel, availability: "available" | "not_available", unavailableReason, isDefault }
 
-function selectDefaultModelId(validatedIslAvailable: boolean): RegisteredModelId; // false → islUser; never legacyAsl
+function selectDefaultModelId(validatedIslAvailable: boolean): RegisteredModelId; // false → bundledIsl; never legacyAsl
 function probeValidatedIslModel(deps?): Promise<ValidatedIslProbe>;               // never throws
 function resolveDefaultModel(deps?): Promise<{ modelId; probe; models: RegistryEntry[] }>;
 function createModel(id: string, deps?: { store?; knn?; validatedIsl? }): SignModel; // call load() before predict()

@@ -4,7 +4,7 @@ export const studioMessages = defineMessages({
   en: {
     title: "Recognition Studio",
     lead: "Camera processing stays in your browser. Nothing is uploaded or recorded.",
-    capability: "No validated ISL model exists yet. The default model is the legacy ASL fingerspelling prototype (rule-based). Read the R&D notes",
+    capability: "The default model recognises supported Indian Sign Language alphabet poses. Keep the whole sign in view. Read the R&D notes",
     rnd: "R&D",
     idleTitle: "Start the camera or open the simulator",
     idleBody: "The camera starts only when you press the button and stops when you leave the page or hide the tab.",
@@ -121,7 +121,7 @@ export const studioMessages = defineMessages({
   hi: {
     title: "पहचान स्टूडियो",
     lead: "कैमरा प्रोसेसिंग आपके ब्राउज़र में ही रहती है। कुछ भी अपलोड या रिकॉर्ड नहीं होता।",
-    capability: "अभी कोई मान्य ISL मॉडल नहीं है। डिफ़ॉल्ट मॉडल पुराना ASL फिंगरस्पेलिंग प्रोटोटाइप (नियम-आधारित) है। R&D नोट पढ़ें",
+    capability: "डिफ़ॉल्ट मॉडल भारतीय सांकेतिक भाषा के समर्थित अक्षरों की मुद्राएँ पहचानता है। पूरा संकेत कैमरे में रखें। R&D नोट पढ़ें",
     rnd: "R&D",
     idleTitle: "कैमरा शुरू करें या सिम्युलेटर खोलें",
     idleBody: "कैमरा केवल बटन दबाने पर शुरू होता है और पेज छोड़ने या टैब छिपाने पर बंद हो जाता है।",

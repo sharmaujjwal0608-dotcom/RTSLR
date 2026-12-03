@@ -1,0 +1,38 @@
+.field-guide {padding-block:clamp(3rem,6vw,6rem);background:#eeeaf4;color:var(--ink)}
+.field-guide h2 {font-size:clamp(2.1rem,4vw,3.6rem);font-weight:650;letter-spacing:-.045em;line-height:1.13;text-wrap:balance}
+.field-guide p,.field-guide dd {color:var(--muted);line-height:1.65;max-width:62ch;margin-top:.8rem}
+.field-guide a {display:inline-flex;align-items:center;gap:.6rem;min-height:44px;margin-top:1.2rem;color:var(--home-teal-ink);font-weight:650;text-decoration:underline;text-underline-offset:.3em}
+.field-guide :is(a,summary):focus-visible {outline:3px solid var(--focus);outline-offset:4px}
+.field-layout {display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);gap:clamp(2rem,7vw,6rem);align-items:start}
+.field-concepts {border-block-start:1px solid var(--line)}
+.field-concepts details {border-bottom:1px solid var(--line);padding-block:.5rem}
+.field-concepts summary {list-style:none;display:flex;align-items:center;gap:1rem;cursor:pointer;font-size:1.15rem;font-weight:650}
+.field-concepts summary::-webkit-details-marker {display:none}
+.field-concepts summary>svg:last-child {margin-left:auto;flex-shrink:0}
+.field-concepts details[open] summary>svg:last-child {transform:rotate(180deg)}
+.field-symbol {display:grid;place-items:center;background:var(--home-teal);width:3.8rem;height:3.8rem;border-radius:1rem;flex:none;color:var(--home-teal-ink)}
+.field-concepts details:nth-child(2) .field-symbol {background:var(--home-peach);color:var(--accent-ink)}
+.field-concepts details:nth-child(3) .field-symbol {background:var(--home-blue);color:var(--home-blue-ink)}
+.field-concepts small {display:block;font-size:.78rem;color:var(--muted);font-weight:500}
+.field-concepts p {margin:.55rem 1rem .8rem 4.8rem}
+.field-use {background:var(--background)}
+.field-use ol {list-style:none;padding:0;margin:1.8rem 0 0;border-top:1px solid var(--line)}
+.field-use li {display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:2rem;padding:1.4rem 0;border-bottom:1px solid var(--line);align-items:baseline}
+.field-setting,.field-private dt {display:flex;gap:.7rem;align-items:center;font-weight:650}
+.field-setting svg,.field-private dt svg {flex:none}
+.field-use h3 {font-size:clamp(1.15rem,2vw,1.5rem);font-weight:650}
+.field-use li p {margin-top:.35rem}
+.field-private {
+  --muted: #dddfea;
+  --line: #626678;
+  --home-teal-ink: #f4c7b1;
+  --focus: #f4c7b1;
+  background: #303448;
+  color: #fffaf2;
+}
+.field-private dl {margin:0}
+.field-private dl div {padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--line)}
+.field-private dd {color:var(--muted);margin:.4rem 0 0 1.9rem}
+@media(max-width:700px){.field-layout,.field-use li{grid-template-columns:1fr}.field-use li{gap:.6rem}.field-concepts p{margin-left:0}.field-layout{gap:1.5rem}}
+.field-private a {color:var(--home-teal-ink)}
+.field-illustration {display:block;width:min(100%,22rem);height:5rem;margin:.7rem auto .3rem;color:var(--home-teal-ink);background:var(--home-teal);border-radius:.6rem}

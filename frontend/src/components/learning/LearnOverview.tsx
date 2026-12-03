@@ -251,7 +251,7 @@ export function LearnOverview() {
           <StorageNotice />
 
           {resume && resumeStatus ? (
-            <div className="flex flex-col gap-4 border-y border-line py-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-4 rounded-panel border border-line bg-surface p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
               <div className="flex flex-col gap-1">
                 <h2 className="text-h4 text-ink">{t.continueTitle}</h2>
                 <p className="text-small text-muted">
@@ -303,8 +303,8 @@ export function LearnOverview() {
                     <label
                       key={option.id}
                       className={cn(
-                        "flex min-h-11 cursor-pointer items-center gap-3 border-l-2 pr-2 pl-3 text-small transition-colors duration-200 ease-calm",
-                        selected ? "border-ink font-semibold text-ink" : "border-line text-muted hover:text-ink",
+                        "flex min-h-11 cursor-pointer items-center gap-3 rounded-r-field border-l-2 pr-2 pl-3 text-small transition-[background-color,color,border-color] duration-200 ease-calm focus-within:bg-background-secondary",
+                        selected ? "border-ink bg-background-secondary font-semibold text-ink" : "border-line text-muted hover:border-ink hover:bg-background-secondary hover:text-ink",
                       )}
                     >
                       <input

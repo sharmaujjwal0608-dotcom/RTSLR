@@ -102,6 +102,7 @@ export type SignLanguage = "ISL" | "ASL";
 export type ModelKind =
   | "legacy_asl_prototype"
   | "experimental_isl_user_trained"
+  | "experimental_isl_bundled"
   | "validated_isl"
   | "simulator";
 

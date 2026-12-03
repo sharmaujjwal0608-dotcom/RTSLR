@@ -49,7 +49,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${manrope.variable} ${devanagari.variable} ${plexMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-background text-ink">
+      {/* Browser extensions can add body attributes before React hydrates. */}
+      <body suppressHydrationWarning className="flex min-h-full flex-col bg-background text-ink">
         {/* <Reveal> content must stay visible when scripts do not run. */}
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>

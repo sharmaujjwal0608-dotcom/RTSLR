@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost";
+export type ButtonVariant = "primary" | "accent" | "secondary" | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 
 type CommonProps = {
@@ -33,6 +33,7 @@ const base =
 
 const variants: Record<ButtonVariant, string> = {
   primary: "border-ink bg-ink text-on-ink shadow-soft hover:shadow-lift",
+  accent: "border-accent-ink bg-accent text-black shadow-soft hover:shadow-lift hover:bg-accent/90",
   secondary: "border-ink bg-transparent text-ink hover:bg-ink hover:text-on-ink",
   ghost: "border-transparent bg-transparent text-ink hover:bg-ink/8",
 };

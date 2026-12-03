@@ -3,9 +3,8 @@
  * which one is selected by default.
  *
  * Default selection:
- *   1. the validated ISL model, if a validated model file exists (none today);
- *   2. otherwise the legacy ASL prototype (project decision: ASL is the default
- *      sign language until a validated ISL model exists).
+ *   1. the validated ISL model, when available;
+ *   2. otherwise the bundled experimental two-hand ISL model.
  * The experimental user-trained model (ASL samples) is offered separately.
  */
 
@@ -22,8 +21,10 @@ import {
   type ValidatedIslProbe,
 } from "./models/validatedIsl";
 import { getSampleStore, type SampleStore } from "./sampleStore";
+import { BUNDLED_ISL_INFO, BUNDLED_ISL_MODEL_ID, BundledIslModel } from "./models/bundledIsl";
 
 export const MODEL_IDS = {
+  bundledIsl: BUNDLED_ISL_MODEL_ID,
   validatedIsl: VALIDATED_ISL_MODEL_ID,
   islUser: ISL_USER_MODEL_ID,
   legacyAsl: LEGACY_ASL_MODEL_ID,
@@ -38,6 +39,7 @@ export type RegisteredModelId = (typeof MODEL_IDS)[keyof typeof MODEL_IDS];
  */
 export const MODEL_KIND_LABELS: Readonly<Record<ModelKind, string>> = {
   validated_isl: "Validated ISL model",
+  experimental_isl_bundled: "Experimental ISL alphabet",
   experimental_isl_user_trained: "Experimental — trained from your own samples, not validated",
   legacy_asl_prototype: "Legacy ASL prototype — not ISL, not validated",
   simulator: "Simulator — synthetic data, not recognition",
@@ -58,7 +60,7 @@ export type RegistryEntry = {
 };
 
 export function isRegisteredModelId(id: string): id is RegisteredModelId {
-  return id === MODEL_IDS.validatedIsl || id === MODEL_IDS.islUser || id === MODEL_IDS.legacyAsl;
+  return Object.values(MODEL_IDS).some((modelId) => modelId === id);
 }
 
 /**
@@ -66,7 +68,7 @@ export function isRegisteredModelId(id: string): id is RegisteredModelId {
  * @param validatedIslAvailable result of `probeValidatedIslModel().available` (false today).
  */
 export function selectDefaultModelId(validatedIslAvailable: boolean): RegisteredModelId {
-  return validatedIslAvailable ? MODEL_IDS.validatedIsl : MODEL_IDS.legacyAsl;
+  return validatedIslAvailable ? MODEL_IDS.validatedIsl : MODEL_IDS.bundledIsl;
 }
 
 /**
@@ -78,6 +80,7 @@ export function listModels(probe?: ValidatedIslProbe | null): RegistryEntry[] {
   const validatedAvailable = probe?.available === true;
   const defaultId = selectDefaultModelId(validatedAvailable);
   const entries: Omit<RegistryEntry, "isDefault" | "kindLabel">[] = [
+    { id: MODEL_IDS.bundledIsl, info: BUNDLED_ISL_INFO, availability: "available", unavailableReason: null },
     {
       id: MODEL_IDS.validatedIsl,
       info: VALIDATED_ISL_PLACEHOLDER_INFO,
@@ -108,6 +111,8 @@ export type ModelFactoryDeps = {
  */
 export function createModel(id: string, deps: ModelFactoryDeps = {}): SignModel {
   switch (id) {
+    case MODEL_IDS.bundledIsl:
+      return new BundledIslModel();
     case MODEL_IDS.validatedIsl:
       return new ValidatedIslModel(deps.validatedIsl);
     case MODEL_IDS.islUser:

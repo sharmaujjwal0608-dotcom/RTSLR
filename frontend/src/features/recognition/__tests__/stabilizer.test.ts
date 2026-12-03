@@ -95,6 +95,14 @@ describe("stabilizer", () => {
     }
   });
 
+  it("requires current evidence for the winning letter at the instant of commitment", () => {
+    const s = new Stabilizer({ minVotes: 1, holdMs: 500 });
+    feed(s, 0, 500, (t) => recognized("a", t));
+    expect(s.update(notRecognized("no_hands", 510)).commit).toBeNull();
+    expect(s.update(recognized("b", 540)).commit).toBeNull();
+    expect(s.update(recognized("a", 570)).commit?.classId).toBe("a");
+  });
+
   it("a short uncertain blip does not restart the hold", () => {
     const s = new Stabilizer();
     feed(s, 0, 660, (t) => recognized("a", t));

@@ -33,7 +33,7 @@ export const VALIDATED_ISL_MODEL_URLS = {
 } as const;
 
 export const NO_VALIDATED_ISL_MODEL =
-  "No validated ISL model is available. None has been trained yet: the project has no authorised ISL dataset.";
+  "No validated ISL model is available.";
 
 export const VALIDATED_ISL_PLACEHOLDER_INFO: ModelInfo = {
   id: VALIDATED_ISL_MODEL_ID,

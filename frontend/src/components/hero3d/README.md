@@ -1,6 +1,6 @@
 # hero3d — Home hero artwork
 
-An ivory hand sculpture with two ribbons, floating solids and three interface-symbol chips, on the cream page.
+An ivory hand sculpture with two ribbons and three interface-symbol chips.
 Built with `three`, `@react-three/fiber` and `@react-three/drei`. Everything is procedural: no model files, no
 HDR, no fonts or textures fetched at run time.
 
@@ -27,8 +27,7 @@ portrait uses the space best.
 | `className` | – | Layout classes for the outer box |
 | `mode` | `"auto"` | `"auto"`: 3D where allowed, otherwise the illustration. `"static"`: always the illustration |
 
-It is decorative: `aria-hidden`, nothing focusable, `pointer-events: none` on the whole box (it cannot capture a
-touch or block scrolling, and it is safe to let it overlap the headline column).
+The illustration is decorative and is hidden from assistive technology. It does not capture touch or pointer input.
 
 Also exported: `HeroFallback`, `usePrefersReducedMotion`, `useParallax`, `useMediaQuery`, `useInView`,
 `usePageVisible`, `useHero3DCapable`, `canUseWebGL`.
@@ -41,8 +40,8 @@ Also exported: `HeroFallback`, `usePrefersReducedMotion`, `useParallax`, `useMed
 | `HeroArtwork.tsx` | Client wrapper: fallback first, capability rule, lazy 3D chunk, error boundary, cross-fade |
 | `HeroFallback.tsx` | Inline SVG illustration of the same composition (no client JS needed) |
 | `HeroScene.tsx` | `<Canvas>`, lights, procedural environment, materials, `Rig` (all group motion) |
-| `Hand.tsx` | Procedural hand: superellipsoid palm, tapered phalanges, sphere joints, wrist |
-| `Forms.tsx` | Ribbons, floating solids, symbol chips (canvas textures), baked ground shadow, `Floater` |
+| `Hand.tsx` | Procedural hand with a superellipsoid palm, continuous tapered fingers and a wrist |
+| `Forms.tsx` | Ribbons, symbol chips (canvas textures), baked ground shadow, `Floater` |
 | `hooks.ts` | Motion and capability hooks |
 | `config.ts` | **All tuning constants** |
 
@@ -53,12 +52,11 @@ no blank flash. The 3D canvas mounts on top and fades in after its first frame; 
 
 The 3D scene is used only when **all** of these hold (`useHero3DCapable` in `hooks.ts`):
 
-1. viewport width is at least 768px;
-2. a WebGL2 context can be created;
-3. the browser is not in data-saver mode (`navigator.connection.saveData`);
-4. the device reports more than 2 logical cores;
-5. it is not a coarse-pointer (touch) device with 4 or fewer cores or 4 GB or less of memory;
-6. the artwork has come within 200px of the viewport (the chunk is not requested before that).
+1. a WebGL2 context can be created;
+2. the browser is not in data-saver mode (`navigator.connection.saveData`);
+3. the device reports more than 2 logical cores;
+4. it is not a coarse-pointer (touch) device with 4 or fewer cores or 4 GB or less of memory;
+5. the artwork has come within 200px of the viewport (the chunk is not requested before that).
 
 Otherwise the SVG stays. The SVG also stays, or comes back, when:
 
@@ -66,9 +64,8 @@ Otherwise the SVG stays. The SVG also stays, or comes back, when:
 - the scene throws while rendering or the context cannot be created (`SceneBoundary`);
 - the browser reports `webglcontextlost`.
 
-**Reduced motion:** the 3D scene is still used, but as one still frame: `frameloop="demand"`, final pose, no
-entrance, no drift, no pointer or scroll response, no listeners. (The SVG would also have been acceptable; the
-still 3D frame was chosen so the page looks the same with and without the preference.)
+**Reduced motion:** the 3D scene uses `frameloop="demand"`. It draws a still pose with entrance,
+drift, pointer parallax and scroll motion disabled.
 
 ## Performance
 
@@ -91,7 +88,7 @@ still 3D frame was chosen so the page looks the same with and without the prefer
 | More margin around the artwork | raise `DESIGN_SIZE` |
 | Hand size / angle | `HAND_POSE` |
 | Ribbon paths | `RIBBONS[].points` (Catmull-Rom control points, world units) |
-| Solids and chips | `SOLIDS`, `CHIPS`, `CHIP_SIZE` |
+| Interface chips | `CHIPS`, `CHIP_SIZE` |
 | Calmer / livelier motion | `MOTION` (amplitudes in world units and radians) |
 | Shadow under the piece | `GROUND_SHADOW` |
 

@@ -1,7 +1,7 @@
 [
   {
     "id": "legacy-asl-prototype",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "name": "Legacy ASL fingerspelling prototype",
     "signLanguage": "ASL",
     "kind": "legacy_asl_prototype",
@@ -14,7 +14,7 @@
       "ASL, not ISL: it does not recognise Indian Sign Language.",
       "Hand-tuned geometric rules, not a trained model; no documented evaluation exists.",
       "Scores are rule scores, not probabilities or accuracy.",
-      "One hand, static handshapes only; letters that need movement are not handled as movement.",
+      "One hand. J and Z require a fingertip motion cue. These motion rules have no camera-domain validation.",
       "Not suitable for medical, legal, emergency or other high-stakes communication."
     ]
   },

@@ -6,7 +6,7 @@ import { LoadingContent } from "@/components/layout/SystemPages";
 export const metadata: Metadata = {
   title: "Recognition Studio",
   description:
-    "Camera-based sign recognition that runs entirely in your browser. Default model: the legacy ASL fingerspelling prototype. No validated ISL model exists yet.",
+    "Camera-based sign recognition that runs entirely in your browser. The default model recognises supported Indian Sign Language alphabet poses.",
 };
 
 export default function StudioPage() {

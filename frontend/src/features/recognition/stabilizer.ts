@@ -219,7 +219,8 @@ export function stepStabilizer(
     next.holdStartedAt = now;
   }
   const progress = clamp((now - next.holdStartedAt) / config.holdMs, 0, 1);
-  if (progress < 1) {
+  // A short dropout can preserve hold progress, but cannot confirm a letter.
+  if (progress < 1 || !isUsableRecognition(result, config.minScore) || result.classId !== majority.vote.classId) {
     return { memory: next, state: state("holding", majority.vote, progress), commit: null };
   }
 

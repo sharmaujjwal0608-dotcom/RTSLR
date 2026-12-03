@@ -252,3 +252,16 @@ def test_command_line_train_evaluate_and_export(synthetic_files, tmp_path, capsy
     assert json.loads(target.read_text(encoding="utf-8")) == json.loads((out / "browser-model.json").read_text(encoding="utf-8"))
 
     assert train_static.main(["--dataset", str(dataset_path), "--manifest", str(manifest_path), "--hands", "2", "--out", str(tmp_path / "x"), "--candidates", "xgboost"]) == 2
+
+def test_asl_training_preserves_language_and_withholds_isl_adapter(tmp_path):
+    dataset_path = save_npz(make_synthetic_dataset(n_signers=8), tmp_path / "data.npz")
+    manifest = make_synthetic_manifest(n_signers=8, synthetic=False)
+    manifest["sign_language"] = "ASL"
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    report = run_training(dataset_path, path, 1, tmp_path / "run", candidates=("knn",),
+                          n_test_signers=3, mark_validated=True)
+    assert report["model_id"] == "rtslr-asl-static-one-hand"
+    assert "ASL" in report["model_name"]
+    assert report["browser_export"]["written"] is False
+    assert "requires ISL" in report["browser_export"]["reason"]

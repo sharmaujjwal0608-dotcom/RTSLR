@@ -1,0 +1,48 @@
+{
+  "classes": [
+    "C",
+    "L",
+    "O",
+    "U",
+    "V"
+  ],
+  "attempted": {
+    "train": 375,
+    "validation": 150,
+    "test": 150
+  },
+  "per_class_counts": {
+    "C": {
+      "train": 30,
+      "validation": 10,
+      "test": 9
+    },
+    "L": {
+      "train": 20,
+      "validation": 11,
+      "test": 10
+    },
+    "O": {
+      "train": 17,
+      "validation": 6,
+      "test": 6
+    },
+    "U": {
+      "train": 27,
+      "validation": 9,
+      "test": 9
+    },
+    "V": {
+      "train": 11,
+      "validation": 5,
+      "test": 3
+    }
+  },
+  "validation_accuracy": 0.8536585365853658,
+  "test_images": 37,
+  "test_accuracy": 0.8378378378378378,
+  "test_macro_f1": 0.836516290726817,
+  "accepted": 34,
+  "accepted_accuracy": 0.8529411764705882,
+  "limitation": "Images are split by visual hash group. Signer and webcam performance are unverified."
+}

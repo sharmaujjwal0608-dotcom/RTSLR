@@ -3,7 +3,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import type { ReactNode, RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
-import { RoundedBox } from "@react-three/drei";
 import {
   BufferAttribute,
   CanvasTexture,
@@ -21,7 +20,6 @@ import {
   GROUND_SHADOW,
   PALETTE,
   RIBBONS,
-  SOLIDS,
   type ChipSymbol,
   type Vec3,
 } from "./config";
@@ -47,9 +45,8 @@ function useSceneMotion(): SceneMotion {
 
 export interface SceneMaterials {
   ivory: Material;
-  ivoryLight: Material;
+  teal: Material;
   clay: Material;
-  ink: Material;
   chipSide: Material;
 }
 
@@ -154,54 +151,9 @@ export function Ribbons({ materials }: { materials: SceneMaterials }) {
           key={index}
           points={ribbon.points}
           radius={ribbon.radius}
-          material={ribbon.tone === "clay" ? materials.clay : materials.ivoryLight}
+          material={ribbon.tone === "clay" ? materials.clay : materials.teal}
         />
       ))}
-    </>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Floating solids                                                            */
-/* -------------------------------------------------------------------------- */
-
-export function Solids({ materials }: { materials: SceneMaterials }) {
-  const { claySphere, torus, inkBox, inkDot, clayDot } = SOLIDS;
-  return (
-    <>
-      <Floater position={claySphere.position} phase={0.4} delay={0.35}>
-        <mesh material={materials.clay} castShadow>
-          <sphereGeometry args={[claySphere.radius, 40, 28]} />
-        </mesh>
-      </Floater>
-
-      <Floater position={torus.position} phase={2.1} delay={0.5} amplitude={0.08}>
-        <mesh rotation={[1.05, 0.5, 0.2]} material={materials.ivory} castShadow>
-          <torusGeometry args={[torus.radius, torus.tube, 24, 64]} />
-        </mesh>
-      </Floater>
-
-      <Floater position={inkBox.position} phase={3.6} delay={0.65} amplitude={0.05}>
-        <RoundedBox
-          args={[inkBox.size, inkBox.size, inkBox.size]}
-          radius={inkBox.size * 0.24}
-          smoothness={5}
-          rotation={[0.5, 0.6, 0.3]}
-          material={materials.ink}
-        />
-      </Floater>
-
-      <Floater position={inkDot.position} phase={5.0} delay={0.8} amplitude={0.04}>
-        <mesh material={materials.ink}>
-          <sphereGeometry args={[inkDot.radius, 24, 16]} />
-        </mesh>
-      </Floater>
-
-      <Floater position={clayDot.position} phase={1.3} delay={0.9} amplitude={0.05}>
-        <mesh material={materials.clay}>
-          <sphereGeometry args={[clayDot.radius, 24, 16]} />
-        </mesh>
-      </Floater>
     </>
   );
 }

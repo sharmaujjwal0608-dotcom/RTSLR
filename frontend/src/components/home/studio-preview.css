@@ -1,0 +1,14 @@
+.rts-preview-stage {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+  height: clamp(16rem, 46vw, 29rem);
+}
+
+.rts-preview-hand {
+  display: block;
+  mask-image: linear-gradient(to right, transparent, black 8%);
+  width: 100%;
+  height: 100%;
+}

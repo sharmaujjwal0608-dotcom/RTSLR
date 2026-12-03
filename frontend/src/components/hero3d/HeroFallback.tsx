@@ -35,25 +35,16 @@ export function HeroFallback({ className }: { className?: string }) {
           <stop offset="0.55" stopColor="#f3e9db" />
           <stop offset="1" stopColor="#dfcfba" />
         </linearGradient>
-        <linearGradient id={id("ivory-ribbon")} gradientUnits="userSpaceOnUse" x1="300" y1="70" x2="540" y2="500">
-          <stop offset="0" stopColor="#f4eadc" />
-          <stop offset="0.5" stopColor="#e2d3be" />
-          <stop offset="1" stopColor="#efe4d4" />
+        <linearGradient id={id("teal-ribbon")} gradientUnits="userSpaceOnUse" x1="300" y1="70" x2="540" y2="500">
+          <stop offset="0" stopColor="#a9d3c7" />
+          <stop offset="0.5" stopColor="#4b998a" />
+          <stop offset="1" stopColor="#338374" />
         </linearGradient>
         <linearGradient id={id("clay")} gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="470" y2="450">
-          <stop offset="0" stopColor="#e9b892" />
-          <stop offset="0.5" stopColor="#d79c72" />
-          <stop offset="1" stopColor="#c48556" />
+          <stop offset="0" stopColor="#e99776" />
+          <stop offset="0.5" stopColor="#d96b43" />
+          <stop offset="1" stopColor="#aa482b" />
         </linearGradient>
-        <radialGradient id={id("clay-ball")} cx="0.36" cy="0.32" r="0.75">
-          <stop offset="0" stopColor="#f0c4a2" />
-          <stop offset="0.55" stopColor="#d79c72" />
-          <stop offset="1" stopColor="#b97848" />
-        </radialGradient>
-        <radialGradient id={id("ink-ball")} cx="0.36" cy="0.32" r="0.75">
-          <stop offset="0" stopColor="#4a4540" />
-          <stop offset="1" stopColor="#141312" />
-        </radialGradient>
         <radialGradient id={id("ground")} cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#4a341e" stopOpacity="0.26" />
           <stop offset="0.6" stopColor="#4a341e" stopOpacity="0.08" />
@@ -129,11 +120,11 @@ export function HeroFallback({ className }: { className?: string }) {
       {/* Ambient shadow under the whole composition */}
       <ellipse cx="300" cy="540" rx="200" ry="26" fill={url("ground")} />
 
-      {/* Ivory ribbon, behind everything */}
+      {/* Teal ribbon, behind everything */}
       <g strokeLinecap="round">
         <path
           d="M369 501 C430 505 500 470 530 400 C560 320 520 210 440 150 C400 118 350 85 300 72"
-          stroke={url("ivory-ribbon")}
+          stroke={url("teal-ribbon")}
           strokeWidth="9"
         />
         <path
@@ -168,22 +159,8 @@ export function HeroFallback({ className }: { className?: string }) {
         />
       </g>
 
-      {/* Torus (behind the chip on the right) */}
-      <g filter={url("float")}>
-        <ellipse
-          cx="503"
-          cy="217"
-          rx="25"
-          ry="20"
-          transform="rotate(-24 503 217)"
-          stroke={url("ivory")}
-          strokeWidth="14"
-          filter={url("sculpt")}
-        />
-      </g>
-
       {/* The hand: a neutral, relaxed open hand. Not a sign. */}
-      <g>
+      <g transform="translate(-55 -64) scale(1.2)">
         <g filter={url("hand-shadow")} fill="#000" stroke="#000" strokeLinecap="round">
           <HandShapes />
         </g>
@@ -208,40 +185,24 @@ export function HeroFallback({ className }: { className?: string }) {
       {/* Clay ribbon: the part that sweeps in front of the wrist */}
       <g strokeLinecap="round">
         <path
-          d="M91 443 C140 470 190 440 234 416 C300 385 380 400 410 366 C440 340 462 325 465 300"
+          d="M91 443 C140 469 176 478 234 481 C300 482 381 436 410 396 C440 350 462 325 465 300"
           stroke="#4a341e"
           strokeOpacity="0.14"
           strokeWidth="11"
           transform="translate(3 9)"
         />
         <path
-          d="M91 443 C140 470 190 440 234 416 C300 385 380 400 410 366 C440 340 462 325 465 300"
+          d="M91 443 C140 469 176 478 234 481 C300 482 381 436 410 396 C440 350 462 325 465 300"
           stroke={url("clay")}
           strokeWidth="11"
         />
         <path
-          d="M91 443 C140 470 190 440 234 416 C300 385 380 400 410 366 C440 340 462 325 465 300"
+          d="M91 443 C140 469 176 478 234 481 C300 482 381 436 410 396 C440 350 462 325 465 300"
           stroke="#fff3e6"
           strokeOpacity="0.5"
           strokeWidth="3"
           transform="translate(-1.5 -3)"
         />
-      </g>
-
-      {/* Floating solids */}
-      <g filter={url("float")}>
-        <circle cx="151" cy="368" r="28" fill={url("clay-ball")} />
-        <rect
-          x="158"
-          y="109"
-          width="30"
-          height="30"
-          rx="8"
-          transform="rotate(18 173 124)"
-          fill={url("ink-ball")}
-        />
-        <circle cx="200" cy="498" r="7.5" fill={url("ink-ball")} />
-        <circle cx="237" cy="64" r="9" fill={url("clay-ball")} />
       </g>
 
       {/* Interface symbol chips */}
@@ -255,9 +216,9 @@ export function HeroFallback({ className }: { className?: string }) {
             strokeWidth="3.2"
             strokeLinejoin="round"
           />
-          <circle cx="-7.5" cy="-3" r="2.2" fill="#d79c72" />
-          <circle cx="0" cy="-3" r="2.2" fill="#d79c72" />
-          <circle cx="7.5" cy="-3" r="2.2" fill="#d79c72" />
+          <circle cx="-7.5" cy="-3" r="2.2" fill="#d96b43" />
+          <circle cx="0" cy="-3" r="2.2" fill="#d96b43" />
+          <circle cx="7.5" cy="-3" r="2.2" fill="#d96b43" />
         </g>
 
         {/* Waveform */}
@@ -269,7 +230,7 @@ export function HeroFallback({ className }: { className?: string }) {
             <path d="M8 -9 V9" />
             <path d="M16 -4 V4" />
           </g>
-          <path d="M0 -16 V16" stroke="#d79c72" strokeWidth="4.4" strokeLinecap="round" />
+          <path d="M0 -16 V16" stroke="#d96b43" strokeWidth="4.4" strokeLinecap="round" />
         </g>
 
         {/* Text with cursor */}
@@ -286,7 +247,7 @@ export function HeroFallback({ className }: { className?: string }) {
           >
             Aa
           </text>
-          <path d="M19 -13 V13" stroke="#d79c72" strokeWidth="3.4" strokeLinecap="round" />
+          <path d="M19 -13 V13" stroke="#d96b43" strokeWidth="3.4" strokeLinecap="round" />
         </g>
       </g>
     </svg>
@@ -313,7 +274,7 @@ function ChipPlate() {
  * Palm, wrist, four fingers and thumb as one silhouette. Fingers are thick
  * round-capped strokes with a gentle fan; lengths differ as on a real hand.
  */
-function HandShapes() {
+export function HandShapes() {
   return (
     <>
       {/* Wrist */}

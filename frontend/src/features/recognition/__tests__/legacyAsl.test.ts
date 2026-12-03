@@ -88,6 +88,8 @@ describe("letter rules on schematic poses", () => {
     const still = scoreLegacyAslLetters(describeHand(little));
     const moving = scoreLegacyAslLetters(describeHand(little, { jMotion: true, zMotion: true }));
     const score = (list: typeof still, id: string) => list.find((c) => c.classId === id)!.score;
+    expect(score(still, "J")).toBe(0.01);
+    expect(score(still, "Z")).toBe(0.01);
     expect(score(moving, "J")).toBeGreaterThan(score(still, "J"));
     expect(score(moving, "I")).toBeLessThan(score(still, "I"));
     expect(score(moving, "Z")).toBeGreaterThan(score(still, "Z"));

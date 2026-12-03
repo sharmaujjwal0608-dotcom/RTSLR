@@ -22,6 +22,8 @@ export interface HeroArtworkProps {
    * static illustration. "static": always the illustration.
    */
   mode?: "auto" | "static";
+  handOnly?: boolean;
+  fallback?: ReactNode;
 }
 
 /** Catches a failed WebGL context or any render error in the scene. */
@@ -42,12 +44,11 @@ class SceneBoundary extends Component<{ onError: () => void; children: ReactNode
 }
 
 /**
- * Home hero artwork: an ivory hand sculpture with ribbons, floating solids
+ * Home hero artwork: an ivory hand sculpture with ribbons
  * and interface-symbol chips.
  *
  * - Fills its parent's box (give the parent a size, e.g. `aspect-square`).
- * - Decorative: `aria-hidden`, nothing focusable, `pointer-events: none`, so
- *   it never traps focus or blocks scrolling on touch screens.
+ * - The decorative artwork has no controls and never captures touch input.
  * - The static SVG is always rendered first (server and client), so there is
  *   no layout shift and no blank flash; the 3D canvas fades in over it after
  *   its first frame and the SVG fades out.
@@ -55,7 +56,7 @@ class SceneBoundary extends Component<{ onError: () => void; children: ReactNode
  *
  * The hand is a neutral, relaxed open hand. It does not depict any sign.
  */
-export function HeroArtwork({ className, mode = "auto" }: HeroArtworkProps) {
+export function HeroArtwork({ className, mode = "auto", handOnly = false, fallback }: HeroArtworkProps) {
   const box = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
   const capable = useHero3DCapable();
@@ -79,22 +80,23 @@ export function HeroArtwork({ className, mode = "auto" }: HeroArtworkProps) {
     >
       <div
         className={cn(
-          "absolute inset-0 transition-opacity duration-700 ease-calm",
+          "absolute inset-0 motion-safe:transition-opacity duration-500 ease-calm",
           show3D ? "opacity-0" : "opacity-100",
         )}
       >
-        <HeroFallback />
+        {fallback ?? <HeroFallback />}
       </div>
 
       {mount3D ? (
         <div
-          className={cn(
-            "absolute inset-0 transition-opacity duration-700 ease-calm",
+            className={cn(
+            "absolute inset-0 motion-safe:transition-opacity duration-500 ease-calm",
             show3D ? "opacity-100" : "opacity-0",
           )}
         >
           <SceneBoundary onError={handleFailure}>
             <HeroScene
+              handOnly={handOnly}
               active={inView && pageVisible}
               reducedMotion={reducedMotion}
               onReady={handleReady}
@@ -103,6 +105,7 @@ export function HeroArtwork({ className, mode = "auto" }: HeroArtworkProps) {
           </SceneBoundary>
         </div>
       ) : null}
+
     </div>
   );
 }

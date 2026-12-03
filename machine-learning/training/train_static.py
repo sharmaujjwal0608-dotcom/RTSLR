@@ -255,7 +255,7 @@ def run_training(
         "split_sizes": {"train": int(len(split.train)), "val": int(len(split.val)), "test": int(len(split.test))},
         "candidates": [_public(r) for r in results],
         "selected": test_block(selected),
-        "model_id": model_id or f"rtslr-isl-static-{'one' if hands == 1 else 'two'}-hand",
+        "model_id": model_id or f"rtslr-{manifest['sign_language'].lower()}-static-{'one' if hands == 1 else 'two'}-hand",
         "model_version": model_version,
     }
     if exportable is not None:
@@ -276,7 +276,7 @@ def run_training(
         min_test_signers=min_test_signers,
     )
     report["validation_decision"] = decision
-    report["model_name"] = f"RTSLR ISL static {'one' if hands == 1 else 'two'}-hand signs"
+    report["model_name"] = f"RTSLR {manifest['sign_language']} static {'one' if hands == 1 else 'two'}-hand signs"
     report["model_description"] = (
         f"{'k-NN' if exportable and exportable['kind'] == 'knn' else 'MLP'} on {report['input_dim']}-D "
         f"{'single-hand' if hands == 1 else 'coordinated two-hand'} landmark vectors, "

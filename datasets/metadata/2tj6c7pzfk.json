@@ -1,0 +1,326 @@
+{
+  "snapshot": {
+    "id": "2tj6c7pzfk",
+    "version": 2,
+    "name": "A Multimodal Indian Sign Language Dataset for English and Marathi Alphabet Signs and Numerical Digits with Pose and Skin Segmentation Representations",
+    "description": "This dataset provides a multimodal collection of static Indian Sign Language (ISL) gestures representing 79 sign classes, comprising 26 English letters (A–Z), 43 Marathi characters (अ–ज्ञ), and 10 numerical digits (0–9). Images were collected from four participants under controlled indoor conditions using iPhone smartphones (iPhone 15 and iPhone XS Max) against a black background with 1:1 aspect-ratio framing. The released dataset contains 4,740 image files organized into three aligned visual modalities: RGB photographs, MediaPipe-generated skeletal landmark overlay images, and skin-segmented binary masks. Each modality contains 1,580 images (20 samples per class), derived from 1,425 unique photographic captures. To maintain class balance, 155 entries per modality were generated through cyclic duplication; all duplicated samples are explicitly identified in the accompanying metadata files. The processing workflow standardizes images to a resolution of 1280 × 1280 pixels, generates skeletal landmark overlays using MediaPipe Hands, and produces skin-segmented representations through HSV-based thresholding and morphological filtering. The dataset distributes rendered image representations only and does not include numerical landmark-coordinate files. The aligned modalities enable comparative studies of RGB appearance, skeletal hand geometry, and segmented hand shape for static-sign recognition tasks. Potential applications include machine-learning model development, multimodal gesture classification, and benchmarking of visual representations for ISL recognition. Users should note that the dataset was collected from a limited number of participants under controlled acquisition conditions and does not include dynamic sign sequences, which may restrict generalization to signer-independent or continuous-sign recognition scenarios.",
+    "method": "Data collection: Static ISL hand signs for 79 classes (26 English letters A–Z, 43 Marathi letters अ–ज्ञ, 10 digits 0–9) were performed by four participants against a neutral black background under consistent indoor lighting (natural light supplemented with a ring light). Images were captured with an iPhone 15 rear camera in square (1:1) format. Each participant performed each sign multiple times, yielding up to 20 unique captures per class.\n\nPreprocessing: All images were EXIF-orientation corrected and resized to 1280 × 1280 pixels (JPEG, quality 95). Duplicate files introduced during collection and transfer were identified by MD5 hash comparison and removed, retaining 1,425 unique captures. To provide uniform class sizes of 20 images per class, classes with fewer than 20 unique captures were topped up by duplicating existing images in cyclic order; all 155 such entries are flagged in manifest.csv (is_padded_duplicate, duplicate_of_index columns).\n\nPose extraction: Hand landmarks were detected with MediaPipe Hands (Python, static_image_mode=True, max_num_hands=2, minimum detection confidence 0.5 with a 0.25 fallback pass for initially undetected images). The 21-point skeleton and connections were rendered onto the RGB photograph. Two-hand detection was enabled because many ISL letter signs are two-handed. Images in which no hand was detected retain the plain RGB photograph in the pose modality and are flagged in the manifest.\n\nSkin segmentation: Images were converted to HSV color space and thresholded with two hue bands covering the skin-tone range, followed by morphological opening (noise removal) and closing (hole filling), connected-component filtering retaining components ≥3% of the largest component's area, and light dilation, producing a binary mask (white hand/forearm on black background) via OpenCV.\n\nOrganization: Images were sorted into Language/Modality/Class folders and renumbered 1–20 per class, with the three modalities index-aligned (identical index = same source photograph). Python scripts implementing the full pipeline (dedupe_rebuild.ipynb, build_isl_dataset.py) are included in the deposit.",
+    "doi": "10.17632/2tj6c7pzfk.2",
+    "publish_date": "2026-11-12T12:49:10.72Z",
+    "last_modification_date": "2026-11-12T12:40:47.212Z",
+    "is_confidential": false,
+    "customer": {
+      "id": "7377952c-6404-4428-bbfc-77242cfc301e",
+      "name": "Mendeley Guests"
+    },
+    "owner": {
+      "id": "e92c7e58-6a49-4a07-9c54-3ddd6e53562d",
+      "first_name": "Sarthak",
+      "last_name": "Hambir",
+      "display_name": "Sarthak Hambir",
+      "$ref": "/profiles/e92c7e58-6a49-4a07-9c54-3ddd6e53562d",
+      "profile": {
+        "id": "e92c7e58-6a49-4a07-9c54-3ddd6e53562d",
+        "$ref": "/profiles/e92c7e58-6a49-4a07-9c54-3ddd6e53562d"
+      }
+    },
+    "categories": [
+      {
+        "id": "data.elsevier.com/vocabulary/OmniScience/Concept-189720738",
+        "label": "Artificial Intelligence"
+      },
+      {
+        "id": "data.elsevier.com/vocabulary/OmniScience/Concept-189720754",
+        "label": "Computer Vision"
+      },
+      {
+        "id": "data.elsevier.com/vocabulary/OmniScience/Concept-253056658",
+        "label": "Sign Language"
+      },
+      {
+        "id": "data.elsevier.com/vocabulary/OmniScience/Concept-500091799",
+        "label": "Gesture Recognition"
+      }
+    ],
+    "licence": {
+      "id": "01d9c749-3c4d-4431-9df3-620b2dcfe144",
+      "short_name": "CC BY 4.0",
+      "full_name": "Creative Commons Attribution 4.0 International",
+      "description": "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset. Note that further permission may be required for any content within the dataset that is identified as belonging to a third party.",
+      "url": "http://creativecommons.org/licenses/by/4.0",
+      "category": "Creative",
+      "customer_id": null
+    },
+    "institutions": [
+      {
+        "id": "e589347f-50aa-4235-b4e1-9f5dc62def1b",
+        "name": "Vishwakarma Institute of Technology",
+        "url": "https://www.vit.edu",
+        "location": {
+          "name": "Pune",
+          "country": "India",
+          "country_code": "IN",
+          "country_subdivision": "Maharashtra"
+        },
+        "edm:identifier": [
+          {
+            "type": "idtype:ROR",
+            "value": "https://ror.org/05sj18h57"
+          }
+        ]
+      }
+    ],
+    "funders": [],
+    "organisational_unit_names": [],
+    "contributors": [
+      {
+        "id": "e92c7e58-6a49-4a07-9c54-3ddd6e53562d",
+        "first_name": "Sarthak",
+        "last_name": "Hambir",
+        "$ref": "/profiles/e92c7e58-6a49-4a07-9c54-3ddd6e53562d",
+        "profile": {
+          "id": "e92c7e58-6a49-4a07-9c54-3ddd6e53562d",
+          "$ref": "/profiles/e92c7e58-6a49-4a07-9c54-3ddd6e53562d"
+        },
+        "institution": "Vishwakarma Institute of Technology",
+        "institution_detail": {
+          "id": "e589347f-50aa-4235-b4e1-9f5dc62def1b",
+          "name": "Vishwakarma Institute of Technology",
+          "url": "https://www.vit.edu",
+          "location": {
+            "name": "Pune",
+            "country": "India",
+            "country_code": "IN",
+            "country_subdivision": "Maharashtra"
+          },
+          "edm:identifier": [
+            {
+              "type": "idtype:ROR",
+              "value": "https://ror.org/05sj18h57"
+            }
+          ]
+        },
+        "contribution": "Conceptualization, Project administration"
+      },
+      {
+        "first_name": "Atharva",
+        "last_name": "Khandagale",
+        "institution": "Vishwakarma Institute of Technology",
+        "institution_detail": {
+          "id": "e589347f-50aa-4235-b4e1-9f5dc62def1b",
+          "name": "Vishwakarma Institute of Technology",
+          "url": "https://www.vit.edu",
+          "location": {
+            "name": "Pune",
+            "country": "India",
+            "country_code": "IN",
+            "country_subdivision": "Maharashtra"
+          },
+          "edm:identifier": [
+            {
+              "type": "idtype:ROR",
+              "value": "https://ror.org/05sj18h57"
+            }
+          ]
+        },
+        "contribution": "Visualization, Software"
+      },
+      {
+        "first_name": "Joel ",
+        "last_name": "Santosh",
+        "institution": "Vishwakarma Institute of Technology",
+        "institution_detail": {
+          "id": "e589347f-50aa-4235-b4e1-9f5dc62def1b",
+          "name": "Vishwakarma Institute of Technology",
+          "url": "https://www.vit.edu",
+          "location": {
+            "name": "Pune",
+            "country": "India",
+            "country_code": "IN",
+            "country_subdivision": "Maharashtra"
+          },
+          "edm:identifier": [
+            {
+              "type": "idtype:ROR",
+              "value": "https://ror.org/05sj18h57"
+            }
+          ]
+        },
+        "contribution": "Data curation, Investigation"
+      },
+      {
+        "first_name": "Varad",
+        "last_name": "Gaikwad",
+        "institution": "Vishwakarma Institute of Technology",
+        "institution_detail": {
+          "id": "e589347f-50aa-4235-b4e1-9f5dc62def1b",
+          "name": "Vishwakarma Institute of Technology",
+          "url": "https://www.vit.edu",
+          "location": {
+            "name": "Pune",
+            "country": "India",
+            "country_code": "IN",
+            "country_subdivision": "Maharashtra"
+          },
+          "edm:identifier": [
+            {
+              "type": "idtype:ROR",
+              "value": "https://ror.org/05sj18h57"
+            }
+          ]
+        },
+        "contribution": "Resources, Methodology"
+      },
+      {
+        "id": "a1d6bdd1-1e9d-43fd-b989-21dc4bd05724",
+        "first_name": "Rutuja",
+        "last_name": "Kadam",
+        "$ref": "/profiles/a1d6bdd1-1e9d-43fd-b989-21dc4bd05724",
+        "profile": {
+          "id": "a1d6bdd1-1e9d-43fd-b989-21dc4bd05724",
+          "$ref": "/profiles/a1d6bdd1-1e9d-43fd-b989-21dc4bd05724"
+        }
+      },
+      {
+        "first_name": "Ved",
+        "last_name": "Mishra"
+      },
+      {
+        "id": "822d1bcf-628c-473f-8b05-045902460a85",
+        "first_name": "Gagandeep ",
+        "last_name": "Kaur",
+        "$ref": "/profiles/822d1bcf-628c-473f-8b05-045902460a85",
+        "profile": {
+          "id": "822d1bcf-628c-473f-8b05-045902460a85",
+          "$ref": "/profiles/822d1bcf-628c-473f-8b05-045902460a85"
+        }
+      },
+      {
+        "first_name": "Grishma Y.",
+        "last_name": "Bobhate"
+      },
+      {
+        "id": "806f9bf3-a59c-350e-b95f-77442c0f409c",
+        "first_name": "Ghanshyam",
+        "last_name": "Tejani",
+        "$ref": "/profiles/806f9bf3-a59c-350e-b95f-77442c0f409c",
+        "profile": {
+          "id": "806f9bf3-a59c-350e-b95f-77442c0f409c",
+          "$ref": "/profiles/806f9bf3-a59c-350e-b95f-77442c0f409c"
+        }
+      },
+      {
+        "first_name": "David",
+        "last_name": "Bassir",
+        "institution": "École Normale Supérieure Paris-Saclay",
+        "institution_detail": {
+          "id": "53ff0d9b-eeb8-4edc-8b3f-9aed5d46e7dc",
+          "name": "École Normale Supérieure Paris-Saclay",
+          "url": "http://ens-paris-saclay.fr/",
+          "location": {
+            "name": "Gif-sur-Yvette",
+            "country": "France",
+            "country_code": "FR",
+            "country_subdivision": "Île-de-France"
+          },
+          "edm:identifier": [
+            {
+              "type": "idtype:ROR",
+              "value": "https://ror.org/00hx6zz33"
+            }
+          ]
+        }
+      }
+    ],
+    "related_links": [],
+    "custom_metadata": {},
+    "is_metadata_only": false
+  },
+  "files": [
+    {
+      "filename": "build_progress.log",
+      "id": "348416ac-ee06-436c-b566-e8c59f97b1a4",
+      "content_details": {
+        "id": "cf72fff0-5eef-4545-a1ee-5215a62ea74a",
+        "sha256_hash": "d4ab95782d5b080f50870887c9397eb7b0a5e7671693f51beca18c43d3d40acf",
+        "content_type": "application/octet-stream",
+        "size": 5621,
+        "created_date": "2026-11-12T12:40:47.224Z",
+        "download_url": "https://data.mendeley.com/public-files/datasets/2tj6c7pzfk/files/348416ac-ee06-436c-b566-e8c59f97b1a4/file_downloaded",
+        "view_url": "https://data.mendeley.com/public-files/datasets/2tj6c7pzfk/files/348416ac-ee06-436c-b566-e8c59f97b1a4/file_viewed",
+        "download_expiry_time": "2126-11-28T11:48:41.8568165Z"
+      },
+      "size": 5621,
+      "last_modified_date": "2026-11-12T12:40:47.224Z",
+      "status": "COMPLETED"
+    },
+    {
+      "filename": "class_summary.csv",
+      "id": "e061e584-936f-4cbc-818c-c014a0c64980",
+      "content_details": {
+        "id": "2688271a-e266-4aaa-8936-e691d420285c",
+        "sha256_hash": "9f8a408d11fdfddb521b65c1b52680a19aef2872392a15644929caab03b07901",
+        "content_type": "text/csv",
+        "size": 1645,
+        "created_date": "2026-07-20T19:21:45.025Z",
+        "download_url": "https://data.mendeley.com/public-files/datasets/2tj6c7pzfk/files/e061e584-936f-4cbc-818c-c014a0c64980/file_downloaded",
+        "view_url": "https://data.mendeley.com/public-files/datasets/2tj6c7pzfk/files/e061e584-936f-4cbc-818c-c014a0c64980/file_viewed",
+        "download_expiry_time": "2126-11-28T11:48:41.85682626Z"
+      },
+      "size": 1645,
+      "last_modified_date": "2026-07-20T19:21:45.025Z",
+      "status": "COMPLETED"
+    },
+    {
+      "filename": "Dataset.zip",
+      "id": "6b88e649-3fae-41e1-b0eb-b78788a00f03",
+      "content_details": {
+        "id": "aa1c6556-e3c5-496d-9ac9-9d824a43b54f",
+        "sha256_hash": "ef5dbaa96e85ad4dfea850556864cadf20747324e8b6ca2f1632a13cb0fd1ed9",
+        "content_type": "application/x-zip-compressed",
+        "size": 1289793002,
+        "created_date": "2026-07-20T19:38:52.162Z",
+        "download_url": "https://data.mendeley.com/public-files/datasets/2tj6c7pzfk/files/6b88e649-3fae-41e1-b0eb-b78788a00f03/file_downloaded",
+        "view_url": "https://data.mendeley.com/public-files/datasets/2tj6c7pzfk/files/6b88e649-3fae-41e1-b0eb-b78788a00f03/file_viewed",
+        "download_expiry_time": "2126-11-28T11:48:41.85683341Z"
+      },
+      "size": 1289793002,
+      "last_modified_date": "2026-07-20T19:38:52.162Z",
+      "status": "COMPLETED"
+    },
+    {
+      "filename": "manifest.csv",
+      "id": "ef2c78eb-6ba2-4712-bdbc-cb32c7859132",
+      "content_details": {
+        "id": "1c5571f8-43ee-47f5-ae82-56a9dd116c05",
+        "sha256_hash": "c85d2de1268258611aa7ada133db291e1e15dd1f99d4572a0b2f9ba32f3725cc",
+        "content_type": "text/csv",
+        "size": 45215,
+        "created_date": "2026-07-20T19:21:45.061Z",
+        "download_url": "https://data.mendeley.com/public-files/datasets/2tj6c7pzfk/files/ef2c78eb-6ba2-4712-bdbc-cb32c7859132/file_downloaded",
+        "view_url": "https://data.mendeley.com/public-files/datasets/2tj6c7pzfk/files/ef2c78eb-6ba2-4712-bdbc-cb32c7859132/file_viewed",
+        "download_expiry_time": "2126-11-28T11:48:41.85683985Z"
+      },
+      "size": 45215,
+      "last_modified_date": "2026-07-20T19:21:45.061Z",
+      "status": "COMPLETED"
+    },
+    {
+      "filename": "README.md",
+      "id": "cc4befda-c002-4c77-b1ea-358b4e1aec8c",
+      "content_details": {
+        "id": "b41d46ef-2d67-45a5-97cf-8fe2b2c810e2",
+        "sha256_hash": "75f3bec8f1d552fa0bd021ee50f3a2cda9443933d8aafe82865a2a56280e8f92",
+        "content_type": "text/markdown",
+        "size": 6837,
+        "created_date": "2026-11-12T12:40:42.925Z",
+        "download_url": "https://data.mendeley.com/public-files/datasets/2tj6c7pzfk/files/cc4befda-c002-4c77-b1ea-358b4e1aec8c/file_downloaded",
+        "view_url": "https://data.mendeley.com/public-files/datasets/2tj6c7pzfk/files/cc4befda-c002-4c77-b1ea-358b4e1aec8c/file_viewed",
+        "download_expiry_time": "2126-11-28T11:48:41.85684628Z"
+      },
+      "size": 6837,
+      "last_modified_date": "2026-11-12T12:40:42.925Z",
+      "status": "COMPLETED"
+    }
+  ]
+}
