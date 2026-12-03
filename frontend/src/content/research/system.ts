@@ -196,7 +196,7 @@ export const MODEL_RECORDS: ModelRecord[] = [
   {
     kind: "experimental_isl_user_trained",
     exists: true,
-    name: "Experimental ASL — signs you recorded",
+    name: "Custom ASL — signs you recorded",
     id: "rtslr-isl-user-templates",
     version: "1.0.0",
     signLanguage: "ASL",

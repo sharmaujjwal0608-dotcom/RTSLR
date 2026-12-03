@@ -5,6 +5,7 @@
 import { RECOGNITION_STORAGE_NAMES, deleteSampleDatabase, getSampleStore } from "@/features/recognition";
 import { TRANSCRIPT_STORAGE_KEYS } from "@/features/language";
 import { LEARNING_STORAGE_KEYS, progressStore } from "@/features/learning";
+import { THEME_KEY } from "./theme";
 
 export const STUDIO_SETTINGS_KEY = "rtslr.studio.settings";
 export const LOCALE_KEY = "rtslr.locale";
@@ -12,6 +13,7 @@ export const LOCALE_KEY = "rtslr.locale";
 export const LOCAL_STORAGE_KEYS: readonly string[] = [
   STUDIO_SETTINGS_KEY,
   LOCALE_KEY,
+  THEME_KEY,
   ...Object.values(TRANSCRIPT_STORAGE_KEYS),
   ...Object.values(LEARNING_STORAGE_KEYS),
   ...RECOGNITION_STORAGE_NAMES.localStorageKeys,

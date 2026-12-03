@@ -10,9 +10,9 @@ const messages = defineMessages({
   en: {
     intro:
       "The order of work, from the source audit to review by the deaf community. A status changes only when the work has actually been done.",
-    status: { done: "Done", in_progress: "In progress", planned: "Planned" } satisfies Record<RoadmapStatus, string>,
+    status: { done: "Done", in_progress: "Active", planned: "Planned" } satisfies Record<RoadmapStatus, string>,
     summary: (done: number, active: number, planned: number) =>
-      `${done} done, ${active} in progress, ${planned} planned`,
+      `${done} done, ${active} active, ${planned} planned`,
     dependsOn: "Depends on",
     listLabel: "Roadmap phases",
   },

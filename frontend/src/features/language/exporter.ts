@@ -14,7 +14,7 @@ export const EXPORT_SCHEMA = "rtslr-transcript-export-1";
 /** Fixed English wording written into every exported file. */
 export const HONESTY_NOTE =
   "This is a transcript of recognised signs: a sequence of labels produced by an " +
-  "experimental recogniser, plus any text typed by the user. It is not a translation " +
+  "sample-based recogniser, plus any text typed by the user. It is not a translation " +
   "of sign language, it does not reflect sign-language grammar, and it may contain " +
   "recognition errors. Hindi text appears only where an explicit label mapping exists; " +
   "other labels are left in English. Do not rely on it for medical, legal, emergency " +

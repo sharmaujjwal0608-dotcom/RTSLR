@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, Camera, ChevronDown, Fingerprint, GraduationCap, MapPin, MessageSquare, ScanFace, ShieldCheck, Store } from "lucide-react";
+import { BookOpen, Camera, ChevronDown, Fingerprint, GraduationCap, MapPin, MessageSquare, ScanFace, ShieldCheck, Store } from "lucide-react";
 import { Container } from "@/components/ui";
 import { defineMessages, useMessages } from "@/i18n";
 import "./field-guide.css";
@@ -81,8 +81,8 @@ export function HomeEducation() {
         <div>
           <h2 id="isl-title">{t.learn}</h2><p>{t.lead}</p>
           <div className="flex flex-wrap items-center gap-x-5">
-            <Link href="/learn">{t.learnLink}<ArrowUpRight aria-hidden="true" size={18}/></Link>
-            <a href="https://islrtc.nic.in/isl-dictionary/" className="text-small">{t.dictionary}<ArrowUpRight aria-hidden="true" size={16}/></a>
+            <Link href="/learn">{t.learnLink}</Link>
+            <a href="https://islrtc.nic.in/isl-dictionary/" className="text-small">{t.dictionary}</a>
           </div>
         </div>
         <div className="field-concepts">{t.concepts.map(([label, title, body], i) => {
@@ -102,7 +102,7 @@ export function HomeApplications() {
         const Icon = caseIcons[i];
         return <li key={i}><span className="field-setting"><Icon aria-hidden="true" size={22}/>{setting}</span><div><h3>{title}</h3><p>{body}</p></div></li>;
       })}</ol>
-      <Link href="/use-cases">{t.caseLink}<ArrowUpRight aria-hidden="true" size={18}/></Link>
+      <Link href="/use-cases">{t.caseLink}</Link>
     </Container>
   </section>;
 }
@@ -110,7 +110,7 @@ export function HomeApplications() {
 export function HomePrivacy() {
   const t = useMessages(copy);
   return <section id="privacy" className="field-guide field-private" aria-labelledby="privacy-title">
-    <Container size="wide"><div className="field-layout"><div><h2 id="privacy-title">{t.privacy}</h2><a href="#local-data">{t.manage}<ArrowUpRight aria-hidden="true" size={18}/></a></div><dl>{t.privacySteps.map(([title, body], i) => {
+    <Container size="wide"><div className="field-layout"><div><h2 id="privacy-title">{t.privacy}</h2><a href="#local-data">{t.manage}</a></div><dl>{t.privacySteps.map(([title, body], i) => {
       const Icon = privacyIcons[i];
       return <div key={i}><dt><Icon aria-hidden="true" size={19}/>{title}</dt><dd>{body}</dd></div>;
     })}</dl></div></Container>

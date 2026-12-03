@@ -326,7 +326,7 @@ export class RecognitionController {
   startRecording(classId: string, label: string, count: number): void {
     if (this.recordingJob || this.snapshot.recording.status === "saving") {
       // Keep the running job; just tell the caller.
-      this.setRecording({ errorCode: "busy", errorMessage: "A recording is already in progress." });
+      this.setRecording({ errorCode: "busy", errorMessage: "Already recording." });
       return;
     }
     const cleanId = typeof classId === "string" ? classId.trim() : "";

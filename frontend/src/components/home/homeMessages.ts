@@ -3,29 +3,30 @@ import { defineMessages } from "@/i18n";
 export const homeMessages = defineMessages({
   en: {
     hero: {
-      title: "Turn Signs into",
-      emphasis: "Text and Speech.",
-      lead: "Every sign needs to be recognized.\nThat’s exactly what we’re working toward.",
-      primary: "Experience RTSLR",
+      title: "Turn signs into",
+      emphasis: "text and speech.",
+      lead: "Practice Indian Sign Language fingerspelling with your camera, or try the simulator without one.",
+      primary: "Open Studio",
+      demo: "Try the simulator",
     },
     today: {
-      title: "What works today",
-      lead: "Explore the modes you can try today and what’s still in development.",
+      title: "What Studio supports",
+      lead: "Compare recognition modes and see where their limits are.",
       items: [
         {
-          badge: "Available prototype",
-          title: "ASL fingerspelling prototype",
-          text: "The original demo for American Sign Language letters, kept for reference. It uses hand-written rules rather than a trained model, and it is not ISL.",
+          badge: "Rule-based demo",
+          title: "ASL fingerspelling",
+          text: "The original demo uses hand-written rules to recognize American Sign Language letters.",
         },
         {
-          badge: "Experimental",
+          badge: "Custom samples",
           title: "Custom ASL samples",
-          text: "Record one-hand or two-hand poses in the experimental ASL mode. The Studio compares new poses with the samples you provide.",
+          text: "Record one-hand or two-hand poses in the custom ASL mode. The Studio compares new poses with the samples you provide.",
         },
         {
           badge: "Available",
           title: "Simulator",
-          text: "Synthetic hand data that drives the whole studio without a camera, so you can see how it behaves. Its output is not recognition.",
+          text: "Explore Studio with simulated hand movements. The simulator uses sample data and leaves your camera off.",
         },
         {
           badge: "Not available yet",
@@ -39,20 +40,20 @@ export const homeMessages = defineMessages({
         "Validated ISL translation is still in development. Use a qualified interpreter for medical, legal, emergency, and other high-stakes communication.",
     },
     pipeline: {
-      title: "From movement to meaning",
-      lead: "Choose a stage to see how a camera frame can become an entry in the Studio transcript.",
-      link: "Explore the product",
+      title: "How a sign becomes text",
+      lead: "Select a step to follow a hand movement from camera to transcript.",
+      link: "See how Studio works",
     },
     features: {
-      title: "Built for a clearer way to communicate",
+      title: "Studio features",
       items: [
         {
           title: "Runs in your browser",
-          text: "Hand tracking and recognition run on your device. There is no recognition server to send video to.",
+          text: "Your device tracks your hands and recognizes signs locally. Video stays on your device.",
         },
         {
           title: "Two hands, read together",
-          text: "Tracks up to two hands and their relative positions. Recognition depends on the selected mode and the poses it supports.",
+          text: "Studio tracks both hands and their positions for supported two-hand signs.",
         },
         {
           title: "Teach it your signs",
@@ -60,50 +61,44 @@ export const homeMessages = defineMessages({
         },
         {
           title: "Steady before it types",
-          text: "Voting, a hold timer and a cooldown keep flickering guesses out of the transcript.",
+          text: "Hold a pose briefly so Studio can check it before adding a letter.",
         },
         {
           title: "English and Hindi interface",
-          text: "Choose English or Hindi for menus and controls. This setting changes the interface language.",
+          text: "Switch menus and controls between English and Hindi.",
         },
         {
           title: "Text, speech and export",
-          text: "The transcript can be read on screen, spoken by your browser's voice or exported as text.",
+          text: "Read your transcript, listen to it aloud or save it as text.",
         },
       ],
     },
     cta: {
-      title: "Try RTSLR your way",
-      camera: "Camera permission required",
-      cameraFree: "No camera needed",
-      closingTitle: "Ready to see signs become text?",
-      closingLead: "Try experimental fingerspelling in the Studio or explore the same controls with simulated input.",
-      primary: "Open Recognition Studio",
-      primaryDetail: "Start the camera when you’re ready to try fingerspelling.",
-      secondary: "Open the simulator",
-      secondaryDetail: "Explore the controls with a synthetic hand pose. No camera needed.",
+      closingTitle: "Try your first letter",
+      closingLead: "Allow camera access in Studio or start with a simulated hand.",
     },
   },
   hi: {
     hero: {
       title: "संकेतों को",
       emphasis: "पाठ और वाणी में बदलें।",
-      lead: "हर संकेत को पहचाना जाना चाहिए।\nइसी दिशा में हम काम कर रहे हैं।",
-      primary: "RTSLR का अनुभव करें",
+      lead: "कैमरे से भारतीय सांकेतिक भाषा के अक्षरों का अभ्यास करें या बिना कैमरे के सिम्युलेटर आज़माएँ।",
+      primary: "स्टूडियो खोलें",
+      demo: "सिम्युलेटर आज़माएँ",
     },
     today: {
-      title: "आज क्या काम करता है",
-      lead: "देखें कि आप अभी कौन-से मोड आज़मा सकते हैं और किन पर काम जारी है।",
+      title: "स्टूडियो में क्या उपलब्ध है",
+      lead: "पहचान के अलग-अलग मोड और उनकी सीमाएँ जानें।",
       items: [
         {
-          badge: "प्रोटोटाइप उपलब्ध",
-          title: "ASL फ़िंगरस्पेलिंग प्रोटोटाइप",
-          text: "अमेरिकी सांकेतिक भाषा के अक्षरों का मूल डेमो, जो संदर्भ के लिए रखा गया है। यह प्रशिक्षित मॉडल नहीं, हाथ से लिखे नियमों पर चलता है, और यह ISL नहीं है।",
+          badge: "नियमों पर आधारित डेमो",
+          title: "ASL फ़िंगरस्पेलिंग",
+          text: "मूल डेमो तय नियमों से अमेरिकी सांकेतिक भाषा के अक्षर पहचानता है।",
         },
         {
-          badge: "प्रयोगात्मक",
+          badge: "अपने नमूने",
           title: "अपने ASL नमूने",
-          text: "प्रयोगात्मक ASL मोड में एक या दो हाथ वाली मुद्राएँ रिकॉर्ड करें। स्टूडियो नई मुद्राओं का मिलान आपके दिए नमूनों से करता है।",
+          text: "ASL मोड में एक या दो हाथ वाली मुद्राएँ रिकॉर्ड करें। स्टूडियो नई मुद्राओं का मिलान आपके दिए नमूनों से करता है।",
         },
         {
           badge: "उपलब्ध",
@@ -122,12 +117,12 @@ export const homeMessages = defineMessages({
         "मान्य ISL अनुवाद पर काम जारी है। चिकित्सा, क़ानूनी, आपातकालीन या दूसरी गंभीर स्थितियों में योग्य दुभाषिए की मदद लें।",
     },
     pipeline: {
-      title: "हरकत से अर्थ तक",
-      lead: "कोई चरण चुनें और देखें कि कैमरा फ़्रेम से स्टूडियो की ट्रांसक्रिप्ट में प्रविष्टि कैसे जुड़ती है।",
-      link: "उत्पाद देखें",
+      title: "संकेत से अक्षर कैसे बनता है",
+      lead: "कोई चरण चुनें और देखें कि कैमरे से पहचाना गया संकेत पाठ में कैसे जुड़ता है।",
+      link: "जानें कि स्टूडियो कैसे काम करता है",
     },
     features: {
-      title: "बातचीत को आसान बनाने के लिए",
+      title: "स्टूडियो की सुविधाएँ",
       items: [
         {
           title: "आपके ब्राउज़र में चलता है",
@@ -156,15 +151,8 @@ export const homeMessages = defineMessages({
       ],
     },
     cta: {
-      title: "अपने तरीके से RTSLR आज़माएँ",
-      camera: "कैमरे की अनुमति ज़रूरी",
-      cameraFree: "बिना कैमरे के",
-      closingTitle: "संकेतों को पाठ बनते देखना चाहते हैं?",
-      closingLead: "स्टूडियो में प्रयोगात्मक फ़िंगरस्पेलिंग आज़माएँ या कृत्रिम इनपुट से वही कंट्रोल देखें।",
-      primary: "पहचान स्टूडियो खोलें",
-      primaryDetail: "फ़िंगरस्पेलिंग आज़माने के लिए तैयार हों, तब कैमरा शुरू करें।",
-      secondary: "सिम्युलेटर खोलें",
-      secondaryDetail: "हाथ की कृत्रिम मुद्रा से कंट्रोल देखें। कैमरे की ज़रूरत नहीं है।",
+      closingTitle: "अपना पहला अक्षर आज़माएँ",
+      closingLead: "स्टूडियो में कैमरे की अनुमति दें या हाथ की कृत्रिम मुद्रा से शुरुआत करें।",
     },
   },
 });

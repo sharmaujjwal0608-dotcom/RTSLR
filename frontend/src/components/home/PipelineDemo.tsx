@@ -298,7 +298,7 @@ export function PipelineDemo() {
               <g key={active} className="home-pipeline-scene"><Scene stage={active} /></g>
             </svg>
           </div>
-          <figcaption className="border-t border-line px-4 py-3 text-caption text-muted">{t.caption}</figcaption>
+          <figcaption className="sr-only">{t.caption}</figcaption>
         </figure>
         <div className="flex flex-col items-start justify-center gap-5 px-5 pb-6 sm:p-6 lg:p-10">
           <div

@@ -13,7 +13,7 @@ const messages = defineMessages({
       "Every model carries a kind, and the interface labels come from it. Three things can run today; the fourth slot, a validated ISL model, is empty and stays visible so that nothing else is mistaken for it.",
     kinds: {
       legacy_asl_prototype: "Legacy ASL prototype",
-      experimental_isl_user_trained: "Experimental ASL, trained from your own samples",
+      experimental_isl_user_trained: "Custom ASL, trained from your own samples",
       simulator: "Simulator",
       validated_isl: "Validated ISL model — none yet",
     } satisfies Record<ModelKindId, string>,
@@ -46,7 +46,7 @@ const messages = defineMessages({
       "हर मॉडल का एक प्रकार होता है और इंटरफ़ेस के लेबल उसी से आते हैं। आज तीन चीज़ें चल सकती हैं; चौथा स्थान — सत्यापित ISL मॉडल — ख़ाली है और दिखता रहता है, ताकि किसी और चीज़ को वह न समझ लिया जाए।",
     kinds: {
       legacy_asl_prototype: "पुराना ASL प्रोटोटाइप",
-      experimental_isl_user_trained: "प्रायोगिक ASL, आपके अपने नमूनों से प्रशिक्षित",
+      experimental_isl_user_trained: "ASL, आपके अपने नमूनों से प्रशिक्षित",
       simulator: "सिम्युलेटर",
       validated_isl: "सत्यापित ISL मॉडल — अभी कोई नहीं",
     } satisfies Record<ModelKindId, string>,

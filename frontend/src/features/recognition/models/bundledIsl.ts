@@ -18,7 +18,7 @@ export const BUNDLED_ISL_INFO: ModelInfo = {
     ...oneHandWeights.labels.map((label) => ({ classId: label, label, hands: 1 as const, motion: "static" as const })),
   ],
   description: "Recognises supported ISL alphabet poses with one hand or both hands together.",
-  limitations: ["Experimental. Evaluated on held-out dataset images. Support for moving signs and unseen signers has yet to be established."],
+  limitations: ["Evaluated on held-out dataset images. Support for moving signs and unseen signers has yet to be established."],
 };
 
 export class BundledIslModel implements SignModel {

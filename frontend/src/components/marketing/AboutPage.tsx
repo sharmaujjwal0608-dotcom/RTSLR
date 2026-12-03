@@ -12,10 +12,10 @@ type Stage = "done" | "current" | "next";
 const messages = defineMessages({
   en: {
     eyebrow: "About",
-    title: "Built towards Indian Sign Language, and honest about how far there is to go.",
+    title: "Why we built RTSLR for Indian Sign Language",
     missionTitle: "Mission",
     mission:
-      "RTSLR exists to make communication between people who sign and people who do not a little easier. It starts with something small and checkable: recognising hand configurations of Indian Sign Language in an ordinary browser, with the camera feed never leaving the device.",
+      "We want to make communication easier between people who sign and those who don’t. Our first goal is to recognise ISL handshapes in a browser while keeping camera footage on your device.",
     motivationTitle: "Motivation",
     motivation: [
       "Most hand-recognition demos are built around the one-handed alphabet of American Sign Language. ISL is a different language, and much of its fingerspelling uses two hands.",
@@ -62,7 +62,7 @@ const messages = defineMessages({
       },
       {
         title: "Limits stated plainly",
-        text: "Every model is labelled as legacy, experimental, simulated or validated, and no figure appears that was not measured. Where content is unfinished, the page says so.",
+        text: "Every model is labelled as legacy, custom-trained, simulated or validated, and no figure appears that was not measured. Where content is unfinished, the page says so.",
       },
     ],
     teamTitle: "Team",
@@ -81,7 +81,7 @@ const messages = defineMessages({
   },
   hi: {
     eyebrow: "परिचय",
-    title: "भारतीय सांकेतिक भाषा की दिशा में बना, और इस बारे में ईमानदार कि रास्ता अभी कितना बाक़ी है।",
+    title: "हमने भारतीय सांकेतिक भाषा के लिए RTSLR क्यों बनाया",
     missionTitle: "उद्देश्य",
     mission:
       "RTSLR इसलिए है कि संकेत करने वाले और संकेत न जानने वाले लोगों के बीच बातचीत थोड़ी आसान हो। इसकी शुरुआत एक छोटी और जाँचने लायक चीज़ से होती है: साधारण ब्राउज़र में भारतीय सांकेतिक भाषा के हस्त-विन्यास पहचानना, जबकि कैमरे की तस्वीर कभी डिवाइस से बाहर नहीं जाती।",
@@ -131,7 +131,7 @@ const messages = defineMessages({
       },
       {
         title: "सीमाएँ साफ़ शब्दों में",
-        text: "हर मॉडल पर लिखा है कि वह पुराना, प्रायोगिक, कृत्रिम या प्रमाणित है, और ऐसा कोई आँकड़ा नहीं दिखता जिसे नापा न गया हो। जहाँ सामग्री अधूरी है, पन्ना यही कहता है।",
+        text: "हर मॉडल पर लिखा है कि वह पुराना, कृत्रिम या प्रमाणित है, और ऐसा कोई आँकड़ा नहीं दिखता जिसे नापा न गया हो। जहाँ सामग्री अधूरी है, पन्ना यही कहता है।",
       },
     ],
     teamTitle: "टीम",

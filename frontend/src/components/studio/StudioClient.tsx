@@ -237,7 +237,7 @@ export function StudioClient() {
             <video ref={videoRef} className="absolute inset-0 h-full w-full" playsInline muted />
             <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
             {(!hasSource || cameraPending || st.status === "paused_hidden") && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center text-on-ink">
+              <div data-tone="ink" className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center text-ink">
                 <span className="studio-camera-icon"><Camera aria-hidden="true" className="size-7" /></span>
                 <p className="text-h3 font-bold">{cameraPending || st.status === "paused_hidden" ? t.status[st.status] : t.idleTitle}</p>
                 <p className="max-w-[40ch] text-small opacity-90">{st.status === "paused_hidden" ? t.pausedHidden : t.idleBody}</p>

@@ -1,16 +1,17 @@
 "use client";
 
-import { ArrowUpRight, RotateCw } from "lucide-react";
+import { RotateCw } from "lucide-react";
 import { useEffect } from "react";
 import { Button, Container, Heading, Lead } from "@/components/ui";
 import { defineMessages, useMessages } from "@/i18n";
-import { NAV_ITEMS, STUDIO_HREF, layoutMessages } from "./navigation";
+import { BrandMark } from "./BrandMark";
+import { STUDIO_HREF } from "./navigation";
 
 const messages = defineMessages({
   en: {
-    notFoundTitle: "This page does not exist",
-    notFoundLead: "The address may be mistyped, or the page may have moved. These pages do exist:",
-    home: "Go to the home page",
+    notFoundTitle: "Page not found",
+    notFoundLead: "Check the address for a typo, or head back to RTSLR.",
+    home: "Back to home",
     studio: "Open the studio",
     errorTitle: "This page could not be shown",
     errorLead:
@@ -20,8 +21,8 @@ const messages = defineMessages({
     loading: "Loading the page…",
   },
   hi: {
-    notFoundTitle: "यह पन्ना मौजूद नहीं है",
-    notFoundLead: "हो सकता है पता ग़लत लिखा गया हो, या पन्ना कहीं और चला गया हो। ये पन्ने मौजूद हैं:",
+    notFoundTitle: "पन्ना नहीं मिला",
+    notFoundLead: "पता दोबारा जाँचें या RTSLR के होम पेज पर लौटें।",
     home: "होम पर जाएँ",
     studio: "स्टूडियो खोलें",
     errorTitle: "यह पन्ना दिखाया नहीं जा सका",
@@ -35,27 +36,20 @@ const messages = defineMessages({
 
 export function NotFoundContent() {
   const t = useMessages(messages);
-  const nav = useMessages(layoutMessages);
 
   return (
-    <Container size="narrow" className="flex flex-1 flex-col justify-center gap-8 py-section">
-      <p className="font-mono text-small text-muted">404</p>
-      <Heading size="h1">{t.notFoundTitle}</Heading>
-      <Lead>{t.notFoundLead}</Lead>
-      <ul className="flex flex-wrap gap-3">
-        {NAV_ITEMS.map((item) => (
-          <li key={item.href}>
-            <Button href={item.href} variant="secondary">
-              {nav.nav[item.key]}
-            </Button>
-          </li>
-        ))}
-        <li>
-          <Button href={STUDIO_HREF} icon={<ArrowUpRight />}>
-            {t.studio}
-          </Button>
-        </li>
-      </ul>
+    <Container className="grid flex-1 content-center items-center gap-8 py-section-tight md:grid-cols-12">
+      <div aria-hidden="true" className="flex items-center justify-center gap-[0.08em] rounded-panel bg-background-secondary py-10 text-[clamp(6rem,14vw,13rem)] leading-none font-bold md:col-span-5 md:py-20">
+        4<BrandMark className="size-[0.75em] rounded-full" />4
+      </div>
+      <div className="md:col-span-6 md:col-start-7">
+        <Heading size="h1"><span className="sr-only">404 </span>{t.notFoundTitle}</Heading>
+        <Lead className="mt-4">{t.notFoundLead}</Lead>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <Button href="/" size="lg" variant="accent">{t.home}</Button>
+          <Button href={STUDIO_HREF} size="lg" variant="secondary">{t.studio}</Button>
+        </div>
+      </div>
     </Container>
   );
 }

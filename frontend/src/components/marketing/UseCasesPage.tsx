@@ -14,8 +14,8 @@ type Scenario = { area: string; title: string; scenario: string; can: string[]; 
 const messages = defineMessages({
   en: {
     eyebrow: "Use cases",
-    title: "Where RTSLR could help, and where it cannot yet",
-    lead: "Six everyday situations. For each one: a concrete scene, what RTSLR can do in it today and what it cannot do yet.",
+    title: "Where can RTSLR help?",
+    lead: "Explore six everyday situations and see what RTSLR can reliably do in each.",
     warningTitle: "Not for high-stakes communication",
     warning:
       "RTSLR is not validated for medical, legal, emergency or other high-stakes communication, and it does not replace qualified interpreters.",
@@ -136,8 +136,8 @@ const messages = defineMessages({
   },
   hi: {
     eyebrow: "उपयोग",
-    title: "RTSLR कहाँ मदद कर सकता है, और कहाँ अभी नहीं",
-    lead: "रोज़मर्रा की छह स्थितियाँ। हर एक में: एक ठोस दृश्य, RTSLR आज उसमें क्या कर सकता है और अभी क्या नहीं।",
+    title: "RTSLR कहाँ मदद कर सकता है?",
+    lead: "रोज़मर्रा की छह स्थितियों में RTSLR की क्षमताएँ और सीमाएँ जानें।",
     warningTitle: "गंभीर स्थितियों की बातचीत के लिए नहीं",
     warning:
       "RTSLR चिकित्सा, क़ानूनी, आपातकालीन या किसी भी गंभीर स्थिति की बातचीत के लिए प्रमाणित नहीं है, और यह योग्य दुभाषियों की जगह नहीं लेता।",
@@ -264,11 +264,7 @@ export function UseCasesPage() {
 
   return (
     <>
-      <Section titleAs="h1" eyebrow={t.eyebrow} title={t.title} lead={t.lead} spacing="tight">
-        <Notice tone="danger" title={t.warningTitle} className="max-w-3xl">
-          {t.warning}
-        </Notice>
-      </Section>
+      <Section titleAs="h1" eyebrow={t.eyebrow} title={t.title} lead={t.lead} spacing="tight" />
 
       {/* Alternating narrative rows: the text and the panel swap sides row by row. */}
       <div className="bg-background pb-section">
@@ -279,7 +275,7 @@ export function UseCasesPage() {
               <article
                 key={item.title}
                 aria-labelledby={`use-case-${index}`}
-                className="grid gap-x-12 gap-y-8 border-t border-line py-14 lg:grid-cols-12 lg:py-20"
+                className="grid gap-x-[var(--column-gap)] gap-y-6 border-t border-line py-10 lg:grid-cols-12 lg:py-16"
               >
                 <div className={cn("flex flex-col gap-5 lg:col-span-5", flipped && "lg:order-2 lg:col-start-8")}>
                   <Eyebrow>{item.area}</Eyebrow>
@@ -328,7 +324,14 @@ export function UseCasesPage() {
         </Container>
       </div>
 
-      <Section tone="ink" eyebrow={t.limits.eyebrow} title={t.limits.title} lead={t.limits.text}>
+      <ClosingCta
+        title={t.cta.title}
+        lead={t.cta.lead}
+        primary={{ href: STUDIO_HREF, label: t.cta.primary }}
+        secondary={{ href: "/product", label: t.cta.secondary }}
+      />
+
+      <Section tone="secondary" eyebrow={t.limits.eyebrow} title={t.limits.title} lead={t.limits.text}>
         <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {t.limits.items.map((item) => (
             <li key={item.title} className="border-t border-line-strong pt-5">
@@ -341,14 +344,10 @@ export function UseCasesPage() {
           ))}
         </ul>
         <p className="mt-12 max-w-[32ch] text-h3 text-ink">{t.limits.closing}</p>
+        <Notice tone="danger" title={t.warningTitle} className="mt-8 max-w-3xl">
+          {t.warning}
+        </Notice>
       </Section>
-
-      <ClosingCta
-        title={t.cta.title}
-        lead={t.cta.lead}
-        primary={{ href: STUDIO_HREF, label: t.cta.primary }}
-        secondary={{ href: "/product", label: t.cta.secondary }}
-      />
     </>
   );
 }

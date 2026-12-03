@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, Section } from "@/components/ui";
 import type { SectionTone } from "@/components/ui";
@@ -16,7 +15,7 @@ export function ClosingCta({ title, lead, primary, secondary, tone = "cream" }: 
   return (
     <Section tone={tone} spacing="tight" align="center" title={title} lead={lead}>
       <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <Button href={primary.href} variant="accent" size="lg" icon={<ArrowUpRight />}>
+        <Button href={primary.href} variant="accent" size="lg">
           {primary.label}
         </Button>
         {secondary ? (

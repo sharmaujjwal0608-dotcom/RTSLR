@@ -16,6 +16,10 @@
 .field-concepts small {display:block;font-size:.78rem;color:var(--muted);font-weight:500}
 .field-concepts p {margin:.55rem 1rem .8rem 4.8rem}
 .field-use {background:var(--background)}
+:root[data-theme="dark"] .field-guide:has(.field-concepts) {
+  --line: #514863;
+  background: #252133;
+}
 .field-use ol {list-style:none;padding:0;margin:1.8rem 0 0;border-top:1px solid var(--line)}
 .field-use li {display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:2rem;padding:1.4rem 0;border-bottom:1px solid var(--line);align-items:baseline}
 .field-setting,.field-private dt {display:flex;gap:.7rem;align-items:center;font-weight:650}
@@ -34,5 +38,16 @@
 .field-private dl div {padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--line)}
 .field-private dd {color:var(--muted);margin:.4rem 0 0 1.9rem}
 @media(max-width:700px){.field-layout,.field-use li{grid-template-columns:1fr}.field-use li{gap:.6rem}.field-concepts p{margin-left:0}.field-layout{gap:1.5rem}}
+
+@media (min-width: 701px) {
+  .field-layout, .field-use li {
+    grid-template-columns: var(--page-columns);
+    column-gap: var(--column-gap);
+  }
+  .field-layout > :first-child { grid-column: span 5; }
+  .field-layout > :last-child { grid-column: span 7; }
+  .field-use li > :first-child { grid-column: span 4; }
+  .field-use li > :last-child { grid-column: span 8; }
+}
 .field-private a {color:var(--home-teal-ink)}
 .field-illustration {display:block;width:min(100%,22rem);height:5rem;margin:.7rem auto .3rem;color:var(--home-teal-ink);background:var(--home-teal);border-radius:.6rem}

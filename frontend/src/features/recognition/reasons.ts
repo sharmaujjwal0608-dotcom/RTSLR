@@ -14,7 +14,7 @@ export const REASONS = {
 
   /* Experimental ISL model trained by the user */
   islNoSamples:
-    "No signs have been recorded in this browser yet. Record samples of a sign before the experimental template model can recognise anything.",
+    "No signs have been recorded in this browser yet. Record samples of a sign before the template model can recognise anything.",
   islNotLoaded: "The recorded samples have not been loaded yet.",
   islOnlyTwoHandClasses:
     "One hand is visible, but every sign recorded so far uses two hands. Show both hands or record a one-hand sign.",

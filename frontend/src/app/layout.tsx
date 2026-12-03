@@ -1,14 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Manrope, Noto_Sans_Devanagari } from "next/font/google";
+import { IBM_Plex_Mono, Noto_Sans_Devanagari } from "next/font/google";
+import localFont from "next/font/local";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { PageWarnings } from "@/components/layout/PageWarnings";
 import { I18nProvider } from "@/i18n";
+import { initialThemeScript } from "@/lib/theme";
 import "./globals.css";
+import "./astryx.css";
+import "./dark.css";
 
 /* Fonts are self-hosted by next/font: no request leaves the site at runtime. */
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin", "latin-ext"],
+const outfit = localFont({
+  variable: "--font-outfit",
+  src: [
+    { path: "./fonts/astryx/outfit-latin-400-normal.woff2", weight: "400" },
+    { path: "./fonts/astryx/outfit-latin-500-normal.woff2", weight: "500" },
+    { path: "./fonts/astryx/outfit-latin-600-normal.woff2", weight: "600" },
+    { path: "./fonts/astryx/outfit-latin-700-normal.woff2", weight: "700" },
+  ],
   display: "swap",
 });
 
@@ -39,16 +49,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf6f0",
-  colorScheme: "light",
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${devanagari.variable} ${plexMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`${outfit.variable} ${devanagari.variable} ${plexMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: initialThemeScript }} />
+      </head>
       {/* Browser extensions can add body attributes before React hydrates. */}
       <body suppressHydrationWarning className="flex min-h-full flex-col bg-background text-ink">
         {/* <Reveal> content must stay visible when scripts do not run. */}
@@ -64,7 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <I18nProvider>
           <SiteHeader />
           <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-            {children}
+            <PageWarnings>{children}</PageWarnings>
           </main>
           <SiteFooter />
         </I18nProvider>

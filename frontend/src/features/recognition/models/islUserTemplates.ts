@@ -280,7 +280,7 @@ export function classifyWithTemplates(
 const BASE_INFO: Omit<ModelInfo, "classes"> = {
   id: ISL_USER_MODEL_ID,
   version: ISL_USER_MODEL_VERSION,
-  name: "Experimental ASL — signs you recorded",
+  name: "Custom ASL — signs you recorded",
   signLanguage: "ASL",
   kind: "experimental_isl_user_trained",
   input: "single_or_dual_static",

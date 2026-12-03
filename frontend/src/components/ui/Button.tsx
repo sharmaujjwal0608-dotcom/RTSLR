@@ -27,7 +27,7 @@ type ButtonAsLink = CommonProps &
 export type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const base =
-  "group/button inline-flex shrink-0 items-center justify-center rounded-control border font-semibold whitespace-nowrap select-none " +
+  "group/button inline-flex max-w-full shrink-0 items-center justify-center rounded-control border text-center font-semibold text-balance select-none " +
   "transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-calm " +
   "active:translate-y-px disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45";
 
@@ -38,11 +38,11 @@ const variants: Record<ButtonVariant, string> = {
   ghost: "border-transparent bg-transparent text-ink hover:bg-ink/8",
 };
 
-/* md and lg meet the 44px touch target. sm (36px) is for dense Studio toolbars only. */
+/* Allow longer translated labels to wrap without clipping the touch target. */
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-9 gap-1.5 px-4 text-small",
-  md: "h-11 gap-2 px-6 text-small",
-  lg: "h-14 gap-2.5 px-8 text-body",
+  sm: "min-h-9 gap-1.5 px-4 py-1 text-small pointer-coarse:min-h-11",
+  md: "min-h-11 gap-2 px-5 py-2 text-small sm:px-6",
+  lg: "min-h-14 gap-2.5 px-6 py-3 text-body sm:px-8",
 };
 
 const iconSizes: Record<ButtonSize, string> = {

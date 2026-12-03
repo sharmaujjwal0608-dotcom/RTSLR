@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/cn";
 
@@ -6,8 +5,6 @@ export type ExternalLinkProps = Omit<ComponentPropsWithoutRef<"a">, "target" | "
   href: string;
   /** Screen-reader suffix. Pass the Hindi string from your messages when localising. */
   newTabLabel?: string;
-  /** Hide the trailing arrow (e.g. when the link wraps a logo). */
-  hideIcon?: boolean;
   className?: string;
 };
 
@@ -18,7 +15,6 @@ export type ExternalLinkProps = Omit<ComponentPropsWithoutRef<"a">, "target" | "
 export function ExternalLink({
   href,
   newTabLabel = "opens in a new tab",
-  hideIcon = false,
   className,
   children,
   ...rest
@@ -35,7 +31,6 @@ export function ExternalLink({
       {...rest}
     >
       <span>{children}</span>
-      {hideIcon ? null : <ArrowUpRight aria-hidden="true" className="size-[0.9em] shrink-0 self-center" />}
       <span className="sr-only"> ({newTabLabel})</span>
     </a>
   );

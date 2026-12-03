@@ -2,7 +2,7 @@
 
 import { Check, X } from "lucide-react";
 import { SIMULATOR_DEMO_HREF, STUDIO_HREF } from "@/components/layout/navigation";
-import { Badge, Card, Eyebrow, Heading, Notice, Section, StatusPill } from "@/components/ui";
+import { Badge, Button, Card, Eyebrow, Heading, Notice, Section } from "@/components/ui";
 import type { Tone } from "@/components/ui";
 import { useMessages } from "@/i18n";
 import { cn } from "@/lib/cn";
@@ -101,40 +101,22 @@ export function ProductPage() {
   return (
     <>
       {/* ---------------------------------------------------------- header */}
-      <Section titleAs="h1" eyebrow={t.header.eyebrow} title={t.header.title} lead={t.header.lead} spacing="tight">
-        <StatusPill tone="warning">{t.header.status}</StatusPill>
-      </Section>
+      <Section
+        titleAs="h1"
+        eyebrow={t.header.eyebrow}
+        title={t.header.title}
+        lead={t.header.lead}
+        spacing="tight"
+        aside={<Button href={SIMULATOR_DEMO_HREF} size="lg" variant="accent">{t.cta.secondary}</Button>}
+      />
 
       {/* ------------------------------------------------ annotated studio */}
-      <Section spacing="none" className="pb-section" title={t.specimen.title} lead={t.specimen.lead}>
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
-          <figure className="lg:col-span-8">
+      <Section tone="secondary" spacing="tight" title={t.specimen.title} lead={t.specimen.lead}>
+        <figure className="mx-auto max-w-wide">
             <div className="group overflow-hidden rounded-panel border border-line bg-background-secondary p-3 shadow-float transition-[border-color,box-shadow] duration-200 hover:border-ink hover:shadow-lg sm:p-5">
               <StudioSchematic label={t.specimen.figureLabel} />
             </div>
-            <figcaption className="mt-4 text-caption text-muted">{t.specimen.caption}</figcaption>
-          </figure>
-          <div className="lg:col-span-4">
-            <ol className="lg:sticky lg:top-[calc(var(--header-height)+1.5rem)]">
-              {t.specimen.notes.map((note, index) => (
-                <li key={note.title} className="flex gap-4 border-t border-line py-5 last:border-b">
-                  <span
-                    aria-hidden="true"
-                    className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-label font-medium text-black"
-                  >
-                    {index + 1}
-                  </span>
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <Heading as="h3" size="h4">
-                      {note.title}
-                    </Heading>
-                    <p className="text-small text-muted">{note.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
+        </figure>
       </Section>
 
       {/* ---------------------------------------------------- capabilities */}
@@ -315,6 +297,7 @@ export function ProductPage() {
         primary={{ href: STUDIO_HREF, label: t.cta.primary }}
         secondary={{ href: SIMULATOR_DEMO_HREF, label: t.cta.secondary }}
       />
+      <Notice tone="warning">{t.header.status}</Notice>
     </>
   );
 }

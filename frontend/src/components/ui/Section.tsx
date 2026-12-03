@@ -68,12 +68,12 @@ export function Section({
   const header = hasHeader ? (
     <header
       className={cn(
-        "flex flex-col gap-8 md:flex-row md:items-end md:justify-between",
-        align === "center" && "md:flex-col md:items-center",
-        children ? "mb-12 md:mb-16" : null,
+        "section-heading flex flex-col gap-6",
+        align === "center" && "section-heading-centered items-center",
+        children ? "mb-8 md:mb-12" : null,
       )}
     >
-      <div className={cn("flex max-w-3xl flex-col gap-5", align === "center" && "items-center text-center")}>
+      <div className={cn("flex min-w-0 max-w-3xl flex-col gap-4", align === "center" && "items-center text-center")}>
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
         {title ? (
           <Heading as={titleAs} size={titleSize ?? (titleAs === "h1" ? "h1" : "h2")} id={headingId}>

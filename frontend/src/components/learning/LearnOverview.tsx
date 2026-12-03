@@ -26,7 +26,7 @@ import { LearnNav, StorageNotice, fill, useCategoryTitle, useToday } from "./sha
 const messages = defineMessages({
   en: {
     title: "Learn ISL vocabulary",
-    lead: "Browse {count} everyday words, letters and numbers with their English and Hindi meanings, work through short lessons, and practise recalling them.",
+    lead: "Explore {count} words, letters and numbers in English and Hindi. Practise with short lessons and quizzes.",
     honestyTitle: "No sign demonstrations yet",
     honestyBody:
       "RTSLR has no licensed, verified images or videos of ISL signs, so these pages do not show or describe how any sign is made. Each word links to the official ISLRTC dictionary instead. Demonstrations will appear here once a verified source is in place.",
@@ -59,7 +59,7 @@ const messages = defineMessages({
     noFavouritesBody: "Choose “Add favourite” on any sign to keep it here for quick review.",
     items: "{count} items",
     notStarted: "Not started",
-    inProgress: "In progress: item {index} of {total}",
+    inProgress: "Item {index} of {total}",
     completed: "Completed",
     openLesson: "Open lesson",
     saveLesson: "Save lesson",
@@ -70,7 +70,7 @@ const messages = defineMessages({
   },
   hi: {
     title: "ISL शब्दावली सीखें",
-    lead: "रोज़मर्रा के {count} शब्द, अक्षर और संख्याएँ उनके अंग्रेज़ी और हिंदी अर्थ के साथ देखें, छोटे पाठ पूरे करें और उन्हें याद करने का अभ्यास करें।",
+    lead: "अंग्रेज़ी और हिंदी में {count} शब्द, अक्षर और संख्याएँ देखें। छोटे पाठ और क्विज़ से अभ्यास करें।",
     honestyTitle: "संकेतों के प्रदर्शन अभी उपलब्ध नहीं हैं",
     honestyBody:
       "RTSLR के पास ISL संकेतों की लाइसेंस-प्राप्त, सत्यापित तस्वीरें या वीडियो नहीं हैं, इसलिए ये पन्ने न यह दिखाते हैं और न बताते हैं कि कोई संकेत कैसे बनाया जाता है। इसकी जगह हर शब्द के साथ आधिकारिक ISLRTC शब्दकोश का लिंक है। सत्यापित स्रोत मिलने पर प्रदर्शन यहाँ दिखेंगे।",

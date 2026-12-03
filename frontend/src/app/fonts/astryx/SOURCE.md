@@ -1,0 +1,1 @@
+Outfit comes from the [Astryx Butter theme](https://github.com/meta/astryx/tree/9b712ceae5d7ba6efbb9cac12386991075f0a3c7/packages/themes/butter/fonts). Its SIL Open Font License accompanies the font files.

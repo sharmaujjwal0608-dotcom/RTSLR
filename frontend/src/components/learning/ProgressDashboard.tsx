@@ -36,7 +36,7 @@ const messages = defineMessages({
     lessonsTitle: "Lessons",
     noLessons: "No lesson started yet.",
     startLesson: "Browse lessons",
-    inProgress: "In progress: item {index} of {total}",
+    inProgress: "Item {index} of {total}",
     completed: "Completed",
     saved: "Saved",
     quizTitle: "Quiz history",

@@ -49,9 +49,9 @@
   --ease-calm-curve: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   /* Font stacks. The Devanagari face sits inside the sans stack, so Hindi
-     glyphs resolve to Noto Sans Devanagari while Latin stays in Manrope. */
+     glyphs resolve to Noto Sans Devanagari while Latin stays in Outfit. */
   --stack-sans:
-    var(--font-manrope), var(--font-devanagari), ui-sans-serif, system-ui, "Segoe UI", "Nirmala UI",
+    var(--font-outfit), var(--font-devanagari), ui-sans-serif, system-ui, "Segoe UI", "Nirmala UI",
     sans-serif;
   --stack-hindi: var(--font-devanagari), "Nirmala UI", "Noto Sans Devanagari", sans-serif;
   --stack-mono:
@@ -166,11 +166,11 @@
   --text-label--line-height: 1.35;
   --text-label--letter-spacing: 0.02em;
 
-  /* Radius. Controls are pills; containers step up with their size. */
-  --radius-control: 9999px;
-  --radius-field: 0.875rem;
-  --radius-card: 1.25rem;
-  --radius-panel: 2rem;
+  /* Element, container and page radii from the Astryx Butter theme. */
+  --radius-control: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-panel: 1.5rem;
 
   --shadow-soft: var(--elev-soft);
   --shadow-lift: var(--elev-lift);
@@ -184,8 +184,8 @@
 
   /* Rhythm: px-gutter, py-section, py-section-tight, gap-gutter, … */
   --spacing-gutter: clamp(1.25rem, 0.6rem + 3vw, 3rem);
-  --spacing-section: clamp(4.5rem, 2.5rem + 8vw, 9rem);
-  --spacing-section-tight: clamp(3rem, 2rem + 4vw, 5.5rem);
+  --spacing-section: clamp(4rem, 2.5rem + 5vw, 7rem);
+  --spacing-section-tight: clamp(2.5rem, 1.5rem + 3.5vw, 4.5rem);
   --spacing-header: var(--header-height);
 
   /* Motion */

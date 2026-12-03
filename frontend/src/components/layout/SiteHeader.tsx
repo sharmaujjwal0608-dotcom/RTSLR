@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
@@ -9,6 +9,7 @@ import { useMessages } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { BrandMark } from "./BrandMark";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { ThemeSwitch } from "./ThemeSwitch";
 import { NAV_ITEMS, STUDIO_HREF, isActiveRoute, layoutMessages } from "./navigation";
 import "./siteHeader.css";
 
@@ -20,7 +21,7 @@ function subscribeScroll(onChange: () => void) {
 }
 const getScrolled = () => window.scrollY > 4;
 
-const DESKTOP_QUERY = "(min-width: 64rem)"; /* Tailwind `lg` */
+const DESKTOP_QUERY = "(min-width: 80rem)"; /* Tailwind `xl` */
 function subscribeDesktop(onChange: () => void) {
   const query = window.matchMedia(DESKTOP_QUERY);
   query.addEventListener("change", onChange);
@@ -115,7 +116,7 @@ function HeaderView({ pathname }: { pathname: string | null }) {
         scrolled && !open && "shadow-soft",
       )}
     >
-      <Container size="wide" className="flex h-header items-center justify-between gap-2 sm:gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <Container size="wide" className="flex h-header items-center gap-2 sm:gap-4">
         <Link
           href="/"
           aria-label={t.brandLabel}
@@ -125,7 +126,19 @@ function HeaderView({ pathname }: { pathname: string | null }) {
           <span className="text-[1.25rem] tracking-[-0.045em] sm:text-[1.4rem]">RTSLR</span>
         </Link>
 
-        <nav aria-label={t.primaryNav} className="hidden lg:block xl:justify-self-center">
+          <Button
+            id={menuButtonId}
+            variant="secondary"
+            className="header-menu xl:hidden"
+            leadingIcon={open ? <X /> : <Menu />}
+            aria-expanded={open}
+            aria-controls={sheetId}
+            onClick={() => (open ? close(false) : setOpenedOn(pathname ?? ""))}
+          >
+            <span className="max-[479px]:sr-only">{open ? t.close : t.menu}</span>
+          </Button>
+
+        <nav aria-label={t.primaryNav} className="hidden xl:block">
           <ul className="flex items-center gap-0.5 xl:gap-2">
             {NAV_ITEMS.map((item) => {
               const active = isActiveRoute(pathname, item.href);
@@ -147,24 +160,15 @@ function HeaderView({ pathname }: { pathname: string | null }) {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3 xl:justify-self-end">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <ThemeSwitch />
           <LanguageSwitch className="header-control header-language" />
           <div className="hidden sm:block">
-            <Button href={STUDIO_HREF} variant="accent" className="header-control header-studio" icon={<ArrowUpRight />}>
+            <Button href={STUDIO_HREF} variant="accent" className="header-control header-studio">
               {t.openStudio}
             </Button>
           </div>
-          <Button
-            id={menuButtonId}
-            variant="secondary"
-            className="max-[359px]:w-11 max-[359px]:px-0 lg:hidden"
-            leadingIcon={open ? <X /> : <Menu />}
-            aria-expanded={open}
-            aria-controls={sheetId}
-            onClick={() => (open ? close(false) : setOpenedOn(pathname ?? ""))}
-          >
-            <span className="max-[359px]:sr-only">{open ? t.close : t.menu}</span>
-          </Button>
+
         </div>
       </Container>
 
@@ -174,7 +178,7 @@ function HeaderView({ pathname }: { pathname: string | null }) {
         id={sheetId}
         hidden={!open}
         className={cn(
-          "fixed inset-x-0 top-header bottom-0 z-40 overflow-y-auto overscroll-contain bg-background lg:hidden",
+          "fixed inset-x-0 top-header bottom-0 z-40 overflow-y-auto overscroll-contain bg-background xl:hidden",
           open && "animate-fade-in",
         )}
       >
@@ -191,7 +195,7 @@ function HeaderView({ pathname }: { pathname: string | null }) {
                       onClick={() => close(false)}
                       className="flex min-h-14 items-center justify-between gap-4 py-3 text-h2 break-words text-ink"
                     >
-                      <span className={cn(active && "text-[#174c40] underline decoration-2 underline-offset-8")}>
+                      <span className={cn(active && "text-success-ink underline decoration-2 underline-offset-8")}>
                         {t.nav[item.key]}
                       </span>
                     </Link>
@@ -200,7 +204,7 @@ function HeaderView({ pathname }: { pathname: string | null }) {
               })}
             </ul>
           </nav>
-          <Button href={STUDIO_HREF} variant="accent" size="lg" fullWidth icon={<ArrowUpRight />} onClick={() => close(false)}>
+          <Button href={STUDIO_HREF} variant="accent" size="lg" fullWidth onClick={() => close(false)}>
             {t.openStudio}
           </Button>
         </Container>

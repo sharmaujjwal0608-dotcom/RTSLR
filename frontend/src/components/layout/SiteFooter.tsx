@@ -21,8 +21,8 @@ export function SiteFooter() {
 
   return (
     <footer data-site-footer="" data-tone="ink" className="border-t border-[#527972] bg-[#123a33]">
-      <Container className="grid gap-7 py-10 md:grid-cols-2 md:gap-x-9 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.1fr)_minmax(0,1.55fr)] lg:gap-x-12 lg:py-12">
-        <div className="flex flex-col items-start gap-3">
+      <Container className="grid gap-7 py-10 md:grid-cols-2 lg:grid-cols-12 lg:py-12">
+        <div className="flex flex-col items-start gap-3 lg:col-span-3">
           <Link href="/" aria-label={t.brandLabel} className="inline-flex w-fit items-center gap-3 rounded-field text-ink">
             <BrandMark className="size-12 ring-1 ring-[#6e9c90]" />
             <span className="text-h2 font-extrabold tracking-[-0.06em]">RTSLR</span>
@@ -30,7 +30,7 @@ export function SiteFooter() {
           <p className="max-w-[32ch] text-small text-[#c3dfd6]">{t.footerTagline}</p>
         </div>
 
-        <nav aria-label={t.footerNav} className="border-t border-[#527972] pt-4 md:border-0 md:pt-0">
+        <nav aria-label={t.footerNav} className="border-t border-[#527972] pt-4 md:border-0 md:pt-0 lg:col-span-4">
           <h2 className="mb-2 text-small font-bold text-[#b9e4d4]">{t.footerExplore}</h2>
           <ul className="grid grid-cols-2 gap-x-4">
             {NAV_ITEMS.map((item) => (
@@ -49,7 +49,7 @@ export function SiteFooter() {
           </ul>
         </nav>
 
-        <div className="flex flex-col gap-4 md:col-span-2 lg:col-span-1">
+        <div className="flex flex-col gap-4 md:col-span-2 lg:col-span-5">
           <div className="flex flex-col gap-2">
             <h2 className="text-small font-bold text-[#b9e4d4]">{t.capabilityTitle}</h2>
             <p className="max-w-[55ch] text-small text-[#cfe6de]">{t.capability}</p>

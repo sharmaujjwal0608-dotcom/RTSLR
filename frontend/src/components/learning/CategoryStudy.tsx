@@ -40,7 +40,7 @@ const messages = defineMessages({
     allItems: "All {count} items",
     items: "{count} items",
     notStarted: "Not started",
-    inProgress: "In progress: item {index} of {total}",
+    inProgress: "Item {index} of {total}",
     completed: "Completed",
     start: "Start lesson",
     resume: "Resume at item {index}",

@@ -1,0 +1,27 @@
+:root {
+  --page-columns: repeat(12, minmax(0, 1fr));
+  --column-gap: clamp(1rem, 2vw, 1.75rem);
+  --stack-sans: var(--font-outfit), var(--font-devanagari), system-ui, sans-serif;
+  --radius-control: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-panel: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  .page-container.grid,
+  .page-container > .grid {
+    column-gap: var(--column-gap);
+  }
+
+  .section-heading {
+    display: grid;
+    grid-template-columns: var(--page-columns);
+    column-gap: var(--column-gap);
+    align-items: end;
+  }
+  .section-heading > :first-child { grid-column: span 8; }
+  .section-heading > :nth-child(2) { grid-column: span 4; justify-self: end; min-width: 0; }
+  .section-heading:not(.section-heading-centered) > :only-child { grid-column: 1 / -1; }
+  .section-heading-centered > :first-child { grid-column: 3 / span 8; justify-self: center; }
+}

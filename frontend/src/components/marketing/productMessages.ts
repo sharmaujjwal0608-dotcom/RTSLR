@@ -9,12 +9,12 @@ export const productMessages = defineMessages({
     header: {
       eyebrow: "Product",
       title: "How RTSLR reads a sign",
-      lead: "A camera-based studio that runs in your browser: it tracks your hands, describes their shape and adds steady, recognised signs to a transcript.",
-      status: "Experimental: no validated ISL model",
+      lead: "Studio tracks your hands in the browser. Hold a recognised sign steady to add it to your transcript.",
+      status: "No validated ISL model",
     },
     specimen: {
-      title: "Live recognition, part by part",
-      lead: "The studio is laid out around five parts, each there to keep the result honest and readable.",
+      title: "Inside the studio",
+      lead: "Follow a sign from the camera view to the prediction scores and editable transcript.",
       caption: "Schematic of the studio layout. It is a diagram, not a screenshot, and the hands shown are not a sign.",
       figureLabel: "Diagram of the studio with five numbered parts, described in the list that follows.",
       notes: [
@@ -41,13 +41,13 @@ export const productMessages = defineMessages({
       ],
     },
     capabilities: {
-      title: "What it does, and where each part stands",
+      title: "Features and limitations",
       colWhat: "What",
       colHow: "How it works",
       colStatus: "Status",
       status: {
         implemented: "Implemented",
-        experimental: "Experimental",
+        experimental: "Custom samples",
         legacy: "Legacy, not ISL",
         demo: "Demonstration only",
         limited: "Limited",
@@ -192,12 +192,12 @@ export const productMessages = defineMessages({
     header: {
       eyebrow: "उत्पाद",
       title: "RTSLR संकेत को कैसे पढ़ता है",
-      lead: "कैमरे पर आधारित एक स्टूडियो, जो आपके ब्राउज़र में चलता है: यह आपके हाथों को ट्रैक करता है, उनके आकार का विवरण बनाता है और स्थिर, पहचाने गए संकेतों को ट्रांसक्रिप्ट में जोड़ता है।",
-      status: "प्रायोगिक: कोई प्रमाणित ISL मॉडल नहीं",
+      lead: "स्टूडियो आपके ब्राउज़र में हाथों की गति ट्रैक करता है। पहचाने गए संकेत को स्थिर रखें ताकि वह ट्रांसक्रिप्ट में जुड़ जाए।",
+      status: "कोई प्रमाणित ISL मॉडल नहीं",
     },
     specimen: {
-      title: "लाइव पहचान, हिस्सा-दर-हिस्सा",
-      lead: "स्टूडियो पाँच हिस्सों के इर्द-गिर्द बना है, और हर हिस्सा नतीजे को ईमानदार और पढ़ने लायक रखने के लिए है।",
+      title: "स्टूडियो के अंदर",
+      lead: "देखें कि कैमरे में दिखने वाला संकेत पहचान के स्कोर से होते हुए ट्रांसक्रिप्ट तक कैसे पहुँचता है।",
       caption: "स्टूडियो की बनावट का रेखाचित्र। यह एक आरेख है, स्क्रीनशॉट नहीं, और दिखाए गए हाथ कोई संकेत नहीं हैं।",
       figureLabel: "स्टूडियो का आरेख जिसमें पाँच क्रमांकित हिस्से हैं; उनका वर्णन आगे की सूची में है।",
       notes: [
@@ -230,7 +230,7 @@ export const productMessages = defineMessages({
       colStatus: "स्थिति",
       status: {
         implemented: "बन चुका है",
-        experimental: "प्रायोगिक",
+        experimental: "अपने नमूने",
         legacy: "पुराना, ISL नहीं",
         demo: "केवल प्रदर्शन",
         limited: "सीमित",

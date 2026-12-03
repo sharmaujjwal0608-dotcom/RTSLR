@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Camera, ListChecks, Repeat } from "lucide-react";
+import { Camera, ListChecks, Repeat } from "lucide-react";
 import { Button, Notice, Section, Tabs } from "@/components/ui";
 import { defineMessages, useMessages } from "@/i18n";
 import { MeaningQuiz } from "./MeaningQuiz";
@@ -22,7 +22,7 @@ const messages = defineMessages({
       "The Studio is RTSLR's camera workspace. It can help you repeat a sign the same way each time. It cannot tell you whether the sign is correct ISL.",
     canTitle: "What the Studio can do",
     can1: "Let you record your own samples of a sign, after you have learned it from the official dictionary or a teacher.",
-    can2: "Compare a later attempt with those samples, using an experimental recogniser, and tell you whether the attempt matches your own recording.",
+    can2: "Compare a later attempt with those samples, using a sample-based recogniser, and tell you whether the attempt matches your own recording.",
     can3: "Run in your browser: camera frames are processed on your device and are not uploaded.",
     cannotTitle: "What it cannot do",
     cannot1: "Tell you whether your sign is correct ISL. A match only means you were consistent with yourself; if your recording was wrong, a matching attempt is wrong in the same way.",
@@ -47,7 +47,7 @@ const messages = defineMessages({
       "स्टूडियो RTSLR का कैमरा कार्यक्षेत्र है। यह किसी संकेत को हर बार एक जैसा दोहराने में आपकी मदद कर सकता है। यह नहीं बता सकता कि संकेत सही ISL है या नहीं।",
     canTitle: "स्टूडियो क्या कर सकता है",
     can1: "किसी संकेत को आधिकारिक शब्दकोश या शिक्षक से सीखने के बाद, आपको उसके अपने नमूने रिकॉर्ड करने देता है।",
-    can2: "एक प्रायोगिक पहचानकर्ता की मदद से बाद के प्रयास की तुलना उन नमूनों से करता है और बताता है कि प्रयास आपकी अपनी रिकॉर्डिंग से मेल खाता है या नहीं।",
+    can2: "एक पहचानकर्ता की मदद से बाद के प्रयास की तुलना उन नमूनों से करता है और बताता है कि प्रयास आपकी अपनी रिकॉर्डिंग से मेल खाता है या नहीं।",
     can3: "आपके ब्राउज़र में चलता है: कैमरे के फ़्रेम आपके डिवाइस पर ही प्रोसेस होते हैं और अपलोड नहीं किए जाते।",
     cannotTitle: "यह क्या नहीं कर सकता",
     cannot1: "यह नहीं बता सकता कि आपका संकेत सही ISL है। मेल खाने का अर्थ केवल इतना है कि आपने खुद को दोहराया; अगर आपकी रिकॉर्डिंग ग़लत थी, तो मेल खाता प्रयास भी उसी तरह ग़लत है।",
@@ -91,7 +91,7 @@ function CameraPractice() {
         {t.warningBody}
       </Notice>
       <div>
-        <Button href="/studio" size="lg" icon={<ArrowUpRight />}>
+        <Button href="/studio" size="lg">
           {t.openStudio}
         </Button>
       </div>

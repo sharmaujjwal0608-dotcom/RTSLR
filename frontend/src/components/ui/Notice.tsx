@@ -1,11 +1,12 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { PageEndWarning } from "@/components/layout/PageWarnings";
 import { ToneIcon, toneSoft, toneText, type Tone } from "./Badge";
 
 export type NoticeProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "className"> & {
   /** info (default) · warning · danger · success · neutral */
   tone?: Tone;
-  /** Short label in bold, e.g. "Experimental" or "Legacy ASL prototype". */
+  /** Short label in bold, e.g. "Custom samples" or "Legacy ASL prototype". */
   title?: ReactNode;
   /** Overrides the default tone icon. */
   icon?: ReactNode;
@@ -35,7 +36,7 @@ export function Notice({
   ...rest
 }: NoticeProps) {
   const role = live === "assertive" ? "alert" : live === "polite" ? "status" : "note";
-  return (
+  const notice = (
     <div
       role={role}
       className={cn(
@@ -59,4 +60,5 @@ export function Notice({
       </div>
     </div>
   );
+  return tone === "warning" ? <PageEndWarning>{notice}</PageEndWarning> : notice;
 }

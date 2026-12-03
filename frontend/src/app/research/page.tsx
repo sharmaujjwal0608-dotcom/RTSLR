@@ -36,11 +36,11 @@ export default function ResearchPage() {
         datasetsUsed={data.datasets.filter((dataset) => dataset.usedByRtslr).length}
         experimentCount={data.experiments.length}
       />
-      <Container className="pb-section">
+      <Container className="relative overflow-x-clip pb-section">
         {/* ResearchContents is sticky against this wrapper, so it must be its direct child. */}
-        <div className="lg:grid lg:grid-cols-12 lg:gap-12">
+        <div className="lg:grid lg:grid-cols-12 lg:gap-x-[var(--column-gap)]">
           <ResearchContents />
-          <div className="flex min-w-0 flex-col gap-20 lg:col-span-9">
+          <div className="flex min-w-0 flex-col gap-14 [overflow-wrap:anywhere] lg:col-span-9 lg:gap-20">
             <Overview />
             <ArchitectureExplorer />
             <ModelExplorer />

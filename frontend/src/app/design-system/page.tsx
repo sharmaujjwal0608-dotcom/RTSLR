@@ -1,4 +1,4 @@
-import { ArrowUpRight, Camera, FlaskConical, Hand, Play } from "lucide-react";
+import { Camera, FlaskConical, Hand, Play } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
@@ -289,7 +289,7 @@ export default function DesignSystemPage() {
         <Spec title="Button">
           <div className="flex flex-col gap-5">
             <Row>
-              <Button size="lg" icon={<ArrowUpRight />}>
+              <Button size="lg">
                 Try live translation
               </Button>
               <Button size="lg" variant="secondary" icon={<Play />}>
@@ -317,7 +317,7 @@ export default function DesignSystemPage() {
               <Button size="sm" variant="ghost">
                 Small
               </Button>
-              <Button href="/design-system#components" size="sm" variant="secondary" icon={<ArrowUpRight />}>
+              <Button href="/design-system#components" size="sm" variant="secondary">
                 Renders a link
               </Button>
             </Row>
@@ -333,7 +333,7 @@ export default function DesignSystemPage() {
               <Badge>Neutral</Badge>
               <Badge plain>v0.1</Badge>
               <Badge tone="success">Verified source</Badge>
-              <Badge tone="warning">Experimental</Badge>
+              <Badge tone="warning">Custom samples</Badge>
               <Badge tone="danger">Not validated</Badge>
               <Badge tone="info">Simulator</Badge>
               <Badge tone="info" icon={<FlaskConical />}>
@@ -358,7 +358,7 @@ export default function DesignSystemPage() {
               This classifier recognises American Sign Language fingerspelling. It is not Indian Sign Language
               recognition.
             </Notice>
-            <Notice tone="warning" title="Experimental">
+            <Notice tone="warning" title="Custom samples">
               No trained or validated ISL model exists yet. Output here comes from a simulator.
             </Notice>
             <Notice tone="danger" title="Camera access was blocked">
@@ -478,7 +478,7 @@ export default function DesignSystemPage() {
       >
         <div className="flex flex-col gap-8">
           <Row>
-            <Button size="lg" icon={<ArrowUpRight />}>
+            <Button size="lg">
               Open the studio
             </Button>
             <Button size="lg" variant="secondary">
@@ -491,7 +491,7 @@ export default function DesignSystemPage() {
           <Row>
             <Badge>Neutral</Badge>
             <Badge tone="success">Verified source</Badge>
-            <Badge tone="warning">Experimental</Badge>
+            <Badge tone="warning">Custom samples</Badge>
             <StatusPill tone="danger">Camera blocked</StatusPill>
             <StatusPill tone="info">Simulator</StatusPill>
           </Row>
@@ -502,7 +502,7 @@ export default function DesignSystemPage() {
               </Heading>
               <p className="mt-2 text-small text-muted">Surface and line tokens shift with the tone.</p>
             </Card>
-            <Notice tone="warning" title="Experimental">
+            <Notice tone="warning" title="Custom samples">
               Notices keep their meaning and contrast.
             </Notice>
           </div>

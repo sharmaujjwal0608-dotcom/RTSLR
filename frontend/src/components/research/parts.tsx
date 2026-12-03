@@ -62,7 +62,7 @@ export function ScrollRegion({ label, children }: { label: string; children: Rea
         role="region"
         aria-label={label}
         tabIndex={0}
-        className="max-w-full overflow-x-auto rounded-card border border-line bg-surface"
+        className="w-full min-w-0 overflow-x-auto rounded-card border border-line bg-surface [contain:inline-size]"
       >
         {children}
       </div>
