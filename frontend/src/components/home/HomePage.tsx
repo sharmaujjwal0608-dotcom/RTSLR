@@ -32,17 +32,16 @@ export function HomePage() {
       <section aria-labelledby="home-title" className="home-hero border-b border-line">
         <Container size="wide" className="home-hero-layout">
           <div className="flex min-w-0 flex-col items-start gap-5 lg:gap-6">
-            <p className="home-hero-status">{t.hero.status}</p>
             <Heading size="display" id="home-title" className="home-title">
               <span className="block">{t.hero.title}</span>{" "}
               <span className="block text-[color:var(--home-teal-ink)]">{t.hero.emphasis}</span>
             </Heading>
-            <Lead className="max-w-[43ch]">{t.hero.lead}</Lead>
+            <Lead className="home-hero-lead max-w-[43ch]">{t.hero.lead}</Lead>
             <div className="flex flex-wrap gap-3">
-              <Button href={STUDIO_HREF} variant="accent" icon={<ArrowUpRight />}>{t.hero.primary}</Button>
-              <Button href={SIMULATOR_DEMO_HREF} variant="secondary" icon={<Play />}>{t.hero.demo}</Button>
+              <Button href={STUDIO_HREF} size="lg" variant="accent" className="home-hero-primary" icon={<ArrowUpRight />}>
+                {t.hero.primary}
+              </Button>
             </div>
-            <p className="text-small text-muted">{t.hero.demoNote}</p>
           </div>
           <StudioPreview />
         </Container>
@@ -80,7 +79,7 @@ export function HomePage() {
         <div className="grid items-start gap-3 sm:grid-cols-2">
           {t.today.items.map((item, index) => {
             const { icon: Icon, hue, href } = modes[index];
-            const action = [t.hero.primary, t.hero.primary, t.hero.demo, t.today.research][index];
+            const action = [t.cta.primary, t.cta.primary, t.cta.secondary, t.today.research][index];
             return (
               <details key={index} data-hue={hue} className="home-tone home-mode home-hover-card group rounded-card bg-surface">
                 <summary className="flex cursor-pointer list-none items-center gap-3 rounded-card p-4 text-left sm:p-5">
@@ -116,8 +115,8 @@ export function HomePage() {
           <Heading id="launch-title" size="h1" as="h2" className="text-balance">{t.cta.closingTitle}</Heading>
           <p className="max-w-[50ch] text-pretty text-body text-muted">{t.cta.closingLead}</p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Button href={STUDIO_HREF} variant="accent" icon={<ArrowUpRight />}>{t.hero.primary}</Button>
-            <Button href={SIMULATOR_DEMO_HREF} variant="secondary" icon={<Play />}>{t.hero.demo}</Button>
+            <Button href={STUDIO_HREF} variant="accent" icon={<ArrowUpRight />}>{t.cta.primary}</Button>
+            <Button href={SIMULATOR_DEMO_HREF} variant="secondary" icon={<Play />}>{t.cta.secondary}</Button>
           </div>
         </div>
       </Section>

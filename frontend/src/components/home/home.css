@@ -68,32 +68,23 @@ body:has(.rtslr-home) [data-site-footer] {
   }
 }
 
-.home-hero-status {
-  display: flex;
-  align-items: center;
-  gap: .55rem;
-  width: fit-content;
-  border: 1px solid #517773;
-  border-radius: 1rem;
-  padding: .45rem .75rem;
-  background: #1a3b3d;
-  color: #d1eee2;
-  font-size: var(--text-small);
-  font-weight: 650;
-}
-
-.home-hero-status::before {
-  flex: 0 0 .5rem;
-  height: .5rem;
-  border-radius: 50%;
-  background: #9ce2bf;
-  content: "";
-}
-
 .rtslr-home .home-title {
   font-size: clamp(2.5rem, calc(1.1rem + 3.5vw), 5rem);
   line-height: 1.03;
   letter-spacing: -0.065em;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+}
+
+.rtslr-home .home-hero-lead {
+  white-space: pre-line;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.125rem, 1rem + 0.55vw, 1.5rem);
+  line-height: 1.5;
+}
+
+.rtslr-home .home-hero-primary {
+  min-width: 18rem;
 }
 
 .rtslr-home .home-title:lang(hi) {

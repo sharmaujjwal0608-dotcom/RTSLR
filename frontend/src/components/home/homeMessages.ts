@@ -3,13 +3,10 @@ import { defineMessages } from "@/i18n";
 export const homeMessages = defineMessages({
   en: {
     hero: {
-      title: "Turn signs into",
-      emphasis: "text and speech.",
-      lead: "Try experimental Indian Sign Language fingerspelling in your browser. Studio turns supported one- and two-hand A–Z poses into editable text.",
-      primary: "Open Recognition Studio",
-      demo: "Try the simulator",
-      status: "ISL alphabet available",
-      demoNote: "The simulator runs without a camera.",
+      title: "Turn Signs into",
+      emphasis: "Text and Speech.",
+      lead: "Every sign needs to be recognized.\nThat’s exactly what we’re working toward.",
+      primary: "Experience RTSLR",
     },
     today: {
       title: "What works today",
@@ -91,11 +88,8 @@ export const homeMessages = defineMessages({
     hero: {
       title: "संकेतों को",
       emphasis: "पाठ और वाणी में बदलें।",
-      lead: "अपने ब्राउज़र में प्रयोगात्मक भारतीय सांकेतिक भाषा फ़िंगरस्पेलिंग आज़माएँ। स्टूडियो एक या दोनों हाथों से बने समर्थित A–Z संकेतों को संपादन योग्य पाठ में बदलता है।",
-      primary: "पहचान स्टूडियो खोलें",
-      demo: "सिम्युलेटर आज़माएँ",
-      status: "ISL वर्णमाला उपलब्ध",
-      demoNote: "सिम्युलेटर बिना कैमरे के चलता है।",
+      lead: "हर संकेत को पहचाना जाना चाहिए।\nइसी दिशा में हम काम कर रहे हैं।",
+      primary: "RTSLR का अनुभव करें",
     },
     today: {
       title: "आज क्या काम करता है",
