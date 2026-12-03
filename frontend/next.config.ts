@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 /**
- * Security headers follow docs/SECURITY_PRIVACY.md (Agent 12).
+ * Security headers follow docs/SECURITY_PRIVACY.md (Agent 12), plus the
+ * microphone and speech-worker rules added for the Accessible Call feature.
  * The CSP is fixed at build time: NEXT_PUBLIC_API_BASE_URL and
  * NEXT_PUBLIC_HAND_MODEL_URL must be set when `next build` runs.
  */
@@ -73,12 +74,27 @@ const contentSecurityPolicy = [
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
+/**
+ * Policy for the offline speech-recognition worker only (public/stt/vosk-worker.js).
+ * A worker loaded from its own URL is governed by the policy sent with that
+ * file, not by the page's. This worker generates code at run time (Emscripten
+ * embind), so it needs 'unsafe-eval'; the pages do not get it. The worker can
+ * only fetch from this origin (the model file) and has no access to the DOM,
+ * the camera or the microphone. See scripts/copy-vosk-worker.mjs.
+ */
+const speechWorkerPolicy = [
+  "default-src 'none'",
+  "script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'",
+  // data: is how the worker reads the WebAssembly binary embedded in its own file.
+  "connect-src 'self' data:",
+].join("; ");
+
 const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
   {
     key: "Permissions-Policy",
     value:
-      "camera=(self), microphone=(), geolocation=(), display-capture=(), payment=(), usb=(), serial=(), bluetooth=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=(), browsing-topics=()",
+      "camera=(self), microphone=(self), geolocation=(), display-capture=(), payment=(), usb=(), serial=(), bluetooth=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=(), browsing-topics=()",
   },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -104,7 +120,11 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // Later entries override earlier ones for the same header.
+      { source: "/stt/vosk-worker.js", headers: [{ key: "Content-Security-Policy", value: speechWorkerPolicy }] },
+    ];
   },
 };
 

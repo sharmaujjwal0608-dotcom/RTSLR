@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated: the speech-recognition worker copied out of vosk-browser.
+    "public/stt/vosk-worker.js",
   ]),
 ]);
 

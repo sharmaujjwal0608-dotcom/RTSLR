@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "node scripts/copy-mediapipe.mjs",
+    "postinstall": "node scripts/copy-mediapipe.mjs && node scripts/copy-vosk-worker.mjs",
+    "stt:model": "python scripts/fetch_stt_model.py",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
@@ -22,7 +23,8 @@
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "vosk-browser": "0.0.8"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

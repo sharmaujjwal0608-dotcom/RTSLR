@@ -14,3 +14,5 @@ playwright-report/
 !.env.example
 .pytest_cache/
 *.tsbuildinfo
+frontend/public/stt/vosk-worker.js
+frontend/public/models/stt/

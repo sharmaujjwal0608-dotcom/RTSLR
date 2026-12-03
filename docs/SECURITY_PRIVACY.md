@@ -125,7 +125,7 @@ Each statement is testable. Suggested test method in brackets: [unit] with a moc
 **Start**
 
 - **CAM-01** `getUserMedia` MUST be called only from a handler of a user click, tap or key press on a control labelled as starting the camera. Loading or navigating to any route MUST NOT call it. [e2e: load every route with a `getUserMedia` spy; expect zero calls.]
-- **CAM-02** The request MUST be `{ video: {...}, audio: false }`. The app never requests the microphone. [unit]
+- **CAM-02** The request MUST be `{ video: {...}, audio: false }`. The camera code never requests the microphone. [unit] (The Accessible Call feature has its own, separate microphone request for on-device speech-to-text: `frontend/src/features/call/stt/microphone.ts`.)
 - **CAM-03** All camera access MUST go through one controller (hook or module). No component calls `getUserMedia` directly. [review: one call site in the codebase.]
 - **CAM-04** Start MUST be cancellable. Each start attempt gets a token; if Stop, unmount, route change, tab hide or a second start happens while the model or the permission prompt is pending, the stream obtained by the stale attempt MUST be stopped immediately and never attached. [unit: resolve `getUserMedia` after stop; expect every track's `stop()` called and state `idle`.] (Fixes L-05, L-06.)
 - **CAM-05** A second Start while one is pending or active MUST NOT create a second stream. [unit]
@@ -278,7 +278,7 @@ const securityHeaders = [
   {
     key: "Permissions-Policy",
     value:
-      "camera=(self), microphone=(), geolocation=(), display-capture=(), payment=(), usb=(), serial=(), bluetooth=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=(), browsing-topics=()",
+      "camera=(self), microphone=(self), geolocation=(), display-capture=(), payment=(), usb=(), serial=(), bluetooth=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=(), browsing-topics=()",
   },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -335,7 +335,7 @@ WebGL itself needs no CSP directive. Shader compilation is not `eval`.
 
 | Header | Value | Why |
 |--------|-------|-----|
-| `Permissions-Policy` | `camera=(self)`, everything else listed `=()` | Only this origin's own documents can use the camera; no embedded frame can. Microphone, location, screen capture and the rest are switched off outright. |
+| `Permissions-Policy` | `camera=(self)`, everything else listed `=()` | Only this origin's own documents can use the camera; no embedded frame can. Location, screen capture and the rest are switched off outright. The microphone is `microphone=(self)` since the Accessible Call feature: this origin's own documents may use it for on-device speech-to-text. `/stt/vosk-worker.js` is served with its own CSP that allows `'unsafe-eval'` for that worker only (see `frontend/src/features/call/README.md`). |
 | `X-Content-Type-Options` | `nosniff` | The browser will not reinterpret a response as script or style. |
 | `X-Frame-Options` | `DENY` | Same as `frame-ancestors 'none'` for older browsers. |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | Other sites (and the model host) see at most the origin, never the path. |

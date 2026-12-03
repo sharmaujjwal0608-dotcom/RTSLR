@@ -6,6 +6,7 @@ export const NAV_ITEMS = [
   { href: "/product", key: "product" },
   { href: "/use-cases", key: "useCases" },
   { href: "/learn", key: "learn" },
+  { href: "/call", key: "call" },
   { href: "/research", key: "research" },
   { href: "/about", key: "about" },
 ] as const;
@@ -29,6 +30,7 @@ export const layoutMessages = defineMessages({
       product: "Product",
       useCases: "Use Cases",
       learn: "Learn ISL",
+      call: "Call",
       research: "R&D",
       about: "About",
     } satisfies Record<NavKey, string>,
@@ -57,6 +59,7 @@ export const layoutMessages = defineMessages({
       product: "उत्पाद",
       useCases: "उपयोग",
       learn: "ISL सीखें",
+      call: "कॉल",
       research: "शोध",
       about: "परिचय",
     } satisfies Record<NavKey, string>,
