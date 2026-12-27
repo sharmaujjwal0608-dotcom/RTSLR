@@ -50,14 +50,16 @@ describe("SignMedia without media (every shipped item)", () => {
     const { container } = render(<SignMedia sign={hello()} />);
     expect(container.querySelector('[data-media-state="pending"]')).not.toBeNull();
     expect(container.querySelector('[data-media-state="verified"]')).toBeNull();
-    expect(screen.getByRole("heading", { name: "Demonstration pending verified source" })).toBeDefined();
-    expect(screen.getByText("Pending verified source")).toBeDefined();
+    expect(screen.getByRole("heading", { name: "No picture or video of this sign yet" })).toBeDefined();
+    expect(screen.getByText("No demonstration yet")).toBeDefined();
 
     const link = screen.getByRole("link");
     expect(link.getAttribute("href")).toBe("https://islrtc.nic.in/");
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
-    expect(link.textContent).toContain("Look up “Hello” in the official dictionary (link not verified from our network)");
+    // The source record is not verified, so the label names the website, not a dictionary entry.
+    expect(link.textContent).toContain("Look up “Hello” on the ISLRTC website");
+    expect(link.textContent).not.toContain("dictionary");
     expect(link.textContent).toContain("opens in a new tab");
   });
 
@@ -80,12 +82,12 @@ describe("SignMedia without media (every shipped item)", () => {
     expect(screen.getByRole("link").getAttribute("href")).toBe("https://islrtc.nic.in/");
   });
 
-  it("drops the 'not verified' wording once the source record is verified", () => {
+  it("names the dictionary itself once the source record is verified", () => {
     const sign: SignItem = { ...hello(), source: { ...hello().source, verified: true } };
     render(<SignMedia sign={sign} />);
     const text = screen.getByRole("link").textContent ?? "";
     expect(text).toContain("Look up “Hello” in the official ISLRTC dictionary");
-    expect(text).not.toContain("not verified");
+    expect(text).not.toContain("on the ISLRTC website");
   });
 
   it("uses the requested heading level", () => {
@@ -108,7 +110,7 @@ describe("SignMedia with a verified image (mock entry)", () => {
     const { container } = render(<SignMedia sign={withMedia(MOCK_IMAGE)} />);
     expect(container.querySelector('[data-media-state="verified"]')).not.toBeNull();
     expect(container.querySelector('[data-media-state="pending"]')).toBeNull();
-    expect(screen.queryByText("Demonstration pending verified source")).toBeNull();
+    expect(screen.queryByText("No picture or video of this sign yet")).toBeNull();
 
     const image = screen.getByRole("img");
     expect(image.getAttribute("src")).toBe("/test-only/mock-sign.png");

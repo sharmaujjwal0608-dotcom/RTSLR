@@ -3,11 +3,13 @@ import { IBM_Plex_Mono, Noto_Sans_Devanagari } from "next/font/google";
 import localFont from "next/font/local";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { PageWarnings } from "@/components/layout/PageWarnings";
+import { SiteToaster } from "@/components/layout/SiteToaster";
+import { SkipLink } from "@/components/layout/SkipLink";
+import { siteUrl } from "@/components/layout/siteUrl";
 import { I18nProvider } from "@/i18n";
 import { initialThemeScript } from "@/lib/theme";
 import "./globals.css";
-import "./astryx.css";
+import "./motion.css";
 import "./dark.css";
 
 /* Fonts are self-hosted by next/font: no request leaves the site at runtime. */
@@ -38,14 +40,29 @@ const plexMono = IBM_Plex_Mono({
   preload: false,
 });
 
+const base = siteUrl();
+const description =
+  "RTSLR is a research platform for Indian Sign Language (ISL): a camera-based recognition studio that runs in your browser, an ISL learning area and open R&D notes.";
+/* The card shown when a link is shared: the same for every page. The picture
+   is our own mark, and is named only when the address of the site is known,
+   because a card needs a full address for it. */
+const card = {
+  title: "RTSLR",
+  description,
+  ...(base ? { images: [{ url: "/apple-icon.png", width: 180, height: 180, alt: "RTSLR" }] } : {}),
+};
+
 export const metadata: Metadata = {
+  // Set only when the address of the site is known (NEXT_PUBLIC_SITE_URL).
+  metadataBase: base,
   title: {
     template: "%s — RTSLR",
     default: "RTSLR — Real-time Indian Sign Language recognition",
   },
-  description:
-    "RTSLR is a research platform for Indian Sign Language (ISL): a camera-based recognition studio that runs in your browser, an ISL learning area and open R&D notes.",
+  description,
   applicationName: "RTSLR",
+  openGraph: { type: "website", siteName: "RTSLR", locale: "en_IN", ...card },
+  twitter: { card: "summary", ...card },
 };
 
 export const viewport: Viewport = {
@@ -56,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${outfit.variable} ${devanagari.variable} ${plexMono.variable} h-full antialiased`}
     >
@@ -64,22 +82,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       {/* Browser extensions can add body attributes before React hydrates. */}
       <body suppressHydrationWarning className="flex min-h-full flex-col bg-background text-ink">
-        {/* <Reveal> content must stay visible when scripts do not run. */}
-        <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
-        </noscript>
-        <a
-          href="#main"
-          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-50 focus-visible:rounded-control focus-visible:bg-ink focus-visible:px-5 focus-visible:py-3 focus-visible:text-small focus-visible:font-semibold focus-visible:text-on-ink"
-        >
-          Skip to main content
-        </a>
         <I18nProvider>
+          <SkipLink />
           <SiteHeader />
           <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-            <PageWarnings>{children}</PageWarnings>
+            {children}
           </main>
           <SiteFooter />
+          <SiteToaster />
         </I18nProvider>
       </body>
     </html>

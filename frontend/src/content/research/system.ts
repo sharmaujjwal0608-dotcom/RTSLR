@@ -8,6 +8,9 @@
  *  - frontend/src/features/tracking/*, frontend/src/features/recognition/*,
  *    frontend/src/features/language/transcript.ts (module header comments)
  *  - docs/RESEARCH_NOTES.md (limitations with reference ids)
+ *
+ * Every statement about what a model can do must agree with
+ * docs/frontend-transformation/ISL_MODEL_STATUS.md.
  */
 
 /* ------------------------------------------------------------------ */
@@ -50,14 +53,19 @@ export const PIPELINE_STAGES: PipelineStage[] = [
     outputs: [
       "Up to two hands, each with 21 landmarks: x and y normalised to the image, z as depth relative to that hand's wrist.",
       "A Left/Right handedness label with a score for each hand.",
+      "Only while a model that reads movement is selected: body pose landmarks (shoulders, arms and hips) from a second model.",
     ],
-    modules: ["frontend/src/features/tracking/landmarker.ts", "frontend/public/mediapipe/wasm (runtime, served from the same origin)"],
+    modules: [
+      "frontend/src/features/tracking/landmarker.ts",
+      "frontend/src/features/tracking/pose.ts",
+      "frontend/public/mediapipe/wasm (runtime, served from the same origin)",
+    ],
     limitations: [
       "How reliably both hands are found when they touch or overlap, as two-handed ISL letters require, has not been measured by RTSLR (planned: EXP-001). One published ISL system lost 4.3% of its images to failed detection (ref-kulkarni-2026-isl-rf).",
       "The handedness label flips on a mirrored image, so it is informational only and never used to order features.",
-      "Detection runs synchronously on the main thread; moving it to a Web Worker is untested.",
-      "Unless NEXT_PUBLIC_HAND_MODEL_URL points to a self-hosted copy, the model file is fetched once from Google's model hosting.",
-      "Hands only: face, mouth and body landmarks, which carry meaning in ISL, are not tracked.",
+      "Detection runs on the main thread by default. A Web Worker path exists; it is experimental, off by default, and falls back to the main thread if it fails.",
+      "The hand and pose model files are Google's unchanged MediaPipe models, served by the site itself. NEXT_PUBLIC_HAND_MODEL_URL can point the hand model elsewhere.",
+      "Body pose is tracked only for the models that read movement. Facial expression and mouth movement, which carry meaning in ISL, are not read by any model.",
     ],
   },
   {
@@ -86,19 +94,22 @@ export const PIPELINE_STAGES: PipelineStage[] = [
       "If the hands cross so that their wrists swap sides, hands A and B swap and the 156-D vector changes.",
       "No mirroring by handedness in version 1: a left-dominant signer produces a mirrored configuration.",
       "Depth (z) is the least reliable coordinate and is relative to each hand's own wrist.",
-      "Single-frame features only. The temporal window type is reserved and no model consumes it, so signs that need movement cannot be represented.",
-      "No experiment has tested this layout (planned: EXP-004).",
+      "These vectors describe one frame. The models that read movement do not use them: they take a short window of raw hand and body landmarks instead.",
+      "No recorded experiment compares this layout with another (planned: EXP-004).",
     ],
   },
   {
     id: "model",
-    inputs: ["The features of one frame."],
+    inputs: [
+      "For the models that read a still pose: the features of one frame.",
+      "For the models that read movement: the raw hand and body landmarks of the last frames.",
+    ],
     outputs: [
       "A RecognitionResult: status (recognized, uncertain, unsupported or no_hands), a label, a classifier score and the best alternatives.",
     ],
     modules: ["frontend/src/features/recognition/registry.ts", "frontend/src/features/recognition/models/"],
     limitations: [
-      "No validated ISL model exists. The available models are listed under \"Model explorer\".",
+      "No model is validated. Everything that can run is listed under \"Model explorer\".",
       "Every score shipped today is a classifier score, not a probability, and must not be read as accuracy.",
       "A model answers \"unsupported\" when it cannot classify the input, for example two hands shown to a one-hand model.",
     ],
@@ -112,9 +123,9 @@ export const PIPELINE_STAGES: PipelineStage[] = [
     ],
     modules: ["frontend/src/features/recognition/stabilizer.ts"],
     limitations: [
-      "Majority vote over the last 8 recognised frames, then a hold timer (default 1.2 s, adjustable 0.5 to 2.5 s), then a 1 s cooldown. These are untuned defaults, not measured optima.",
+      "Majority vote over the last 8 recognised frames, then a hold timer (default 1.2 s, adjustable 0.5 to 2.5 s), then a 1 s cooldown. These are untuned defaults, not measured optima. The models that read movement are run with a 0.5 s hold.",
       "The hold adds delay by design: a sign shown briefly is not committed.",
-      "It works on held static poses. It does not find where signs begin and end in continuous signing.",
+      "It works on held poses and on one finished word at a time. The letters-and-words models decide that a word has ended when the hands are lowered; nothing finds where signs begin and end in continuous signing.",
     ],
   },
   {
@@ -134,10 +145,24 @@ export const PIPELINE_STAGES: PipelineStage[] = [
 /* Models                                                              */
 /* ------------------------------------------------------------------ */
 
-export type ModelKindId = "legacy_asl_prototype" | "experimental_isl_user_trained" | "simulator" | "validated_isl";
-export type ModelInputId = "single_hand_static" | "single_or_dual_static" | "synthetic_frames";
+export type ModelKindId =
+  | "experimental_isl_bundled"
+  | "legacy_asl_prototype"
+  | "experimental_isl_user_trained"
+  | "simulator"
+  | "validated_isl";
+export type ModelInputId = "single_hand_static" | "single_or_dual_static" | "sequence" | "synthetic_frames";
+
+/** One key per record. Several records share a kind, so the page takes its headings and element ids from the key. */
+export type ModelRecordKey =
+  | "isl_unified_a"
+  | "own_signs"
+  | "legacy_asl"
+  | "simulator"
+  | "validated_isl";
 
 export type ModelRecord = {
+  key: ModelRecordKey;
   kind: ModelKindId;
   /** False for the empty "validated ISL" slot. */
   exists: boolean;
@@ -158,18 +183,44 @@ export type ModelRecord = {
 };
 
 /**
- * Mirrors the static `ModelInfo` of the three registered models in
- * `frontend/src/features/recognition/registry.ts` (Agent 06):
- * LEGACY_ASL_INFO (models/legacyAsl.ts), ISL_USER_INFO
- * (models/islUserTemplates.ts) and VALIDATED_ISL_PLACEHOLDER_INFO
- * (models/validatedIsl.ts). The registry is not imported here because it pulls
- * the classifiers and the browser sample store into the page bundle;
- * `system.test.ts` checks that this mirror still matches it.
+ * Mirrors the static `ModelInfo` of every model registered in
+ * `frontend/src/features/recognition/registry.ts`: UNIFIED_INFO
+ * (models/unified/index.ts), ISL_USER_INFO
+ * (models/islUserTemplates.ts), LEGACY_ASL_INFO (models/legacyAsl.ts) and
+ * VALIDATED_ISL_PLACEHOLDER_INFO (models/validatedIsl.ts). The registry is not
+ * imported here because it pulls the classifiers and the browser sample store
+ * into the page bundle; `system.test.ts` checks that this mirror still matches
+ * it, word for word. Name, sign language, description and limitations are
+ * therefore copied, never reworded here: change them in the model's own file.
  * The simulator is a frame source (features/tracking/simulator.ts), not a
  * registered model, so it has no id or version.
  */
 export const MODEL_RECORDS: ModelRecord[] = [
   {
+    key: "isl_unified_a",
+    kind: "experimental_isl_bundled",
+    exists: true,
+    name: "ISL letters + words (unified, Stage A)",
+    id: "rtslr-isl-unified-stage-a",
+    version: "0.1.0",
+    signLanguage: "ISL",
+    input: "sequence",
+    scoreType: "classifier_score",
+    validated: false,
+    description:
+      "One model that reads fingerspelled letters (hold each about half a second) and 52 ISL word signs (sign the word, then lower your hands). Trained only on data that allows commercial use.",
+    limitations: [
+      "Stage A, not validated. Letters were learned from photos only, so the movement of J is not learned yet. On two people it never saw, 32 of 50 letter photos were right.",
+      "Vowels are weak when signed by touching the fingers of an open palm (4 of 10 right on those two people); it learned that form from only four people.",
+      "Words: 52 signs from the INCLUDE dataset. Tested on recording sessions it never saw, but INCLUDE does not say who signed each video, so unseen-signer accuracy is not known. Some words have only a few training videos.",
+      "Lower your hands (out of view or to your lap) after each word: that is how the model knows the word has ended.",
+      "Keep your head, shoulders and both hands in view.",
+    ],
+    requires: [],
+    module: "frontend/src/features/recognition/models/unified/index.ts",
+  },
+  {
+    key: "legacy_asl",
     kind: "legacy_asl_prototype",
     exists: true,
     name: "Legacy ASL fingerspelling prototype (rules)",
@@ -194,9 +245,10 @@ export const MODEL_RECORDS: ModelRecord[] = [
     module: "frontend/src/features/recognition/models/legacyAsl.ts",
   },
   {
+    key: "own_signs",
     kind: "experimental_isl_user_trained",
     exists: true,
-    name: "Custom ASL — signs you recorded",
+    name: "Your own signs",
     id: "rtslr-isl-user-templates",
     version: "1.0.0",
     signLanguage: "ASL",
@@ -204,11 +256,11 @@ export const MODEL_RECORDS: ModelRecord[] = [
     scoreType: "classifier_score",
     validated: false,
     description:
-      "Matches the current hand pose against samples you recorded in this browser (k-nearest neighbours, cosine similarity). Two-hand signs are matched as one coordinated two-hand pose. It is an experiment trained on your own ASL samples, not a validated recogniser.",
+      "Matches the current hand pose against samples you recorded in this browser (k-nearest neighbours, cosine similarity). Two-hand signs are matched as one coordinated two-hand pose. It is an experiment trained on your own samples, not a validated recogniser.",
     limitations: [
       "Not validated: no accuracy figure exists for this model.",
       "It recognises only the signs you recorded, as you made them, in similar framing. It will not generalise to other signers.",
-      "Whether a recorded sign is correct ASL depends entirely on the person who recorded it; the app cannot check that.",
+      "Whether a recorded sign is correct depends entirely on the person who recorded it; the app cannot check that.",
       "Static poses only. Signs that depend on movement, facial expression or body position cannot be represented.",
       "The score is a nearest-neighbour similarity score, not a probability.",
       "If two hands cross so that their wrists swap sides, the two-hand vector changes and the sign may not match.",
@@ -218,6 +270,7 @@ export const MODEL_RECORDS: ModelRecord[] = [
     module: "frontend/src/features/recognition/models/islUserTemplates.ts",
   },
   {
+    key: "simulator",
     kind: "simulator",
     exists: true,
     name: "Simulator",
@@ -238,6 +291,7 @@ export const MODEL_RECORDS: ModelRecord[] = [
     module: "frontend/src/features/tracking/simulator.ts",
   },
   {
+    key: "validated_isl",
     kind: "validated_isl",
     exists: false,
     name: "Validated ISL model (not available)",
@@ -247,8 +301,7 @@ export const MODEL_RECORDS: ModelRecord[] = [
     input: "single_or_dual_static",
     scoreType: null,
     validated: false,
-    description:
-      "No validated ISL model is available. None has been trained yet: the project has no authorised ISL dataset.",
+    description: "No validated ISL model is available.",
     limitations: [
       "This model does not exist yet. Nothing is recognised until a trained and evaluated model file is published.",
     ],

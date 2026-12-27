@@ -4,7 +4,8 @@ import { isRtslrExperiment } from "@/content/research/guards";
 import { EXPERIMENT_PLANS } from "@/content/research/notes";
 import type { RtslrExperiment } from "@/content/research/types";
 import { I18nProvider } from "@/i18n";
-import { Experiments } from "./Experiments";
+import { loadResearchData } from "@/content/research";
+import { Experiments, splitNotes } from "./Experiments";
 
 afterEach(cleanup);
 
@@ -54,7 +55,7 @@ const realPlans = EXPERIMENT_PLANS.filter((plan) => !plan.outlineOnly).length;
 describe("Experiments, with no records (the current state)", () => {
   it("shows the designed empty state and no result", () => {
     render(<Experiments experiments={[]} />);
-    expect(screen.getByText("No experiments have been run yet")).toBeTruthy();
+    expect(screen.getByText("No run has been recorded here yet")).toBeTruthy();
     expect(screen.getByTestId("experiments-empty").textContent).toContain("Recorded runs: 0");
     // Without a record there is no metrics table and no artefact link.
     expect(screen.queryAllByRole("table")).toHaveLength(0);
@@ -88,7 +89,7 @@ describe("Experiments, with records (mock data)", () => {
 
   it("renders each record with its provenance next to the numbers", () => {
     render(<Experiments experiments={mockRuns} />);
-    expect(screen.queryByText("No experiments have been run yet")).toBeNull();
+    expect(screen.queryByText("No run has been recorded here yet")).toBeNull();
     expect(screen.queryByTestId("experiments-empty")).toBeNull();
     expect(screen.getByText("2 recorded runs")).toBeTruthy();
 
@@ -150,6 +151,57 @@ describe("Experiments, with records (mock data)", () => {
   });
 });
 
+describe("Experiments, what a run does not show and unknown signer counts", () => {
+  const unknown: RtslrExperiment = {
+    ...mockRuns[0],
+    id: "mock-run-3",
+    title: "Mock run without a signer count",
+    signers: null,
+    signersNote: "Not known: mock data without signer ids.",
+    notes: "Mock source note. Not shown: mock accuracy on new people; mock webcam use.",
+  };
+
+  it("puts the 'not shown' part of the notes under the numbers, apart from the other notes", () => {
+    render(<Experiments experiments={[unknown]} />);
+    const article = screen.getByRole("article", { name: unknown.title });
+    const label = within(article).getByText("What this run does not show");
+    expect(label.nextElementSibling?.textContent).toBe("mock accuracy on new people; mock webcam use.");
+    const table = within(article).getByRole("table");
+    expect(table.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(article).getByText("Notes").nextElementSibling?.textContent).toBe("Mock source note.");
+  });
+
+  it("writes 'Not known' when the signer count is null and there is no note", () => {
+    render(<Experiments experiments={[{ ...unknown, signersNote: undefined }]} />);
+    const article = screen.getByRole("article", { name: unknown.title });
+    expect(within(article).getByText("Signers not in the training data").nextElementSibling?.textContent).toBe("Not known");
+  });
+
+  it("writes the record's reason, never 0, when the signer count is null, and calls the run a pilot", () => {
+    render(<Experiments experiments={[unknown]} />);
+    const article = screen.getByRole("article", { name: unknown.title });
+    const value = within(article).getByText("Signers not in the training data").nextElementSibling;
+    expect(value?.textContent).toBe(unknown.signersNote);
+    expect(within(article).getByText("Pilot: number of new signers not known")).toBeTruthy();
+    expect(within(article).queryByText("Pilot: fewer than 5 signers")).toBeNull();
+  });
+
+  it("shows the real records: every run with its figures and its own 'not shown' line", () => {
+    const { experiments } = loadResearchData();
+    render(<Experiments experiments={experiments} />);
+    for (const record of experiments) {
+      const article = screen.getByRole("article", { name: record.title });
+      const { notShown } = splitNotes(record.notes);
+      expect(notShown, record.id).not.toBe("");
+      expect(within(article).getByText("What this run does not show").nextElementSibling?.textContent).toBe(notShown);
+      expect(within(article).getAllByRole("rowheader")).toHaveLength(record.metrics.length);
+      const signers = within(article).getByText("Signers not in the training data").nextElementSibling?.textContent;
+      if (record.signers === null) expect(signers).toBe(record.signersNote);
+      else expect(signers).toBe(String(record.signers));
+    }
+  });
+});
+
 describe("Experiments in Hindi", () => {
   it("translates labels and keeps record text in English, marked as English", async () => {
     window.localStorage.setItem("rtslr.locale", "hi");
@@ -159,7 +211,7 @@ describe("Experiments in Hindi", () => {
           <Experiments experiments={[]} />
         </I18nProvider>,
       );
-      expect(await screen.findByText("अभी तक कोई प्रयोग नहीं किया गया है")).toBeTruthy();
+      expect(await screen.findByText("यहाँ अभी तक कोई रन दर्ज नहीं हुआ है")).toBeTruthy();
       expect(screen.getByText("Two-hand detection feasibility").getAttribute("lang")).toBe("en");
     } finally {
       window.localStorage.removeItem("rtslr.locale");

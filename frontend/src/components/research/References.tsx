@@ -4,7 +4,7 @@ import { ExternalLink } from "@/components/ui";
 import type { Reference } from "@/content/research/types";
 import { defineMessages, useMessages } from "@/i18n";
 import { commonMessages } from "./sections";
-import { DocSection, Mono, VerifiedBadge } from "./parts";
+import { DocSection, Mono, VerifiedBadge, entryTargetClass } from "./parts";
 
 const messages = defineMessages({
   en: {
@@ -17,7 +17,7 @@ const messages = defineMessages({
   },
   hi: {
     intro:
-      "वे सभी स्रोत जिन पर शोध टिप्पणियाँ टिकी हैं। \"सत्यापित\" का अर्थ है कि पृष्ठ खोला गया और दर्ज तथ्य उसी पर पढ़े गए; टिप्पणी बताती है कि कितना पढ़ा गया। \"असत्यापित\" का अर्थ है कि पृष्ठ खोला नहीं जा सका।",
+      "वे सभी स्रोत जिन पर शोध टिप्पणियाँ टिकी हैं। \"सत्यापित\" का अर्थ है कि पेज खोला गया और दर्ज तथ्य उसी पर पढ़े गए; टिप्पणी बताती है कि कितना पढ़ा गया। \"असत्यापित\" का अर्थ है कि पेज खोला नहीं जा सका।",
     count: (total: number, verified: number) =>
       `${total} संदर्भ: ${verified} सत्यापित, ${total - verified} असत्यापित`,
     listLabel: "संदर्भ सूची",
@@ -33,14 +33,14 @@ export function References({ references }: { references: Reference[] }) {
 
   return (
     <DocSection id="references" intro={<p>{t.intro}</p>}>
-      <p className="font-mono text-label text-ink">{t.count(references.length, verified)}</p>
+      <p className="text-small text-ink">{t.count(references.length, verified)}</p>
       <ol aria-label={t.listLabel} className="mt-5 flex max-w-narrow flex-col border-t border-line">
         {references.map((reference) => (
           <li
             key={reference.id}
             id={reference.id}
             tabIndex={-1}
-            className="flex scroll-mt-40 flex-col gap-3 border-b border-line py-6 outline-none target:bg-accent-soft lg:scroll-mt-28"
+            className={`${entryTargetClass} flex flex-col gap-3 border-b border-line py-6`}
           >
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Mono className="text-muted">{reference.id}</Mono>

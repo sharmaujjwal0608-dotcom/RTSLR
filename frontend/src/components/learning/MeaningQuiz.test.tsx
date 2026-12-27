@@ -138,4 +138,12 @@ describe("MeaningQuiz", () => {
       "places",
     ]);
   });
+
+  it("puts the focus on the first setting when a quiz is ended, so the keyboard is not left nowhere", async () => {
+    start();
+    fireEvent.click(screen.getByRole("button", { name: "End quiz" }));
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+    expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Direction" }));
+    expect(screen.getByRole("button", { name: "Start quiz" })).toBeDefined();
+  });
 });

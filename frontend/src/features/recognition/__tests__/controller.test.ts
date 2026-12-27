@@ -279,3 +279,138 @@ describe("RecognitionController: sample recording", () => {
     expect(await store.count("hello")).toBe(199);
   });
 });
+
+describe("RecognitionController: pipeline v2 hook", () => {
+  type Decider = import("../../pipeline/contracts").Decider;
+  type PipelineFrame = import("../../pipeline/contracts").PipelineFrame;
+  type DecisionOutput = import("../../pipeline/contracts").DecisionOutput;
+
+  function fakePipelineFrame(features: FrameFeatures): PipelineFrame {
+    return {
+      timestamp: features.timestamp,
+      features,
+      extras: {},
+      spatial: null,
+      kinematics: [],
+      occlusion: { handsOverlap: false, handsIoU: 0, handNearFace: false, heldOver: false },
+      segment: { phase: "holding", phaseMs: 0, evidenceReady: true, evidenceSince: 0, segmentId: 1, motionEnergy: 0 },
+      quality: 1,
+    };
+  }
+
+  /** Commits the first recognised result once; records every call. */
+  function fakeDecider() {
+    const calls: { result: RecognitionResult; frame: PipelineFrame }[] = [];
+    let committed = false;
+    const decider: Decider & { reset: ReturnType<typeof vi.fn> } = {
+      reset: vi.fn(() => {
+        committed = false;
+      }),
+      update: (result, frame): DecisionOutput => {
+        calls.push({ result, frame });
+        const commit =
+          !committed && result.classId && result.label
+            ? { classId: result.classId, label: result.label, modelId: result.modelId, signLanguage: result.signLanguage, timestamp: frame.timestamp }
+            : null;
+        if (commit) committed = true;
+        return {
+          state: { phase: commit ? "committed" : committed ? "committed" : "candidate", classId: result.classId, label: result.label, holdProgress: committed ? 1 : 0, latest: result },
+          commit,
+        };
+      },
+    };
+    return { decider, calls };
+  }
+
+  it("defaults to legacy and leaves the legacy path unchanged", async () => {
+    const controller = new RecognitionController({ store: newStore(), createModel: (id) => scriptedModel(id, { classId: "a" }) });
+    expect(controller.getPipelineMode()).toBe("legacy");
+    const commits: CommitEvent[] = [];
+    controller.onCommit = (event) => commits.push(event);
+    await controller.setModel("m1");
+    // Legacy hold is 1.2 s: nothing commits in the first second.
+    for (let t = 0; t < 1000; t += FRAME_MS) controller.handleFrame(makeFeatures(1, { timestamp: t }));
+    expect(commits).toHaveLength(0);
+  });
+
+  it("v2 routes model results through process → decider and emits its commits", async () => {
+    const controller = new RecognitionController({ store: newStore(), createModel: (id) => scriptedModel(id, { classId: "a" }) });
+    const commits: CommitEvent[] = [];
+    controller.onCommit = (event) => commits.push(event);
+    await controller.setModel("m1");
+    const { decider, calls } = fakeDecider();
+    const processed: FrameFeatures[] = [];
+    controller.setPipeline("v2", {
+      decider,
+      process: (features) => {
+        processed.push(features);
+        return fakePipelineFrame(features);
+      },
+    });
+    expect(controller.getPipelineMode()).toBe("v2");
+
+    const frames = [0, 33, 66].map((t) => makeFeatures(1, { timestamp: t }));
+    for (const f of frames) controller.handleFrame(f);
+    expect(processed).toEqual(frames); // the very same objects, unchanged
+    expect(calls).toHaveLength(3);
+    expect(calls[0].result).toMatchObject({ classId: "a", modelId: "m1" });
+    expect(calls[0].frame.features).toBe(frames[0]);
+    expect(commits).toHaveLength(1);
+    expect(commits[0]).toMatchObject({ classId: "a", modelId: "m1", timestamp: 0 });
+    expect(controller.getSnapshot().state.phase).toBe("committed");
+  });
+
+  it("v2 resets the decider on reset, model change and mode switch; legacy resumes afterwards", async () => {
+    const current = { classId: "a" as string | null };
+    const controller = new RecognitionController({ store: newStore(), createModel: (id) => scriptedModel(id, current) });
+    await controller.setModel("m1");
+    const { decider, calls } = fakeDecider();
+    controller.setPipeline("v2", { decider, process: fakePipelineFrame });
+    const resetsAfterSwitch = decider.reset.mock.calls.length;
+    controller.reset();
+    await controller.setModel("m2");
+    expect(decider.reset.mock.calls.length).toBe(resetsAfterSwitch + 2);
+    expect(controller.getSnapshot().state.phase).toBe("idle");
+
+    controller.setPipeline("legacy");
+    expect(decider.reset.mock.calls.length).toBe(resetsAfterSwitch + 3);
+    const commits: CommitEvent[] = [];
+    controller.onCommit = (event) => commits.push(event);
+    for (let t = 0; t < 2000; t += FRAME_MS) controller.handleFrame(makeFeatures(1, { timestamp: t }));
+    expect(calls).toHaveLength(0);
+    expect(commits).toHaveLength(1); // the legacy stabiliser
+  });
+
+  it("v2 without deps is rejected; a throwing v2 stage falls back to the legacy stabiliser", async () => {
+    const controller = new RecognitionController({ store: newStore(), createModel: (id) => scriptedModel(id, { classId: "a" }) });
+    expect(() => controller.setPipeline("v2")).toThrow();
+    expect(controller.getPipelineMode()).toBe("legacy");
+    await controller.setModel("m1");
+    const { decider } = fakeDecider();
+    controller.setPipeline("v2", {
+      decider,
+      process: () => {
+        throw new Error("stage failed");
+      },
+    });
+    const commits: CommitEvent[] = [];
+    controller.onCommit = (event) => commits.push(event);
+    for (let t = 0; t < 2000; t += FRAME_MS) controller.handleFrame(makeFeatures(1, { timestamp: t }));
+    expect(controller.getPipelineErrorCount()).toBeGreaterThan(0);
+    expect(commits).toHaveLength(1);
+  });
+
+  it("v2 works end to end with the real DecisionEngine", async () => {
+    const { DecisionEngine } = await import("../../pipeline/decision");
+    const controller = new RecognitionController({ store: newStore(), createModel: (id) => scriptedModel(id, { classId: "a" }) });
+    await controller.setModel("m1");
+    const engine = new DecisionEngine();
+    controller.setPipeline("v2", { decider: engine, process: fakePipelineFrame });
+    const commits: CommitEvent[] = [];
+    controller.onCommit = (event) => commits.push(event);
+    for (let t = 0; t < 3000; t += FRAME_MS) controller.handleFrame(makeFeatures(1, { timestamp: t }));
+    expect(commits).toHaveLength(1); // one segment → one commit
+    expect(commits[0].timestamp).toBeLessThanOrEqual(200);
+    expect(engine.getLatencyStats().count).toBe(1);
+  });
+});

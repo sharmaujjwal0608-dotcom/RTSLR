@@ -68,7 +68,9 @@ export const languageMessages = defineMessages({
     insertNewLine: "New line",
     backspace: "Delete last",
     characterCount: "{count} characters",
+    characterCountOne: "1 character",
     wordCount: "{count} words",
+    wordCountOne: "1 word",
 
     /* Speech */
     speak: "Speak",
@@ -105,7 +107,7 @@ export const languageMessages = defineMessages({
     exportLabel: "Export",
     exportText: "Download as text (.txt)",
     exportJson: "Download with details (.json)",
-    exportJsonHelp: "Includes each token, where it came from and the model used.",
+    exportJsonHelp: "Includes each sign and typed piece, where it came from and the model used.",
     exportSuccess: "Saved {filename}.",
     exportFailed: "The file could not be saved.",
     exportEmpty: "There is nothing to export.",
@@ -188,7 +190,9 @@ export const languageMessages = defineMessages({
     insertNewLine: "नई पंक्ति",
     backspace: "आख़िरी हटाएँ",
     characterCount: "{count} अक्षर",
+    characterCountOne: "1 अक्षर",
     wordCount: "{count} शब्द",
+    wordCountOne: "1 शब्द",
 
     /* Speech */
     speak: "बोलकर सुनाएँ",
@@ -222,13 +226,13 @@ export const languageMessages = defineMessages({
     copyEmpty: "कॉपी करने के लिए कुछ नहीं है।",
 
     /* Export */
-    exportLabel: "एक्सपोर्ट",
-    exportText: "टेक्स्ट फ़ाइल डाउनलोड करें (.txt)",
+    exportLabel: "निर्यात",
+    exportText: "पाठ फ़ाइल डाउनलोड करें (.txt)",
     exportJson: "पूरी जानकारी के साथ डाउनलोड करें (.json)",
-    exportJsonHelp: "इसमें हर टोकन, उसका स्रोत और इस्तेमाल किया गया मॉडल शामिल है।",
+    exportJsonHelp: "इसमें हर संकेत और टाइप किया अंश, उसका स्रोत और इस्तेमाल किया गया मॉडल शामिल है।",
     exportSuccess: "{filename} सहेजी गई।",
     exportFailed: "फ़ाइल सहेजी नहीं जा सकी।",
-    exportEmpty: "एक्सपोर्ट करने के लिए कुछ नहीं है।",
+    exportEmpty: "निर्यात करने के लिए कुछ नहीं है।",
 
     /* History */
     historyTitle: "सत्रों का इतिहास",

@@ -1,3 +1,7 @@
+/* Dark theme. Same token names as globals.css; only the values change.
+   The teal ramp, the brand grounds, `live`, the scrims and the motion,
+   radius and layer constants are the same in both themes and are not
+   repeated here. Checked by tokens.contrast.test.ts. */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --background: #101b1d;
@@ -23,7 +27,16 @@
   --info: #87c6f4;
   --info-ink: #b1dcff;
   --info-soft: #19354a;
-  --focus: #a5e4d0;
+  --focus: var(--mint);
+  --brand-ink: var(--teal-200);
+  --brand-soft: var(--teal-800);
+  --tint-teal: var(--teal-800);
+  --tint-teal-ink: var(--teal-200);
+  --tint-iris: #322d3e;
+  --tint-iris-ink: #d8ceee;
+  --disabled: #203236;
+  --disabled-ink: #7a9193;
+  --disabled-line: #354b4f;
   --elev-soft: 0 2px 8px rgb(0 0 0 / 16%);
   --elev-lift: 0 10px 26px rgb(0 0 0 / 24%);
   --elev-float: 0 18px 54px rgb(0 0 0 / 33%);

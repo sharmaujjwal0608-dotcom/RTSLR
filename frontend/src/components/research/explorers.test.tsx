@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { loadResearchData } from "@/content/research";
-import { PIPELINE_STAGES } from "@/content/research/system";
+import { MODEL_RECORDS, PIPELINE_STAGES } from "@/content/research/system";
 import { ArchitectureExplorer } from "./ArchitectureExplorer";
-import { DatasetExplorer } from "./DatasetExplorer";
+import { DatasetExplorer, usedFirst } from "./DatasetExplorer";
 import { ModelExplorer } from "./ModelExplorer";
 import { PublishedBenchmarks } from "./PublishedBenchmarks";
 
@@ -51,13 +51,29 @@ describe("ArchitectureExplorer", () => {
 });
 
 describe("ModelExplorer", () => {
-  it("shows the three things that run and the empty validated ISL slot", () => {
+  it("shows everything that runs, each under its own heading, and the empty validated ISL slot", () => {
     render(<ModelExplorer />);
     const slot = screen.getByRole("article", { name: "Validated ISL model — none yet" });
     expect(within(slot).getByText("Does not exist")).toBeTruthy();
     expect(within(slot).getByText("What a validated ISL model requires")).toBeTruthy();
-    expect(screen.getAllByText("Runs today")).toHaveLength(3);
-    expect(screen.getAllByText("Classifier score, not a probability")).toHaveLength(2);
+
+    // One entry per record. Several records share a kind, so each needs its own heading.
+    const entries = screen.getAllByRole("article");
+    expect(entries).toHaveLength(MODEL_RECORDS.length);
+    expect(new Set(entries.map((entry) => entry.getAttribute("aria-labelledby"))).size).toBe(MODEL_RECORDS.length);
+    for (const name of ["ISL letters and 52 words (Stage A)", "Your own signs"]) {
+      expect(screen.getByRole("article", { name })).toBeTruthy();
+    }
+
+    const running = MODEL_RECORDS.filter((record) => record.exists);
+    const scored = MODEL_RECORDS.filter((record) => record.scoreType === "classifier_score");
+    expect(running.length).toBeGreaterThan(3);
+    expect(screen.getAllByText("Runs today")).toHaveLength(running.length);
+    expect(screen.getAllByText("Classifier score, not a probability")).toHaveLength(scored.length);
+    // Nothing is shown as validated: every entry carries "Validated: No".
+    for (const entry of entries) {
+      expect(within(entry).getByText("Validated").nextElementSibling?.textContent).toBe("No");
+    }
     expect(screen.getByRole("article", { name: "Legacy ASL prototype" }).textContent).toContain(
       "It does not recognise Indian Sign Language",
     );
@@ -68,18 +84,33 @@ describe("DatasetExplorer", () => {
   const { datasets } = loadResearchData();
   const countText = (shown: number) => `Showing ${shown} of ${datasets.length} datasets`;
 
-  it("lists every dataset with a live count, the recorded licence and 'used by RTSLR: no'", () => {
+  it("lists every dataset with a live count, the used ones first, each saying whether and for what RTSLR used it", () => {
     render(<DatasetExplorer datasets={datasets} />);
     const status = screen.getByRole("status");
     expect(status.getAttribute("aria-live")).toBe("polite");
     expect(status.textContent).toBe(countText(datasets.length));
     const entries = within(screen.getByRole("list", { name: "Datasets" })).getAllByRole("article");
     expect(entries).toHaveLength(datasets.length);
-    for (const entry of entries) {
-      expect(within(entry).getByText("Used by RTSLR").nextElementSibling?.textContent).toBe("No");
-    }
-    expect(within(entries[0]).getByText(datasets[0].license)).toBeTruthy();
-    expect(within(entries[0]).getByText(datasets[0].verificationNote)).toBeTruthy();
+
+    const ordered = usedFirst(datasets);
+    const used = datasets.filter((item) => item.usedByRtslr).length;
+    expect(ordered.slice(0, used).every((item) => item.usedByRtslr)).toBe(true);
+    expect(ordered.slice(used).some((item) => item.usedByRtslr)).toBe(false);
+
+    entries.forEach((entry, index) => {
+      const record = ordered[index];
+      expect(entry.id).toBe(record.id);
+      expect(within(entry).getByText("Used by RTSLR").nextElementSibling?.textContent).toBe(
+        record.usedByRtslr ? "Yes" : "No",
+      );
+      if (record.usedFor) expect(within(entry).getByText(record.usedFor)).toBeTruthy();
+      else expect(within(entry).queryByText("What RTSLR used it for")).toBeNull();
+      if (record.authors) expect(within(entry).getByText(record.authors)).toBeTruthy();
+      else expect(within(entry).queryByText("Authors, as recorded")).toBeNull();
+    });
+    expect(within(entries[0]).getByText(ordered[0].license)).toBeTruthy();
+    expect(within(entries[0]).getByText(ordered[0].verificationNote)).toBeTruthy();
+    expect(screen.queryByText(/out of date/i)).toBeNull();
   });
 
   it("updates the count when a labelled filter changes, and clears it again", () => {

@@ -25,7 +25,7 @@ export function ExternalLink({
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        "inline-flex items-baseline gap-1 font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-200 ease-calm hover:decoration-ink",
+        "inline-flex items-baseline gap-1 rounded-mark font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink active:text-muted",
         className,
       )}
       {...rest}

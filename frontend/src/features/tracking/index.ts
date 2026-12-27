@@ -3,7 +3,9 @@ export { useHandTracking } from "./useHandTracking";
 export type { UseHandTrackingOptions, UseHandTrackingResult } from "./useHandTracking";
 
 export { TrackingEngine, DEFAULT_TRACKING_SETTINGS } from "./engine";
-export type { TrackingEngineOptions, TrackingSettingsPatch } from "./engine";
+export type { PerfStats, TrackingEngineOptions, TrackingSettingsPatch } from "./engine";
+export type { AugmenterInfo, AugmenterStatus } from "./augmenters";
+export type { StageStats } from "./perf";
 
 export type {
   CameraErrorCode,

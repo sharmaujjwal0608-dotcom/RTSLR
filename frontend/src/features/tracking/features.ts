@@ -127,15 +127,101 @@ function assertHand(landmarks: readonly Landmark[]): void {
   }
 }
 
-function writeSingle(points: readonly Vec3[], out: Float32Array, offset: number): number {
-  const palm = palmLength(points);
-  const w = points[0];
+/*
+ * Hot path. The functions below work on flat, aspect-corrected Float64Arrays
+ * ([x0, y0, z0, x1, ...]) held in module scratch buffers, so a frame
+ * allocates only its output vectors. Every value is computed with exactly the
+ * same float64 operations, in the same order, as the Vec3 helpers above
+ * (`aspectCorrect`, `palmLength`, `palmNormal`), so outputs are bit-identical
+ * (checked by features.test.ts and the parity fixtures).
+ */
+const FLAT_LEN = LANDMARKS_PER_HAND * 3;
+const scratchA = new Float64Array(FLAT_LEN);
+const scratchB = new Float64Array(FLAT_LEN);
+const normalA = new Float64Array(3);
+const normalB = new Float64Array(3);
+
+function aspectOf(imageWidth: number, imageHeight: number): number {
+  return imageWidth > 0 && imageHeight > 0 ? imageWidth / imageHeight : 1;
+}
+
+function fillCorrected(landmarks: readonly Landmark[], aspect: number, out: Float64Array): Float64Array {
   for (let i = 0; i < LANDMARKS_PER_HAND; i++) {
-    out[offset + i * 3] = (points[i].x - w.x) / palm;
-    out[offset + i * 3 + 1] = (points[i].y - w.y) / palm;
-    out[offset + i * 3 + 2] = (points[i].z - w.z) / palm;
+    const p = landmarks[i];
+    out[i * 3] = p.x * aspect;
+    out[i * 3 + 1] = p.y;
+    out[i * 3 + 2] = p.z * aspect;
+  }
+  return out;
+}
+
+function flatPalmLength(pts: Float64Array): number {
+  return Math.max(Math.hypot(pts[27] - pts[0], pts[28] - pts[1], pts[29] - pts[2]), MIN_PALM_LENGTH);
+}
+
+function flatPalmNormal(pts: Float64Array, out: Float64Array): Float64Array {
+  const ax = pts[15] - pts[0];
+  const ay = pts[16] - pts[1];
+  const az = pts[17] - pts[2];
+  const bx = pts[51] - pts[0];
+  const by = pts[52] - pts[1];
+  const bz = pts[53] - pts[2];
+  const cx = ay * bz - az * by;
+  const cy = az * bx - ax * bz;
+  const cz = ax * by - ay * bx;
+  const n = Math.hypot(cx, cy, cz);
+  if (!(n > 1e-12)) {
+    out[0] = 0;
+    out[1] = 0;
+    out[2] = 0;
+  } else {
+    out[0] = cx / n;
+    out[1] = cy / n;
+    out[2] = cz / n;
+  }
+  return out;
+}
+
+function writeSingle(pts: Float64Array, out: Float32Array, offset: number): number {
+  const palm = flatPalmLength(pts);
+  const wx = pts[0];
+  const wy = pts[1];
+  const wz = pts[2];
+  for (let i = 0; i < LANDMARKS_PER_HAND; i++) {
+    out[offset + i * 3] = (pts[i * 3] - wx) / palm;
+    out[offset + i * 3 + 1] = (pts[i * 3 + 1] - wy) / palm;
+    out[offset + i * 3 + 2] = (pts[i * 3 + 2] - wz) / palm;
   }
   return palm;
+}
+
+/** Section 3 layout from flat aspect-corrected points of hands A and B. */
+function writeDual(pa: Float64Array, pb: Float64Array): Float32Array {
+  const out = new Float32Array(DUAL_FEATURE_DIM);
+  const palmA = writeSingle(pa, out, 0);
+  const palmB = writeSingle(pb, out, SINGLE_FEATURE_DIM);
+  const s = (palmA + palmB) / 2;
+
+  const rx = pb[0] - pa[0];
+  const ry = pb[1] - pa[1];
+  const rz = pb[2] - pa[2];
+  out[126] = rx / s;
+  out[127] = ry / s;
+  out[128] = rz / s;
+  out[129] = Math.hypot(rx, ry, rz) / s;
+
+  for (let i = 0; i < 5; i++) {
+    const ia = FINGERTIP_INDICES[i] * 3;
+    for (let j = 0; j < 5; j++) {
+      const jb = FINGERTIP_INDICES[j] * 3;
+      out[130 + i * 5 + j] = Math.hypot(pa[ia] - pb[jb], pa[ia + 1] - pb[jb + 1], pa[ia + 2] - pb[jb + 2]) / s;
+    }
+  }
+
+  const na = flatPalmNormal(pa, normalA);
+  const nb = flatPalmNormal(pb, normalB);
+  out[155] = na[0] * nb[0] + na[1] * nb[1] + na[2] * nb[2];
+  return out;
 }
 
 /** Section 2: the 63-D single-hand vector. */
@@ -146,7 +232,7 @@ export function singleHandVector(
 ): Float32Array {
   assertHand(landmarks);
   const out = new Float32Array(SINGLE_FEATURE_DIM);
-  writeSingle(aspectCorrect(landmarks, imageWidth, imageHeight), out, 0);
+  writeSingle(fillCorrected(landmarks, aspectOf(imageWidth, imageHeight), scratchA), out, 0);
   return out;
 }
 
@@ -175,29 +261,8 @@ export function dualHandVectorOrdered(
 ): Float32Array {
   assertHand(a);
   assertHand(b);
-  const pa = aspectCorrect(a, imageWidth, imageHeight);
-  const pb = aspectCorrect(b, imageWidth, imageHeight);
-  const out = new Float32Array(DUAL_FEATURE_DIM);
-  const palmA = writeSingle(pa, out, 0);
-  const palmB = writeSingle(pb, out, SINGLE_FEATURE_DIM);
-  const s = (palmA + palmB) / 2;
-
-  const rel = sub(pb[0], pa[0]);
-  out[126] = rel.x / s;
-  out[127] = rel.y / s;
-  out[128] = rel.z / s;
-  out[129] = norm(rel) / s;
-
-  for (let i = 0; i < 5; i++) {
-    for (let j = 0; j < 5; j++) {
-      out[130 + i * 5 + j] = norm(sub(pa[FINGERTIP_INDICES[i]], pb[FINGERTIP_INDICES[j]])) / s;
-    }
-  }
-
-  const na = palmNormal(pa);
-  const nb = palmNormal(pb);
-  out[155] = na.x * nb.x + na.y * nb.y + na.z * nb.z;
-  return out;
+  const aspect = aspectOf(imageWidth, imageHeight);
+  return writeDual(fillCorrected(a, aspect, scratchA), fillCorrected(b, aspect, scratchB));
 }
 
 /** Section 3: the 156-D coordinated vector for two hands given in any order. */
@@ -250,7 +315,8 @@ export function resetMotionHistory(history: MotionHistory, slot?: 0 | 1): void {
 function updateMotion(
   history: MotionHistory,
   hand: TrackedHand,
-  points: readonly Vec3[],
+  points: Float64Array,
+  palm: number,
   timestamp: number,
 ): HandMotion {
   const { windowMs, minStillMs, stillSpeed } = history.options;
@@ -260,7 +326,7 @@ function updateMotion(
   if (hand.ageFrames <= history.lastAge[hand.slot] || (last && timestamp <= last.t)) samples = [];
   history.lastAge[hand.slot] = hand.ageFrames;
 
-  samples.push({ t: timestamp, x: points[0].x, y: points[0].y, z: points[0].z, palm: palmLength(points) });
+  samples.push({ t: timestamp, x: points[0], y: points[1], z: points[2], palm });
   while (samples.length > 1 && timestamp - samples[0].t > windowMs) samples.shift();
   history.slots[hand.slot] = samples;
 
@@ -303,24 +369,28 @@ export function extractFrameFeatures(frame: HandFrame, history?: MotionHistory):
   const hands = frame.hands.slice(0, 2);
   const perHand: FrameFeatures["perHand"] = [];
   const motion: HandMotion[] = [];
+  const aspect = aspectOf(frame.imageWidth, frame.imageHeight);
 
-  for (const hand of hands) {
+  for (let h = 0; h < hands.length; h++) {
+    const hand = hands[h];
     assertHand(hand.landmarks);
-    const points = aspectCorrect(hand.landmarks, frame.imageWidth, frame.imageHeight);
+    const points = fillCorrected(hand.landmarks, aspect, h === 0 ? scratchA : scratchB);
     const vector = new Float32Array(SINGLE_FEATURE_DIM);
-    writeSingle(points, vector, 0);
+    const palm = writeSingle(points, vector, 0);
     perHand.push({ slot: hand.slot, handedness: hand.handedness, vector });
     motion.push(
       history
-        ? updateMotion(history, hand, points, frame.timestamp)
+        ? updateMotion(history, hand, points, palm, frame.timestamp)
         : { slot: hand.slot, wristPath: 0, wristSpeed: 0, isStill: false },
     );
   }
 
-  const dual =
-    hands.length === 2
-      ? dualHandVector(hands[0].landmarks, hands[1].landmarks, frame.imageWidth, frame.imageHeight)
-      : null;
+  // Same ordering rule as `orderHandsAB`; the aspect-corrected points are reused.
+  let dual: Float32Array | null = null;
+  if (hands.length === 2) {
+    dual =
+      hands[1].landmarks[0].x < hands[0].landmarks[0].x ? writeDual(scratchB, scratchA) : writeDual(scratchA, scratchB);
+  }
 
   return {
     schema: FEATURE_SCHEMA_VERSION,

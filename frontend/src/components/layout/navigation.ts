@@ -1,17 +1,32 @@
 import { defineMessages } from "@/i18n";
 
-/** Primary navigation, in display order. Every href is a route that exists. */
+/** The menu, in display order. Home is the wordmark. Every href is a route that exists. */
 export const NAV_ITEMS = [
-  { href: "/", key: "home" },
-  { href: "/product", key: "product" },
-  { href: "/use-cases", key: "useCases" },
+  { href: "/studio", key: "studio" },
   { href: "/learn", key: "learn" },
   { href: "/call", key: "call" },
-  { href: "/research", key: "research" },
+  { href: "/product", key: "product" },
   { href: "/about", key: "about" },
 ] as const;
 
-export type NavKey = (typeof NAV_ITEMS)[number]["key"];
+/** Pages reached from the footer and from the end of the phone menu. */
+export const MORE_PAGES = [
+  { href: "/use-cases", key: "useCases" },
+  { href: "/research", key: "research" },
+  { href: "/credits", key: "credits" },
+] as const;
+
+export type NavKey = (typeof NAV_ITEMS)[number]["key"] | (typeof MORE_PAGES)[number]["key"];
+export type NavLink = { href: string; key: NavKey };
+
+const link = (key: NavKey): NavLink => [...NAV_ITEMS, ...MORE_PAGES].find((item) => item.key === key)!;
+
+/** The footer: every page of the menu and of MORE_PAGES, once. */
+export const FOOTER_GROUPS: { key: "use" | "learnAbout" | "project"; links: NavLink[] }[] = [
+  { key: "use", links: [link("studio"), link("learn"), link("call")] },
+  { key: "learnAbout", links: [link("product"), link("useCases"), link("research")] },
+  { key: "project", links: [link("about"), link("credits")] },
+];
 
 export const STUDIO_HREF = "/studio";
 /** Opens the Studio with the clearly labelled simulator source selected. */
@@ -26,63 +41,56 @@ export function isActiveRoute(pathname: string | null, href: string): boolean {
 export const layoutMessages = defineMessages({
   en: {
     nav: {
-      home: "Home",
-      product: "Product",
-      useCases: "Use Cases",
+      studio: "Studio",
       learn: "Learn ISL",
       call: "Call",
-      research: "R&D",
+      product: "How it works",
       about: "About",
+      useCases: "Use cases",
+      research: "R&D",
+      credits: "Credits",
     } satisfies Record<NavKey, string>,
     brandLabel: "RTSLR home",
-    primaryNav: "Primary",
+    skip: "Skip to main content",
+    primaryNav: "Main menu",
     openStudio: "Open Studio",
     menu: "Menu",
     close: "Close",
     menuSheet: "Site menu",
+    morePages: "More pages",
     language: "Interface language",
     darkMode: "Switch to dark mode",
     lightMode: "Switch to light mode",
     footerNav: "Footer",
-    footerExplore: "Explore",
-    footerStudio: "Recognition studio",
-    footerSimulator: "Simulator",
-    footerTagline: "Real-time sign language recognition, built towards Indian Sign Language.",
-    capabilityTitle: "What RTSLR is today",
+    footerGroups: { use: "Use", learnAbout: "Learn about it", project: "Project" },
     capability:
-      "RTSLR offers an ASL fingerspelling prototype, custom ASL samples you can record, and a camera-free simulator. A validated ISL model is still in development. For high-stakes communication, use a qualified interpreter.",
-    privacyTitle: "Privacy",
-    privacy:
-      "Camera processing stays in your browser. Frames are not uploaded and not recorded.",
+      "RTSLR reads the letters of Indian Sign Language (ISL) and a fixed list of word signs from your camera. It runs in your browser. The model is experimental and not validated, so expect mistakes. For medical, legal or emergency communication, use a qualified interpreter.",
   },
   hi: {
     nav: {
-      home: "होम",
-      product: "उत्पाद",
-      useCases: "उपयोग",
+      studio: "स्टूडियो",
       learn: "ISL सीखें",
       call: "कॉल",
-      research: "शोध",
+      product: "यह कैसे काम करता है",
       about: "परिचय",
+      useCases: "उपयोग",
+      research: "शोध",
+      credits: "श्रेय",
     } satisfies Record<NavKey, string>,
     brandLabel: "RTSLR होम",
-    primaryNav: "मुख्य नेविगेशन",
+    skip: "सीधे मुख्य सामग्री पर जाएँ",
+    primaryNav: "मुख्य मेनू",
     openStudio: "स्टूडियो खोलें",
     menu: "मेनू",
     close: "बंद करें",
     menuSheet: "साइट मेनू",
+    morePages: "और पेज",
     language: "इंटरफ़ेस की भाषा",
     darkMode: "डार्क मोड चालू करें",
     lightMode: "लाइट मोड चालू करें",
     footerNav: "फ़ुटर नेविगेशन",
-    footerExplore: "देखें",
-    footerStudio: "पहचान स्टूडियो",
-    footerSimulator: "सिम्युलेटर",
-    footerTagline: "रीयल-टाइम सांकेतिक भाषा पहचान, जो भारतीय सांकेतिक भाषा की दिशा में बन रही है।",
-    capabilityTitle: "RTSLR आज क्या है",
+    footerGroups: { use: "इस्तेमाल करें", learnAbout: "इसके बारे में जानें", project: "प्रोजेक्ट" },
     capability:
-      "RTSLR में ASL फ़िंगरस्पेलिंग का प्रोटोटाइप, अपने ASL नमूने रिकॉर्ड करने की सुविधा और बिना कैमरे वाला सिम्युलेटर है। मान्य ISL मॉडल पर काम जारी है। गंभीर स्थितियों में योग्य दुभाषिए की मदद लें।",
-    privacyTitle: "निजता",
-    privacy: "कैमरे की प्रोसेसिंग आपके ब्राउज़र में ही रहती है। फ़्रेम न अपलोड होते हैं, न रिकॉर्ड।",
+      "RTSLR आपके कैमरे से भारतीय सांकेतिक भाषा (ISL) के अक्षर और एक तय सूची के शब्द पढ़ता है। यह आपके ब्राउज़र में ही चलता है। मॉडल प्रयोगात्मक है और प्रमाणित नहीं है, इसलिए गलतियाँ होंगी। चिकित्सा, क़ानूनी या आपातकालीन बातचीत के लिए योग्य दुभाषिए की मदद लें।",
   },
 });

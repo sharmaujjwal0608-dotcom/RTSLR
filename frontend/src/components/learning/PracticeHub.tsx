@@ -1,7 +1,7 @@
 "use client";
 
 import { Camera, ListChecks, Repeat } from "lucide-react";
-import { Button, Notice, Section, Tabs } from "@/components/ui";
+import { Button, Container, Notice, PageHeader, Tabs } from "@/components/ui";
 import { defineMessages, useMessages } from "@/i18n";
 import { MeaningQuiz } from "./MeaningQuiz";
 import { SelfPractice } from "./SelfPractice";
@@ -19,19 +19,19 @@ const messages = defineMessages({
     selfTitle: "Self-check practice",
     cameraTitle: "Practise with the camera",
     cameraIntro:
-      "The Studio is RTSLR's camera workspace. It can help you repeat a sign the same way each time. It cannot tell you whether the sign is correct ISL.",
+      "The Studio is RTSLR's camera workspace. It can try to read ISL letters and some words as you sign them, and it can compare a sign with samples you record yourself. It cannot tell you whether a sign is correct ISL.",
     canTitle: "What the Studio can do",
-    can1: "Let you record your own samples of a sign, after you have learned it from the official dictionary or a teacher.",
-    can2: "Compare a later attempt with those samples, using a sample-based recogniser, and tell you whether the attempt matches your own recording.",
-    can3: "Run in your browser: camera frames are processed on your device and are not uploaded.",
+    can1: "Try to read your signing with the experimental ISL model: the 26 letters and a fixed list of words.",
+    can2: "Let you record your own samples of a sign, after you have learned it from the official dictionary or a teacher, and tell you whether a later attempt matches your own recording.",
+    can3: "Run in your browser: the camera picture is handled on your device and is not uploaded.",
     cannotTitle: "What it cannot do",
-    cannot1: "Tell you whether your sign is correct ISL. A match only means you were consistent with yourself; if your recording was wrong, a matching attempt is wrong in the same way.",
-    cannot2: "Recognise ISL in general. RTSLR has no trained or validated ISL recognition model.",
+    cannot1: "Tell you whether your sign is correct ISL. A match with your own samples only means you were consistent with yourself; if your recording was wrong, a matching attempt is wrong in the same way.",
+    cannot2: "Read ISL without mistakes. The ISL model is experimental and not validated. It misreads signs, so a letter or word on the screen does not prove that you signed it correctly.",
     cannot3: "Replace a teacher or a fluent signer, who can see things a hand-tracking camera does not, such as facial expression and body position.",
-    warningTitle: "Consistency practice, not verification",
+    warningTitle: "Practice, not a check of your signing",
     warningBody:
-      "Treat a match in the Studio as “the same as my recording”, never as “correct”. Do not rely on it for medical, legal, emergency or other high-stakes communication.",
-    openStudio: "Open the Studio",
+      "Treat anything the Studio shows as a hint. Do not rely on it for medical, legal or emergency communication, or for anything else that matters.",
+    openStudio: "Open Studio",
   },
   hi: {
     title: "अभ्यास",
@@ -44,18 +44,18 @@ const messages = defineMessages({
     selfTitle: "स्वयं-जाँच अभ्यास",
     cameraTitle: "कैमरे के साथ अभ्यास करें",
     cameraIntro:
-      "स्टूडियो RTSLR का कैमरा कार्यक्षेत्र है। यह किसी संकेत को हर बार एक जैसा दोहराने में आपकी मदद कर सकता है। यह नहीं बता सकता कि संकेत सही ISL है या नहीं।",
+      "स्टूडियो RTSLR का कैमरा कार्यक्षेत्र है। आप संकेत करते हैं तो यह ISL के अक्षर और कुछ शब्द पढ़ने की कोशिश कर सकता है, और किसी संकेत की तुलना आपके अपने रिकॉर्ड किए नमूनों से कर सकता है। यह नहीं बता सकता कि संकेत सही ISL है या नहीं।",
     canTitle: "स्टूडियो क्या कर सकता है",
-    can1: "किसी संकेत को आधिकारिक शब्दकोश या शिक्षक से सीखने के बाद, आपको उसके अपने नमूने रिकॉर्ड करने देता है।",
-    can2: "एक पहचानकर्ता की मदद से बाद के प्रयास की तुलना उन नमूनों से करता है और बताता है कि प्रयास आपकी अपनी रिकॉर्डिंग से मेल खाता है या नहीं।",
-    can3: "आपके ब्राउज़र में चलता है: कैमरे के फ़्रेम आपके डिवाइस पर ही प्रोसेस होते हैं और अपलोड नहीं किए जाते।",
+    can1: "प्रयोगात्मक ISL मॉडल से आपके संकेत पढ़ने की कोशिश करता है: 26 अक्षर और तय सूची के शब्द।",
+    can2: "किसी संकेत को आधिकारिक शब्दकोश या शिक्षक से सीखने के बाद आपको उसके अपने नमूने रिकॉर्ड करने देता है, और बताता है कि बाद का प्रयास आपकी अपनी रिकॉर्डिंग से मेल खाता है या नहीं।",
+    can3: "आपके ब्राउज़र में चलता है: कैमरे की तस्वीर आपके डिवाइस पर ही इस्तेमाल होती है और अपलोड नहीं की जाती।",
     cannotTitle: "यह क्या नहीं कर सकता",
-    cannot1: "यह नहीं बता सकता कि आपका संकेत सही ISL है। मेल खाने का अर्थ केवल इतना है कि आपने खुद को दोहराया; अगर आपकी रिकॉर्डिंग ग़लत थी, तो मेल खाता प्रयास भी उसी तरह ग़लत है।",
-    cannot2: "सामान्य रूप से ISL नहीं पहचान सकता। RTSLR के पास कोई प्रशिक्षित या प्रमाणित ISL पहचान मॉडल नहीं है।",
+    cannot1: "यह नहीं बता सकता कि आपका संकेत सही ISL है। अपने नमूनों से मेल खाने का अर्थ केवल इतना है कि आपने खुद को दोहराया; अगर आपकी रिकॉर्डिंग ग़लत थी, तो मेल खाता प्रयास भी उसी तरह ग़लत है।",
+    cannot2: "बिना गलती के ISL नहीं पढ़ सकता। ISL मॉडल प्रयोगात्मक है और प्रमाणित नहीं है। वह संकेत ग़लत पढ़ता है, इसलिए स्क्रीन पर दिखा अक्षर या शब्द यह साबित नहीं करता कि आपने संकेत सही किया।",
     cannot3: "किसी शिक्षक या धाराप्रवाह संकेतकर्ता की जगह नहीं ले सकता, जो वह देख सकते हैं जो हाथ ट्रैक करने वाला कैमरा नहीं देखता, जैसे चेहरे के भाव और शरीर की स्थिति।",
-    warningTitle: "एकरूपता का अभ्यास, सत्यापन नहीं",
+    warningTitle: "अभ्यास, आपके संकेत की जाँच नहीं",
     warningBody:
-      "स्टूडियो में मेल को “मेरी रिकॉर्डिंग जैसा” समझें, “सही” कभी नहीं। चिकित्सा, क़ानूनी, आपातकालीन या अन्य गंभीर संचार के लिए इस पर निर्भर न रहें।",
+      "स्टूडियो जो भी दिखाए उसे अंदाज़ा भर समझें। चिकित्सा, क़ानूनी या आपातकालीन बातचीत के लिए, या किसी और ज़रूरी काम के लिए इस पर निर्भर न रहें।",
     openStudio: "स्टूडियो खोलें",
   },
 });
@@ -102,7 +102,7 @@ function CameraPractice() {
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-6">
-      <h2 className="text-h2 text-ink">{title}</h2>
+      <h2 className="sr-only">{title}</h2>
       {children}
     </div>
   );
@@ -111,9 +111,11 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
 export function PracticeHub() {
   const t = useMessages(messages);
   return (
-    <Section titleAs="h1" spacing="tight" title={t.title} lead={t.lead}>
-      <div className="flex flex-col gap-8">
+    <>
+      <PageHeader title={t.title} lead={t.lead}>
         <LearnNav current="practice" />
+      </PageHeader>
+      <Container className="flex flex-col gap-8 pb-section-tight">
         <StorageNotice />
         <Tabs
           label={t.tabsLabel}
@@ -150,7 +152,7 @@ export function PracticeHub() {
             },
           ]}
         />
-      </div>
-    </Section>
+      </Container>
+    </>
   );
 }

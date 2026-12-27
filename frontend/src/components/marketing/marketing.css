@@ -1,0 +1,238 @@
+/*
+ * How it works, Use cases, About and Credits. Paper with hairlines and space; the only teal block is the first
+ * screen of How it works, which holds the stage.
+ */
+.how-hero {
+  background: var(--background);
+}
+
+.how-hero-layout {
+  display: grid;
+  gap: 2rem;
+  padding-block: 2.5rem 3rem;
+  grid-template-areas: "text" "stage" "legend";
+}
+
+.how-hero-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.25rem;
+  grid-area: text;
+}
+
+.how-hero-stage {
+  min-width: 0;
+  grid-area: stage;
+}
+
+.how-hero-legend {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.5rem;
+  grid-area: legend;
+}
+
+/* What each part of the stage is. */
+.how-legend > div {
+  display: grid;
+  gap: 0.125rem 1rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.how-legend dt {
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.how-legend dd {
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.55;
+}
+
+/* Steps in order: the number, what happens, and the detail. */
+.how-steps {
+  counter-reset: step;
+  border-bottom: 1px solid var(--line);
+}
+
+.how-steps > li {
+  display: grid;
+  gap: 0.375rem 2rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--line);
+  counter-increment: step;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+}
+
+.how-steps > li::before {
+  color: var(--muted);
+  content: counter(step);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: 1.25;
+  grid-row: span 2;
+}
+
+.how-steps p {
+  max-width: 44rem;
+  grid-column: 2;
+}
+
+/* A table of sentences. Phone: one block per row, the column name above each value. */
+.info-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.info-table th,
+.info-table td {
+  padding: 1rem 1.5rem 1rem 0;
+  vertical-align: top;
+  font-size: var(--text-small);
+  line-height: 1.55;
+}
+
+.info-table thead th {
+  padding-block: 0 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.info-table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.info-table tbody th {
+  color: var(--ink);
+  font-size: var(--text-h4);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.info-table td {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.info-table td :is(a, strong) {
+  color: var(--ink);
+}
+
+@media (max-width: 767px) {
+  .info-table thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .info-table :is(tbody, tr, th, td) {
+    display: block;
+  }
+
+  .info-table tbody tr {
+    padding-block: 1.25rem;
+  }
+
+  .info-table tbody :is(th, td) {
+    padding: 0;
+  }
+
+  .info-table td {
+    margin-top: 0.75rem;
+  }
+
+  .info-table td::before {
+    display: block;
+    color: var(--ink);
+    content: attr(data-label);
+    font-size: var(--text-caption);
+    font-weight: 600;
+  }
+}
+
+@media (min-width: 768px) {
+  .info-table tbody th {
+    width: 24%;
+  }
+}
+
+/* A list of entries between hairlines: a name on the left, what there is to say on the right. */
+.entry-list {
+  border-bottom: 1px solid var(--line);
+}
+
+.entry-list > li {
+  display: grid;
+  gap: 1rem 3rem;
+  padding-block: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.plain-points {
+  display: grid;
+  gap: 2rem 3rem;
+}
+
+.plain-points > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  max-width: 34rem;
+}
+
+/* Each point under its own hairline, so that a pair reads as two entries and not as one block. */
+.plain-points[data-ruled] > div {
+  max-width: none;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 640px) {
+  .plain-points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .how-legend > div {
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+
+  .how-steps > li {
+    grid-template-columns: 2.5rem minmax(0, 18rem) minmax(0, 1fr);
+  }
+
+  .how-steps > li::before {
+    grid-row: auto;
+  }
+
+  .how-steps p {
+    grid-column: auto;
+  }
+
+  .entry-list > li {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .how-hero-layout {
+    align-items: start;
+    gap: 2rem 4rem;
+    grid-template-areas: "text stage" "legend stage";
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .how-hero .sign-stage-view > .hand-figure {
+    max-width: min(24rem, 42vh);
+  }
+}

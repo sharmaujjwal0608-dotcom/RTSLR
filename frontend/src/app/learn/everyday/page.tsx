@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CategoryStudy } from "@/components/learning/CategoryStudy";
+import { PageTransition } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Everyday words — Learn ISL",
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <CategoryStudy variant="everyday" />;
+  return (
+    <PageTransition>
+      <CategoryStudy variant="everyday" />
+    </PageTransition>
+  );
 }

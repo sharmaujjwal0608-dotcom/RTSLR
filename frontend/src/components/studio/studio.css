@@ -1,15 +1,566 @@
-.studio-viewfinder { isolation: isolate; border: 1px solid #374941; background-color: #1f332e; }
-.studio-viewfinder > video + canvas + div:has(.studio-camera-icon) {
-  background-image: linear-gradient(#a8c4b50d 1px, transparent 1px), linear-gradient(90deg, #a8c4b50d 1px, transparent 1px);
-  background-size: 28px 28px;
+/*
+ * Studio. On a phone one teal block holds the camera and, under it, the text that was read. From 1024 px they are two
+ * cards beside each other, with the camera picture in teal. Around them the page is quiet.
+ * Colours are the raw tokens (--ink, --line, --live …): inside data-tone="brand" they are the stage's own values.
+ *
+ * --studio-view-height is the most room the camera picture may take, so that the transcript stays on the screen
+ * with it. The picture keeps its shape; when it has to be lower it also gets narrower and sits in the middle.
+ */
+.studio-page {
+  display: flex;
+  min-height: calc(100dvh - var(--header-height));
+  flex-direction: column;
 }
-.studio-camera-icon { display: grid; place-items: center; width: 3.3rem; height: 3.3rem; border: 1px solid #8ca99d; border-radius: .9rem; color: #e4f4e9; }
-.studio-camera-controls { padding-block: .3rem .7rem; border-bottom: 1px solid var(--color-line, #d5cebf); }
-.studio-readouts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-inline-start: auto; font-variant-numeric: tabular-nums; }
-.studio-readouts > [role="status"] { font-weight: 650; }
-.studio-transcript textarea { resize: vertical; line-height: 1.55; }
+
+.studio-layout {
+  display: grid;
+  min-width: 0;
+  align-items: start;
+  gap: 2rem;
+  padding-bottom: 2.5rem;
+}
+
+.studio-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.studio-block {
+  --studio-view-height: max(12rem, 42dvh);
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border-radius: var(--radius-card);
+  background: var(--background);
+  color: var(--ink);
+  /* Not `hidden`: that would stop the stage from sticking to the top on a phone. */
+  overflow: clip;
+}
+
+/* ------------------------------------------------------------------ stage */
+
+/* The cards exist from 1024 px. Below that their boxes are gone, so the stage can stick to the top of the page. */
+.studio-card {
+  display: contents;
+}
+
+/* Every layer lies in the same cell, so the stage is as high as the highest of them and nothing is cut off. */
+.studio-frame {
+  position: relative;
+  display: grid;
+  background: var(--background);
+  color: var(--ink);
+}
+
+/*
+ * The sunken ground is only behind the live picture. While the cover is up the stage has no colour of its own:
+ * two grounds in one cell showed as a hairline where the stage meets the transcript.
+ */
+.studio-stage[data-state="running"] .studio-frame {
+  background: var(--background-secondary);
+}
+
+.studio-frame > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.studio-view {
+  position: relative;
+  width: min(100%, calc(var(--studio-view-height) * 4 / 3));
+  aspect-ratio: 4 / 3;
+  place-self: center;
+}
+
+.studio-cover {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--background);
+  /* One pixel over its own edge, so a picture that stopped under it never shows at a half-pixel seam. */
+  box-shadow: 0 0 0 1px var(--background);
+  text-align: center;
+}
+
+.studio-cover-status:empty,
+.studio-line:empty {
+  display: none;
+}
+
+.studio-before {
+  display: flex;
+  max-width: 34rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.studio-before > li {
+  padding-left: 0.875rem;
+  border-left: 2px solid var(--live);
+}
+
+.studio-top {
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  align-self: start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.studio-top-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/*
+ * Everything that lies on the camera picture has a solid dark ground of its own, never a see-through one: the
+ * picture behind it can be pure white or pure black. Inside the brand tone --background-secondary is the darkest
+ * teal and --ink is near white in both themes.
+ */
+.studio-chip,
+.studio-line,
+.studio-readout,
+.studio-top-actions > :is(button, a) {
+  background: var(--background-secondary);
+  color: var(--ink);
+}
+
+.studio-top-actions > :is(button, a) {
+  border-color: var(--line-strong);
+}
+
+.studio-top-actions > :is(button, a):hover {
+  background: var(--background);
+}
+
+.studio-chip {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+}
+
+.studio-chip[data-live]::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--live);
+  content: "";
+}
+
+.studio-line {
+  z-index: 1;
+  align-self: start;
+  justify-self: start;
+  max-width: calc(100% - 1.5rem);
+  margin: 3.75rem 0.75rem 0;
+  padding: 0.375rem 0.875rem;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+}
+
+.studio-readout {
+  z-index: 1;
+  display: flex;
+  max-width: calc(100% - 1.5rem);
+  align-items: center;
+  align-self: end;
+  justify-self: start;
+  gap: 0.75rem;
+  margin: 0.75rem;
+  padding: 0.5rem 1.125rem 0.5rem 0.5rem;
+  border-radius: var(--radius-card);
+}
+
+.studio-ring {
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 4;
+}
+
+.studio-ring-fill {
+  stroke: var(--live);
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--duration-instant) linear;
+}
+
+/* Readable from 1.5 m: never under 48 px. */
+.studio-readout-label {
+  min-width: 0;
+  font-size: max(3rem, var(--text-readout));
+  font-weight: 700;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.studio-readout-label[data-added] {
+  color: var(--live);
+}
+
+/* -------------------------------------------------------------- transcript */
+
+.studio-transcript {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 1rem;
+}
+
+.studio-transcript-text {
+  display: block;
+  width: 100%;
+  padding: 0.25rem 0.125rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--live);
+  resize: vertical;
+}
+
+.studio-transcript-text::placeholder {
+  color: var(--muted);
+  font-size: var(--text-body);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.studio-transcript-tools,
+.studio-transcript-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* What to do with the text, together at the right: when there is no room it moves to the next row whole. */
+.studio-output {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+  gap: 0.5rem;
+}
+
+/* Speak or Pause with Stop beside it: one piece that moves to the next row whole. */
+.studio-speak {
+  display: inline-flex;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+
+.studio-transcript-status:empty {
+  display: none;
+}
+
+/* ------------------------------------------------------- around the stage */
+
+.studio-model-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.studio-readouts {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.studio-words {
+  display: grid;
+  max-height: 16rem;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.25rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.studio-words > li {
+  display: flex;
+  flex-direction: column;
+  padding-block: 0.25rem;
+}
+
+/* Guesses with their scores, in "What the model sees". */
+.studio-guesses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-guesses > li {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+
+/* A long history scrolls inside the panel. */
+.studio-history {
+  display: flex;
+  max-height: 24rem;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.studio-history > li + li {
+  border-top: 1px solid var(--line);
+}
+
+/* Phone: the four most used actions stay at the bottom of the screen while the Studio is in view. */
+.studio-bar {
+  position: sticky;
+  z-index: var(--z-index-sticky);
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: auto;
+  padding: 0.5rem 0.75rem max(0.5rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--background);
+}
+
+.studio-bar > * {
+  min-height: 3rem;
+  padding-inline: 0.25rem;
+}
+
+/* While the bar is on the screen, a control that gets focus is scrolled to above it, not under it. */
+html:has(.studio-bar) {
+  scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.studio-stage:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
 @media (max-width: 639px) {
-  .studio-readouts { flex-basis: 100%; margin-inline-start: 0; }
-  .studio-camera-controls { gap: .5rem; }
-  .studio-transcript button { min-height: 44px; }
+  /* Edge to edge, so nothing shows beside the stage while it is stuck to the top. */
+  .studio-block {
+    margin-inline: calc(var(--spacing-gutter) * -1);
+    border-radius: 0;
+  }
+}
+
+@media (max-width: 1023px) and (min-height: 34rem) {
+  .studio-stage {
+    position: sticky;
+    z-index: var(--z-index-sticky);
+    top: var(--header-height);
+  }
+}
+
+@media (min-width: 640px) {
+  .studio-view {
+    width: min(100%, calc(var(--studio-view-height) * 16 / 9));
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* ------------------------------------------------- wide screen: the cards */
+
+@media (min-width: 1024px) {
+  .studio-main {
+    gap: 1.5rem;
+  }
+
+  .studio-block {
+    /* Header, page title, the card's own title and buttons, and the strip under the picture take about 27 rem. */
+    --studio-view-height: max(17rem, calc(100dvh - var(--header-height) - 25rem));
+    display: grid;
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+    background: none;
+    overflow: visible;
+  }
+
+  .studio-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel, var(--radius-card));
+    background: var(--surface);
+  }
+
+  .studio-tools {
+    padding-block: 0.5rem;
+  }
+
+  /* Inside a card the last line needs no rule under it: the card's edge is there. */
+  .studio-card > details:last-child {
+    border-bottom: 0;
+  }
+
+  .studio-card > details:not(:only-child) {
+    border-top: 1px solid var(--line);
+    margin-bottom: -0.75rem;
+  }
+
+  .studio-stage {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .studio-actions {
+    display: flex;
+    min-height: 2.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .studio-state {
+    margin-left: auto;
+  }
+
+  .studio-frame {
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+
+  /* A quiet grid, as on graph paper, until the picture is there. */
+  .studio-cover {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--live) 9%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--live) 9%, transparent) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .studio-camera-icon {
+    display: grid;
+    width: 3.25rem;
+    height: 3.25rem;
+    place-items: center;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--background);
+    color: var(--live);
+  }
+
+  .studio-before {
+    padding: 0.25rem;
+    background: var(--background);
+  }
+
+  .studio-detected {
+    display: none;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem 0.75rem 0.75rem;
+    border-radius: var(--radius-card);
+    background: var(--brand-soft);
+  }
+
+  .studio-detected[data-on] {
+    display: flex;
+  }
+
+  /* Readable from 1.5 m: a letter is never under 48 px; a long word gets smaller instead of breaking. */
+  .studio-detected-sign {
+    display: grid;
+    min-width: 4.5rem;
+    max-width: 60%;
+    height: 4.5rem;
+    padding-inline: 0.75rem;
+    place-items: center;
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .studio-detected-sign[data-added] {
+    background: var(--brand-ink);
+    color: var(--surface);
+  }
+
+  .studio-detected .studio-line {
+    display: block;
+    max-width: none;
+    min-height: 1lh;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .studio-hold {
+    display: block;
+    height: 0.375rem;
+    margin-top: 0.375rem;
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--brand-ink) 18%, transparent);
+    overflow: hidden;
+  }
+
+  .studio-hold > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--brand-ink);
+    transform-origin: left;
+    transition: transform var(--duration-instant) linear;
+  }
+
+  .studio-card .studio-transcript {
+    gap: 0.75rem;
+    padding: 0;
+  }
+
+  .studio-card .studio-transcript-text {
+    min-height: 14rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    font-size: 2rem;
+    caret-color: var(--brand-ink);
+  }
+
+  .studio-card .studio-output {
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-ring-fill,
+  .studio-hold > span {
+    transition: none;
+  }
 }

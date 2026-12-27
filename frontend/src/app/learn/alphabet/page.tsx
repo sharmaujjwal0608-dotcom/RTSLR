@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { CategoryStudy } from "@/components/learning/CategoryStudy";
+import { PageTransition } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Alphabet and numbers — Learn ISL",
+  title: "Letters and numbers — Learn ISL",
   description:
-    "The letters A to Z and digits 0 to 9 as ISL vocabulary items. ISL fingerspelling is largely two-handed and differs from ASL; demonstrations are pending a verified source.",
+    "The 26 ISL letters as drawings measured from photos, and the numbers 0 to 9 as a list. ISL fingerspelling is largely two-handed and differs from ASL.",
 };
 
 export default function Page() {
-  return <CategoryStudy variant="alphabet" />;
+  return (
+    <PageTransition>
+      <CategoryStudy variant="alphabet" />
+    </PageTransition>
+  );
 }

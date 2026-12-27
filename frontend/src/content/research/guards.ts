@@ -109,6 +109,14 @@ class Checker {
   }
 }
 
+/**
+ * The only way to compare a signer count with a minimum. An unknown count (null) never meets one,
+ * so a record without a known number of unseen people is always a pilot, never a headline.
+ */
+export function meetsSignerMinimum(signers: number | null, minimum: number): boolean {
+  return typeof signers === "number" && Number.isFinite(signers) && signers >= minimum;
+}
+
 const NOT_AN_OBJECT = ["expected an object"];
 
 export function checkReference(value: unknown): string[] {
@@ -142,7 +150,12 @@ export function checkDataset(value: unknown): string[] {
     )
     .oneOf("staticOrDynamic", ["static", "dynamic", "both"])
     .url("url")
-    .bool("verified", "usedByRtslr").problems;
+    .bool("verified", "usedByRtslr")
+    .check(value.authors === undefined || isText(value.authors), "authors: expected a non-empty string when present")
+    .check(
+      value.usedByRtslr === true ? isText(value.usedFor) : value.usedFor === undefined,
+      "usedFor: required (non-empty) when usedByRtslr is true, and absent otherwise",
+    ).problems;
 }
 
 export function checkPublishedBenchmark(value: unknown): string[] {
@@ -177,7 +190,17 @@ export function checkRtslrExperiment(value: unknown): string[] {
   if (!isRecord(value)) return NOT_AN_OBJECT;
   const checker = new Checker(value)
     .text("id", "experimentId", "title", "commit", "datasetVersion", "protocol", "featureVersion", "artefactsUrl")
-    .count("signers", "samples")
+    .count("samples")
+    .check(
+      value.signers === null
+        ? isText(value.signersNote)
+        : isFiniteNumber(value.signers) && Number.isInteger(value.signers) && value.signers >= 0,
+      "signers: expected a whole number of 0 or more, or null (not known) together with a non-empty signersNote",
+    )
+    .check(
+      value.signersNote === undefined || isText(value.signersNote),
+      "signersNote: expected a non-empty string when present",
+    )
     .number("seed")
     .check(isIsoDate(value.date), "date: expected a real date as YYYY-MM-DD")
     .check(value.notes === undefined || typeof value.notes === "string", "notes: expected a string when present");

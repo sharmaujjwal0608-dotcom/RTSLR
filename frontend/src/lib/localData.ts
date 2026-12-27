@@ -1,54 +1,33 @@
 /**
- * Registry of every piece of browser storage RTSLR uses, and the single
- * "delete all my local data" routine (docs/SECURITY_PRIVACY.md §8).
+ * The full "delete all my local data" routine (docs/SECURITY_PRIVACY.md §8).
+ *
+ * It imports the stores it has to empty, which is feature code. Load it with
+ * `import("@/lib/localData")` at the moment the person confirms, never from a
+ * file that every page downloads. The names are in ./storageKeys.ts and the
+ * part that needs no feature code is in ./storedData.ts.
  */
-import { RECOGNITION_STORAGE_NAMES, deleteSampleDatabase, getSampleStore } from "@/features/recognition";
-import { TRANSCRIPT_STORAGE_KEYS } from "@/features/language";
-import { LEARNING_STORAGE_KEYS, progressStore } from "@/features/learning";
-import { THEME_KEY } from "./theme";
+import { progressStore } from "@/features/learning/progressStore";
+import { getSampleStore } from "@/features/recognition/sampleStore";
+import { deleteStoredData, type DeleteReport } from "./storedData";
 
-export const STUDIO_SETTINGS_KEY = "rtslr.studio.settings";
-export const LOCALE_KEY = "rtslr.locale";
-
-export const LOCAL_STORAGE_KEYS: readonly string[] = [
-  STUDIO_SETTINGS_KEY,
-  LOCALE_KEY,
-  THEME_KEY,
-  ...Object.values(TRANSCRIPT_STORAGE_KEYS),
-  ...Object.values(LEARNING_STORAGE_KEYS),
-  ...RECOGNITION_STORAGE_NAMES.localStorageKeys,
-];
-
-export const INDEXED_DB_NAMES: readonly string[] = [...RECOGNITION_STORAGE_NAMES.indexedDbDatabases];
-
-export type DeleteReport = { localStorageKeys: number; databases: string[]; errors: string[] };
+export type { DeleteReport };
 
 export async function deleteAllLocalData(): Promise<DeleteReport> {
-  const report: DeleteReport = { localStorageKeys: 0, databases: [], errors: [] };
+  const errors: string[] = [];
+  // Empty the stores that are open in this page first, so that they do not
+  // write their copy back and do not keep the sample database open.
   try {
-    await getSampleStore().clearAll();
+    const samples = getSampleStore();
+    await samples.clearAll();
+    samples.close();
   } catch (e) {
-    report.errors.push(`samples: ${(e as Error).message}`);
+    errors.push(`samples: ${(e as Error).message}`);
   }
   try {
     progressStore.reset();
   } catch (e) {
-    report.errors.push(`learning: ${(e as Error).message}`);
+    errors.push(`learning: ${(e as Error).message}`);
   }
-  for (const key of LOCAL_STORAGE_KEYS) {
-    try {
-      if (window.localStorage.getItem(key) !== null) report.localStorageKeys++;
-      window.localStorage.removeItem(key);
-    } catch (e) {
-      report.errors.push(`${key}: ${(e as Error).message}`);
-    }
-  }
-  try {
-    const result = await deleteSampleDatabase();
-    if (result === "deleted") report.databases.push(...INDEXED_DB_NAMES);
-    else if (result === "blocked") report.errors.push("sample database is open in another tab");
-  } catch (e) {
-    report.errors.push(`database: ${(e as Error).message}`);
-  }
-  return report;
+  const report = await deleteStoredData();
+  return { ...report, errors: [...errors, ...report.errors] };
 }

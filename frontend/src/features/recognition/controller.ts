@@ -17,6 +17,7 @@ import type {
   SignModel,
   StabilizedState,
 } from "../../types/recognition";
+import type { Decider, FrameExtras, PipelineFrame } from "../pipeline/contracts";
 import { ModelLoadError } from "./models/exportedModel";
 import { createModel as createRegisteredModel } from "./registry";
 import {
@@ -35,7 +36,20 @@ import { isFiniteVector } from "./vectorMath";
 /* Public types                                                        */
 /* ------------------------------------------------------------------ */
 
-export type FrameSubscribe = (callback: (features: FrameFeatures) => void) => () => void;
+/**
+ * Which commit logic runs after the model.
+ * - legacy (default): model.predict → Stabilizer.update. Unchanged behaviour; the fallback.
+ * - v2: model.predict → deps.process(features) → deps.decider.update(result, pipelineFrame).
+ */
+export type PipelineMode = "legacy" | "v2";
+
+export type PipelineDeps = {
+  decider: Decider;
+  /** Builds the PipelineFrame for this camera frame (quality, segmentation, ...). Must not change `features`. */
+  process: (features: FrameFeatures, extras?: FrameExtras) => PipelineFrame;
+};
+
+export type FrameSubscribe = (callback: (features: FrameFeatures, meta?: { extras?: FrameExtras }) => void) => () => void;
 
 export type RecognitionSettings = {
   /** Results scoring below this are treated as uncertain. 0..1, default 0.75. */
@@ -168,6 +182,9 @@ export class RecognitionController {
   private recordingJob: ActiveRecording | null = null;
   private unsubscribeStore: (() => void) | null = null;
   private disposed = false;
+  private pipelineMode: PipelineMode = "legacy";
+  private pipelineDeps: PipelineDeps | null = null;
+  private pipelineErrors = 0;
 
   /** Called once for each committed sign. */
   onCommit: ((event: CommitEvent) => void) | null = null;
@@ -246,6 +263,7 @@ export class RecognitionController {
     this.model?.dispose();
     this.model = candidate;
     this.stabilizer.reset();
+    this.pipelineDeps?.decider.reset();
     this.pendingState = null;
     this.publish({
       activeModelId: modelId,
@@ -260,10 +278,37 @@ export class RecognitionController {
     this.stabilizer.setConfig(toStabilizerConfig(settings));
   }
 
+  /**
+   * Selects the commit logic. "legacy" (default) keeps the Stabilizer path exactly as before.
+   * "v2" requires `deps`; the decider receives each model result with the PipelineFrame built
+   * by `deps.process`. Switching clears temporal commit state (not the model).
+   */
+  setPipeline(mode: PipelineMode, deps?: PipelineDeps): void {
+    if (mode === "v2" && !deps) throw new Error('setPipeline("v2") needs a decider and a process function.');
+    const previous = this.pipelineDeps;
+    this.pipelineMode = mode;
+    this.pipelineDeps = mode === "v2" ? (deps as PipelineDeps) : null;
+    previous?.decider.reset();
+    this.pipelineDeps?.decider.reset();
+    this.stabilizer.reset();
+    this.pendingState = null;
+    this.publish({ state: IDLE_STATE });
+  }
+
+  getPipelineMode(): PipelineMode {
+    return this.pipelineMode;
+  }
+
+  /** Frames on which the v2 path threw and the legacy stabiliser was used instead. */
+  getPipelineErrorCount(): number {
+    return this.pipelineErrors;
+  }
+
   /** Clears temporal state (call when the camera stops). */
   reset(): void {
     this.model?.reset();
     this.stabilizer.reset();
+    this.pipelineDeps?.decider.reset();
     this.pendingState = null;
     this.publish({ state: IDLE_STATE });
   }
@@ -281,14 +326,14 @@ export class RecognitionController {
 
   /* ---------------- per-frame path ---------------- */
 
-  readonly handleFrame = (features: FrameFeatures): void => {
+  readonly handleFrame = (features: FrameFeatures, meta?: { extras?: FrameExtras }): void => {
     if (this.disposed) return;
     this.captureForRecording(features);
 
     const model = this.model;
     if (!model) return;
     const result = model.predict(features);
-    const { state, commit } = this.stabilizer.update(result, features.timestamp);
+    const { state, commit } = this.decide(result, features, meta?.extras);
 
     const previous = this.pendingState ?? this.snapshot.state;
     this.pendingState = state;
@@ -302,6 +347,25 @@ export class RecognitionController {
     }
     if (commit) this.onCommit?.(commit);
   };
+
+  private decide(
+    result: ReturnType<SignModel["predict"]>,
+    features: FrameFeatures,
+    extras?: FrameExtras,
+  ): { state: StabilizedState; commit: CommitEvent | null } {
+    const deps = this.pipelineDeps;
+    if (this.pipelineMode === "v2" && deps) {
+      try {
+        const frame = deps.process(features, extras);
+        const output = deps.decider.update(result, frame);
+        return { state: output.state, commit: output.commit };
+      } catch {
+        // A failing v2 stage must never stop recognition: fall back to the legacy path for this frame.
+        this.pipelineErrors += 1;
+      }
+    }
+    return this.stabilizer.update(result, features.timestamp);
+  }
 
   /* ---------------- sample recording ---------------- */
 

@@ -10,11 +10,11 @@ import { fill, SourceBadge, useSignWords } from "./shared";
 
 const messages = defineMessages({
   en: {
-    pendingTitle: "Demonstration pending verified source",
+    pendingTitle: "No picture or video of this sign yet",
     pendingBody:
-      "RTSLR has no licensed, verified image or video of this sign, so none is shown and the sign is not described here. Until one is added, look it up in the official dictionary.",
+      "RTSLR has no licensed picture or video of this sign, so none is shown and the sign is not described here. Look it up in the official dictionary.",
     lookUpVerified: "Look up “{word}” in the official ISLRTC dictionary",
-    lookUpUnverified: "Look up “{word}” in the official dictionary (link not verified from our network)",
+    lookUpUnverified: "Look up “{word}” on the ISLRTC website",
     lookUpHint:
       "The link opens the website of the Indian Sign Language Research and Training Centre (ISLRTC), which links to its ISL dictionary. Search there for the word.",
     newTab: "opens in a new tab",
@@ -33,11 +33,11 @@ const messages = defineMessages({
     videoLabel: "Demonstration video: {word}",
   },
   hi: {
-    pendingTitle: "प्रदर्शन सत्यापित स्रोत मिलने तक लंबित",
+    pendingTitle: "इस संकेत की तस्वीर या वीडियो अभी नहीं है",
     pendingBody:
-      "RTSLR के पास इस संकेत की कोई लाइसेंस-प्राप्त, सत्यापित तस्वीर या वीडियो नहीं है, इसलिए यहाँ न कुछ दिखाया गया है और न संकेत का वर्णन किया गया है। जब तक वह नहीं जुड़ता, इसे आधिकारिक शब्दकोश में देखें।",
+      "RTSLR के पास इस संकेत की कोई लाइसेंस-प्राप्त तस्वीर या वीडियो नहीं है, इसलिए यहाँ न कुछ दिखाया गया है और न संकेत का वर्णन किया गया है। इसे आधिकारिक शब्दकोश में देखें।",
     lookUpVerified: "“{word}” को आधिकारिक ISLRTC शब्दकोश में देखें",
-    lookUpUnverified: "“{word}” को आधिकारिक शब्दकोश में देखें (लिंक हमारे नेटवर्क से सत्यापित नहीं है)",
+    lookUpUnverified: "“{word}” को ISLRTC की वेबसाइट पर देखें",
     lookUpHint:
       "यह लिंक भारतीय सांकेतिक भाषा अनुसंधान एवं प्रशिक्षण केंद्र (ISLRTC) की वेबसाइट खोलता है, जहाँ से उसके ISL शब्दकोश का लिंक मिलता है। वहाँ शब्द खोजें।",
     newTab: "नए टैब में खुलता है",

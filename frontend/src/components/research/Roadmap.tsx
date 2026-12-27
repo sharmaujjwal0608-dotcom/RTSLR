@@ -4,12 +4,12 @@ import { Badge, type Tone } from "@/components/ui";
 import type { RoadmapItem, RoadmapStatus } from "@/content/research/types";
 import { defineMessages, useMessages } from "@/i18n";
 import { cn } from "@/lib/cn";
-import { DocSection, Mono } from "./parts";
+import { DocSection, HashLink, Mono, lineTargetClass } from "./parts";
 
 const messages = defineMessages({
   en: {
     intro:
-      "The order of work, from the source audit to review by the deaf community. A status changes only when the work has actually been done.",
+      "The order of work as it was planned at the source audit, from that audit to review by the Deaf community. The statuses have not been updated since the experimental letter and word models were added, so some items marked “Planned” already have a first version in the Studio.",
     status: { done: "Done", in_progress: "Active", planned: "Planned" } satisfies Record<RoadmapStatus, string>,
     summary: (done: number, active: number, planned: number) =>
       `${done} done, ${active} active, ${planned} planned`,
@@ -17,7 +17,7 @@ const messages = defineMessages({
     listLabel: "Roadmap phases",
   },
   hi: {
-    intro: "काम का क्रम — स्रोतों की जाँच से लेकर बधिर समुदाय की समीक्षा तक। कोई स्थिति तभी बदलती है जब काम वास्तव में हो चुका हो।",
+    intro: "काम का क्रम, जैसा स्रोतों की जाँच के समय तय हुआ था — उस जाँच से लेकर बधिर समुदाय की समीक्षा तक। प्रयोगात्मक अक्षर और शब्द मॉडल जुड़ने के बाद ये स्थितियाँ अपडेट नहीं हुई हैं, इसलिए “नियोजित” लिखी कुछ मदों का पहला संस्करण स्टूडियो में मौजूद है।",
     status: { done: "पूरा", in_progress: "जारी", planned: "नियोजित" } satisfies Record<RoadmapStatus, string>,
     summary: (done: number, active: number, planned: number) => `${done} पूरे, ${active} जारी, ${planned} नियोजित`,
     dependsOn: "इन पर निर्भर",
@@ -45,7 +45,7 @@ export function Roadmap({ roadmap }: { roadmap: RoadmapItem[] }) {
 
   return (
     <DocSection id="roadmap" intro={<p>{t.intro}</p>}>
-      <p className="font-mono text-label text-ink">{t.summary(count("done"), count("in_progress"), count("planned"))}</p>
+      <p className="text-small text-ink">{t.summary(count("done"), count("in_progress"), count("planned"))}</p>
 
       {/* One vertical rule; each item hangs a marker on it. */}
       <ol aria-label={t.listLabel} className="mt-8 ml-2 flex max-w-narrow flex-col gap-12 border-l border-line-strong">
@@ -60,13 +60,13 @@ export function Roadmap({ roadmap }: { roadmap: RoadmapItem[] }) {
                   key={item.id}
                   id={item.id}
                   tabIndex={-1}
-                  className="relative scroll-mt-40 outline-none lg:scroll-mt-28"
+                  className={lineTargetClass}
                 >
                   <span
                     aria-hidden="true"
                     className={cn(
                       "absolute top-1.5 -left-6 size-3 -translate-x-1/2 rounded-full border-2 border-ink sm:-left-8",
-                      item.status === "done" ? "bg-ink" : item.status === "in_progress" ? "bg-accent" : "bg-background",
+                      item.status === "done" ? "bg-ink" : item.status === "in_progress" ? "bg-brand-ink" : "bg-background",
                     )}
                   />
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -83,13 +83,9 @@ export function Roadmap({ roadmap }: { roadmap: RoadmapItem[] }) {
                     <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-caption text-muted">
                       <span>{t.dependsOn}</span>
                       {item.dependsOn.map((id) => (
-                        <a
-                          key={id}
-                          href={`#${id}`}
-                          className="font-mono text-label text-accent-ink underline decoration-line-strong underline-offset-4"
-                        >
+                        <HashLink key={id} id={id} mono>
                           {id}
-                        </a>
+                        </HashLink>
                       ))}
                     </p>
                   ) : null}

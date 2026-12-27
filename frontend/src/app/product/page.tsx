@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
-import { ProductPage } from "@/components/marketing/ProductPage";
+import { HowItWorksPage } from "@/components/marketing/HowItWorksPage";
+import { PageTransition } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Product",
+  title: "How it works",
   description:
-    "How RTSLR works: on-device camera handling, dual-hand tracking with a coordinated 156-D feature vector, hold-to-append text output and English/Hindi options. No validated ISL model yet.",
+    "How RTSLR turns Indian Sign Language letters and words into text: five steps in your browser, what it can read, and what leaves your device. The model is experimental and not validated.",
 };
 
 export default function Page() {
-  return <ProductPage />;
+  return (
+    <PageTransition>
+      <HowItWorksPage />
+    </PageTransition>
+  );
 }

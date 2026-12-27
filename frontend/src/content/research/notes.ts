@@ -26,7 +26,7 @@ export const ESTABLISHED_FACTS: EstablishedFact[] = [
   },
   {
     statement:
-      "ISL fingerspelling is two-handed and similar to British Sign Language fingerspelling. The legacy prototype's one-handed ASL rules therefore cannot be re-labelled as ISL.",
+      "ISL fingerspelling is largely two-handed and similar to British Sign Language fingerspelling. The legacy prototype's one-handed ASL rules therefore cannot be re-labelled as ISL.",
     referenceIds: ["ref-nios-isl-history", "ref-wikipedia-ipsl"],
   },
   {
@@ -51,7 +51,7 @@ export const ESTABLISHED_FACTS: EstablishedFact[] = [
   },
   {
     statement:
-      "No verified, freely downloadable, multi-signer dataset of static ISL letters and digits was found. RTSLR uses none of the datasets listed on this page.",
+      "When the sources were surveyed, no verified, freely downloadable, multi-signer dataset of static ISL letters and digits was found. The survey has not been repeated since the experimental models were trained, so the dataset records on this page do not yet show which data those models use.",
     referenceIds: [],
   },
 ];
@@ -257,9 +257,10 @@ export const EXPERIMENT_PLANS: ExperimentPlan[] = [
     id: "EXP-007",
     title: "Dynamic baseline",
     question:
-      "How does a landmark-sequence model perform on INCLUDE-50 using its official split, after confirming whether that split is signer-independent?",
+      "How does a landmark-sequence model perform on INCLUDE-50 using its official split, after confirming whether that split is signer-independent? Not run as written: the recorded word models (exp-0013, exp-0014, exp-0016) use all the INCLUDE words they need and hold out whole recording sessions, because the official split puts the next take of a training clip in the test.",
     measures: [],
-    roadmapId: "rm-09",
+    // rm-09 is done by those runs, not by this plan, so the plan no longer points at it.
+    roadmapId: null,
     outlineOnly: true,
   },
   {

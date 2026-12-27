@@ -5,9 +5,9 @@
  * - The library is imported dynamically, so it is not in the initial bundle.
  * - The wasm runtime is served from the same origin (`/mediapipe/wasm`,
  *   copied there by `scripts/copy-mediapipe.mjs`).
- * - The model file comes from NEXT_PUBLIC_HAND_MODEL_URL. Without it the
- *   Google-hosted float16 model is fetched once; that is the only third-party
- *   request this module can make.
+ * - The model file is served by the site too (`public/models/mediapipe`, the
+ *   unchanged float16 model from Google). NEXT_PUBLIC_HAND_MODEL_URL can point
+ *   elsewhere; without it this module makes no request to another site.
  * - GPU delegate first, CPU if GPU creation fails or was reported unreliable.
  */
 import type { HandLandmarker, HandLandmarkerResult } from "@mediapipe/tasks-vision";
@@ -15,7 +15,7 @@ import type { Handedness, Landmark } from "@/types/recognition";
 import type { RawHandDetection, TrackingError } from "./types";
 
 export const DEFAULT_HAND_MODEL_URL =
-  "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+  "/models/mediapipe/float16-1/hand_landmarker.task";
 
 export const MEDIAPIPE_WASM_PATH = "/mediapipe/wasm";
 
@@ -24,6 +24,60 @@ export function getHandModelUrl(): string {
 }
 
 export type LandmarkerDelegate = "GPU" | "CPU";
+
+export type HandThresholds = {
+  minHandDetectionConfidence: number;
+  minHandPresenceConfidence: number;
+  minTrackingConfidence: number;
+};
+
+/** MediaPipe's defaults; used unless a model asks for contact tracking. */
+export const DEFAULT_HAND_THRESHOLDS: HandThresholds = {
+  minHandDetectionConfidence: 0.5,
+  minHandPresenceConfidence: 0.5,
+  minTrackingConfidence: 0.5,
+};
+
+/**
+ * Lower thresholds so a hand is less likely to be dropped while it touches or
+ * overlaps the other hand (two-handed ISL letters such as A, E, M). Used with
+ * TrackingSettings.withPose (the fingerspelling model).
+ */
+export const CONTACT_HAND_THRESHOLDS: HandThresholds = {
+  minHandDetectionConfidence: 0.4,
+  minHandPresenceConfidence: 0.3,
+  minTrackingConfidence: 0.3,
+};
+
+/** Thresholds each landmarker instance is set to (instances start with the defaults). */
+const contactMode = new WeakMap<HandLandmarker, boolean>();
+
+/**
+ * Switches a landmarker between the default and the contact thresholds. Does nothing when it is already in
+ * the requested mode. A failed switch keeps the previous thresholds; hand tracking itself is unaffected.
+ */
+export function applyHandThresholds(landmarker: HandLandmarker, contact: boolean): void {
+  if ((contactMode.get(landmarker) ?? false) === contact) return;
+  contactMode.set(landmarker, contact);
+  Promise.resolve()
+    .then(() => landmarker.setOptions(contact ? CONTACT_HAND_THRESHOLDS : DEFAULT_HAND_THRESHOLDS))
+    .catch(() => contactMode.set(landmarker, !contact));
+}
+
+/** Creation options shared by the main-thread loader and the detector worker. */
+export function handLandmarkerOptions(modelAssetPath: string, delegate: LandmarkerDelegate) {
+  return {
+    baseOptions: { modelAssetPath, delegate },
+    runningMode: "VIDEO" as const,
+    numHands: 2,
+    ...DEFAULT_HAND_THRESHOLDS,
+  };
+}
+
+/** True once a GPU failure was reported; later loads (main thread or worker) start on the CPU. */
+export function prefersCpuDelegate(): boolean {
+  return preferCpu;
+}
 
 export type LandmarkerLoadState = {
   status: "idle" | "loading" | "ready" | "error";
@@ -67,14 +121,7 @@ async function create(gen: number): Promise<HandLandmarker> {
     const fileset = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_PATH);
 
     const build = (delegate: LandmarkerDelegate) =>
-      HandLandmarker.createFromOptions(fileset, {
-        baseOptions: { modelAssetPath: getHandModelUrl(), delegate },
-        runningMode: "VIDEO",
-        numHands: 2,
-        minHandDetectionConfidence: 0.5,
-        minHandPresenceConfidence: 0.5,
-        minTrackingConfidence: 0.5,
-      });
+      HandLandmarker.createFromOptions(fileset, handLandmarkerOptions(getHandModelUrl(), delegate));
 
     stage = "the hand model";
     let delegate: LandmarkerDelegate = preferCpu ? "CPU" : "GPU";
@@ -160,8 +207,10 @@ export function toDetections(result: HandLandmarkerResult): RawHandDetection[] {
   for (let i = 0; i < hands.length; i++) {
     const category = result.handedness?.[i]?.[0];
     const landmarks: Landmark[] = hands[i].map((p) => ({ x: p.x, y: p.y, z: p.z ?? 0 }));
+    const world = result.worldLandmarks?.[i];
     out.push({
       landmarks,
+      ...(world ? { worldLandmarks: world.map((p) => ({ x: p.x, y: p.y, z: p.z ?? 0 })) } : {}),
       handedness: toHandedness(category?.categoryName),
       handednessScore: category?.score ?? 0,
     });

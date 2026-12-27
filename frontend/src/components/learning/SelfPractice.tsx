@@ -13,7 +13,7 @@ import {
 } from "@/features/learning/srs";
 import { useProgress } from "@/features/learning/useProgress";
 import { defineMessages, useI18n, useMessages } from "@/i18n";
-import { SignMedia } from "./SignMedia";
+import { SignPicture } from "./SignPicture";
 import { fill, useSignWords, useToday } from "./shared";
 
 const messages = defineMessages({
@@ -187,7 +187,7 @@ export function SelfPractice() {
         ) : null}
       </div>
 
-      <SignMedia sign={sign} headingAs="h4" showWord={false} />
+      <SignPicture sign={sign} />
 
       <div className="flex flex-wrap gap-3">
         <Button size="lg" leadingIcon={<Check />} onClick={() => rate("got-it")}>

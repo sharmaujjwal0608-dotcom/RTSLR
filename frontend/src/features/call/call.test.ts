@@ -121,8 +121,8 @@ describe("placeholders say what they are", () => {
     expect(createWebRtcTransport().status).toBe("unsupported");
   });
 
-  it("runs on the experimental ISL alphabet for now and marks it as a stand-in", () => {
-    expect(CALL_SIGN_MODEL_ID).toBe(MODEL_IDS.bundledIsl);
+  it("runs on the experimental letters-and-words model and marks it as a stand-in", () => {
+    expect(CALL_SIGN_MODEL_ID).toBe(MODEL_IDS.unified);
     expect(CALL_PIPELINE.find((s) => s.id === "sign_model")?.status).toBe("skeleton");
   });
 

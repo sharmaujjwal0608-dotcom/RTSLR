@@ -1,8 +1,8 @@
 # RTSLR
 
-Studio defaults to the experimental Indian Sign Language alphabet model. It uses coordinated landmarks for its two-hand poses and a separate classifier for the supported one-hand poses. The earlier ASL prototype and user-trained templates remain available as separate options.
+RTSLR reads Indian Sign Language (ISL) from a camera and writes it as text, in the browser. The Studio uses one experimental model, Stage A: 26 letters and 52 words. You can also record your own signs. Nothing is validated, so expect mistakes. The simulator shows ASL sample hands and is a demo only.
 
-See [ISL training](training/README.md) for reproducibility and evaluation limits.
+The datasets, their licences and the code used are listed on the Credits page (`/credits`). [ISL training](training/README.md) describes the earlier letters-only model, which the Studio no longer uses.
 
 ## Development
 

@@ -6,9 +6,9 @@ Owner: Agent 06. Turns `FrameFeatures` (from `features/tracking`) into stabilise
 
 | Model id | Kind | Language | What it is |
 |---|---|---|---|
-| `rtslr-isl-two-hand` | `experimental_isl_bundled` | ISL | Bundled A–Z static pose classifiers for one or two hands. Default when the validated slot is empty. |
+| `rtslr-isl-unified-stage-a` | `experimental_isl_bundled` | ISL | Stage A: 26 letters and 52 words from hand and body points. Default when the validated slot is empty. |
 | `rtslr-isl-user-templates` | `experimental_isl_user_trained` | ISL | k-NN over samples the user records in this browser. Not validated. |
-| `rtslr-legacy-asl-rules` | `legacy_asl_prototype` | ASL | The prototype's hand-tuned A–Z rules. Not ISL. Not validated. |
+| `rtslr-legacy-asl-rules` | `legacy_asl_prototype` | ASL | The prototype's hand-tuned A–Z rules. Not ISL. Not validated. Reads the simulator's sample hands only; `choosableModels()` leaves it out. |
 | `rtslr-isl-static` | `validated_isl` | ISL | Slot for a trained, evaluated model. **No file exists**, so it reports "not available". |
 
 Every model has `validated: false` and `scoreType: "classifier_score"`. Show `MODEL_KIND_LABELS[info.kind]` next to any result, and never word a score as a probability or an accuracy.
@@ -67,23 +67,23 @@ type RecordingState = {
 ## `registry`
 
 ```ts
-const MODEL_IDS: { validatedIsl: "rtslr-isl-static"; islUser: "rtslr-isl-user-templates"; legacyAsl: "rtslr-legacy-asl-rules" };
+const MODEL_IDS: { unified: "rtslr-isl-unified-stage-a"; validatedIsl: "rtslr-isl-static"; islUser: "rtslr-isl-user-templates"; legacyAsl: "rtslr-legacy-asl-rules" };
 const MODEL_KIND_LABELS: Record<ModelKind, string>;       // honest badge text (English)
 const NO_VALIDATED_ISL_MODEL: string;                     // the sentence to show
 
 function listModels(probe?: ValidatedIslProbe | null): RegistryEntry[];
 // RegistryEntry = { id, info, kindLabel, availability: "available" | "not_available", unavailableReason, isDefault }
 
-function selectDefaultModelId(validatedIslAvailable: boolean): RegisteredModelId; // false → bundledIsl; never legacyAsl
+function selectDefaultModelId(validatedIslAvailable: boolean): RegisteredModelId; // false → unified; never legacyAsl
 function probeValidatedIslModel(deps?): Promise<ValidatedIslProbe>;               // never throws
 function resolveDefaultModel(deps?): Promise<{ modelId; probe; models: RegistryEntry[] }>;
 function createModel(id: string, deps?: { store?; knn?; validatedIsl? }): SignModel; // call load() before predict()
 function isRegisteredModelId(id: string): id is RegisteredModelId;
 ```
 
-Typical start-up: `const { modelId, models } = await resolveDefaultModel()` in an effect, render `models` as the model picker (disable `not_available` entries and show `unavailableReason`), pass `modelId` to `useRecognition`.
+Typical start-up: `const { modelId, models } = await resolveDefaultModel()` in an effect, render `choosableModels(models)` as the model picker (disable `not_available` entries and show `unavailableReason`), pass `modelId` to `useRecognition`.
 
-The validated slot looks for `/models/isl/static-one-hand.json` (63-D) and `/models/isl/static-two-hand.json` (156-D). A file is accepted only if it passes validation, carries an `evaluation` block and has `validated: true`. Publishing such a file is a manual, reviewed step (see `machine-learning/README.md`).
+The validated slot looks for `/models/isl/static-one-hand.json` (63-D) and `/models/isl/static-two-hand.json` (156-D). The files are requested only when the site is built with `NEXT_PUBLIC_VALIDATED_ISL_MODEL=1`. A file is accepted only if it passes validation, carries an `evaluation` block and has `validated: true`. Publishing such a file is a manual, reviewed step (see `machine-learning/README.md`).
 
 ## `sampleStore`
 

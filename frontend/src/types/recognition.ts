@@ -43,6 +43,17 @@ export type HandFrame = {
   imageHeight: number;
   /** 0, 1 or 2 hands, ordered by slot. */
   hands: TrackedHand[];
+  /** Unsmoothed detector output. Present only while a sequence model asked the
+   *  tracker for it (TrackingSettings.withPose); static models ignore it. */
+  raw?: RawFrameLandmarks;
+};
+
+/** Raw MediaPipe output for one camera frame (unmirrored image coordinates). */
+export type RawFrameLandmarks = {
+  /** As detected, in detector order. `worldLandmarks` are metric, hand-centred. */
+  hands: { landmarks: Landmark[]; worldLandmarks: Landmark[] | null; handedness: Handedness }[];
+  /** Body pose (33 points) or null when no body was found or pose tracking is still loading. */
+  pose: { landmarks: Landmark[]; visibility: number[] } | null;
 };
 
 /* ------------------------------------------------------------------ */
@@ -158,6 +169,8 @@ export type RecognitionResult = {
   candidates: RecognitionCandidate[];
   /** Human-readable reason when status is "unsupported" or "uncertain". */
   reason?: string;
+  /** Hold before commit for this result, in ms, instead of the stabiliser's own (for a sign that has already ended). */
+  commitHoldMs?: number;
 };
 
 export interface SignModel {

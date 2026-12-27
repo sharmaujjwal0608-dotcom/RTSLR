@@ -36,6 +36,10 @@ export type Dataset = {
   verified: boolean;
   verificationNote: string;
   usedByRtslr: boolean;
+  /** What RTSLR used the dataset for. Required when `usedByRtslr` is true, absent otherwise. */
+  usedFor?: string;
+  /** Authors as written in local files, or a sentence saying they are not confirmed. */
+  authors?: string;
 };
 
 export type PublishedBenchmark = {
@@ -76,7 +80,8 @@ export type ExperimentMetric = {
 /**
  * One executed RTSLR experiment run. Schema documented in
  * `research/experiments/EXPERIMENT_SPECS.md` ("Recording a result").
- * No such record exists today: `rtslr-experiments.json` is `[]`.
+ * Records exist for the runs behind the shipped models; their ids (exp-00nn) are those of the
+ * training workspace, not of the EXP-00n plans.
  */
 export type RtslrExperiment = {
   id: string;
@@ -87,7 +92,13 @@ export type RtslrExperiment = {
   date: string;
   commit: string;
   datasetVersion: string;
-  signers: number;
+  /**
+   * People the result was measured on who were not in the training data. `null` means not known
+   * (never "nobody"): `signersNote` then says why. Compare only through `meetsSignerMinimum`.
+   */
+  signers: number | null;
+  /** Required when `signers` is null. */
+  signersNote?: string;
   samples: number;
   protocol: string;
   featureVersion: string;

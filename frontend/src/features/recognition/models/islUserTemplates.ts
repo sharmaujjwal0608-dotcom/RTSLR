@@ -280,7 +280,7 @@ export function classifyWithTemplates(
 const BASE_INFO: Omit<ModelInfo, "classes"> = {
   id: ISL_USER_MODEL_ID,
   version: ISL_USER_MODEL_VERSION,
-  name: "Custom ASL — signs you recorded",
+  name: "Your own signs",
   signLanguage: "ASL",
   kind: "experimental_isl_user_trained",
   input: "single_or_dual_static",
@@ -288,11 +288,11 @@ const BASE_INFO: Omit<ModelInfo, "classes"> = {
   validated: false,
   description:
     "Matches the current hand pose against samples you recorded in this browser (k-nearest neighbours, cosine similarity). " +
-    "Two-hand signs are matched as one coordinated two-hand pose. It is an experiment trained on your own ASL samples, not a validated recogniser.",
+    "Two-hand signs are matched as one coordinated two-hand pose. It is an experiment trained on your own samples, not a validated recogniser.",
   limitations: [
     "Not validated: no accuracy figure exists for this model.",
     "It recognises only the signs you recorded, as you made them, in similar framing. It will not generalise to other signers.",
-    "Whether a recorded sign is correct ASL depends entirely on the person who recorded it; the app cannot check that.",
+    "Whether a recorded sign is correct depends entirely on the person who recorded it; the app cannot check that.",
     "Static poses only. Signs that depend on movement, facial expression or body position cannot be represented.",
     "The score is a nearest-neighbour similarity score, not a probability.",
     "If two hands cross so that their wrists swap sides, the two-hand vector changes and the sign may not match.",

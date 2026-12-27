@@ -1,131 +1,176 @@
 "use client";
 
-import { useState } from "react";
-import { Clipboard, CornerDownLeft, Delete, Download, Space, Undo2 } from "lucide-react";
-import { Button, Notice, Select, Slider } from "@/components/ui";
+import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import { flushSync } from "react-dom";
+import { Clipboard, CornerDownLeft, Delete, Download, Pause, Play, Space, Square, Undo2, Volume2 } from "lucide-react";
+import { Button, Disclosure, IconButton, Notice, SegmentedControl, Slider } from "@/components/ui";
 import { useMessages } from "@/i18n";
-import {
-  copyText,
-  exportSessionAsJson,
-  exportSessionAsText,
-  formatMessage,
-  languageMessages,
-  useSpeech,
-  type OutputLanguage,
-  type UseTranscriptResult,
-} from "@/features/language";
+import { formatMessage, languageMessages, type OutputLanguage, type UseTranscriptResult } from "@/features/language";
+import { studioMessages } from "./messages";
+import { counted, type TranscriptOutput } from "./studioHooks";
 
-export function TranscriptPanel({ transcript }: { transcript: UseTranscriptResult }) {
+export interface TranscriptPanelProps {
+  transcript: UseTranscriptResult;
+  output: TranscriptOutput;
+  /** Phone: Space, Delete last and Speak are in the quick bar, so they are left out here. */
+  compact?: boolean;
+  /** The text box, so that "Type instead" can put the cursor in it. */
+  textRef?: RefObject<HTMLTextAreaElement | null>;
+}
+
+/** What was read, large and editable, with the actions used while signing. It sits on the stage, under the camera. */
+export function TranscriptPanel({ transcript, output, compact = false, textRef }: TranscriptPanelProps) {
   const m = useMessages(languageMessages);
-  const speech = useSpeech();
-  const [toast, setToast] = useState<string | null>(null);
-  const lang = transcript.outputLanguage;
+  const t = useMessages(studioMessages);
+  const { speech } = output;
+  const id = useId();
+  const ownRef = useRef<HTMLTextAreaElement>(null);
+  const boxRef = textRef ?? ownRef;
 
-  const speak = () => {
-    const r = speech.speak(transcript.text, lang);
-    if (!r.ok) {
-      if (r.reason === "network_consent_required") return; // warning shown below
-      setToast(r.reason === "empty" ? m.speechNothingToSpeak : r.reason === "unsupported" ? m.speechUnsupported : m.speechFailed);
-    }
+  // A new sign is added at the end: keep the end in view unless the person is editing.
+  const { text } = transcript;
+  useEffect(() => {
+    const box = boxRef.current;
+    if (box && document.activeElement !== box) box.scrollTop = box.scrollHeight;
+  }, [text, boxRef]);
+
+  const [cleared, setCleared] = useState(false);
+  if (cleared && !transcript.isEmpty) setCleared(false);
+  const clearRef = useRef<HTMLButtonElement>(null);
+  const undoClearRef = useRef<HTMLButtonElement>(null);
+  // Each press takes its own button away (Clear is switched off, "Undo clear" leaves), so focus goes to the other.
+  const clear = () => {
+    flushSync(() => {
+      transcript.clear();
+      setCleared(true);
+    });
+    undoClearRef.current?.focus();
+  };
+  const undoClear = () => {
+    flushSync(() => {
+      transcript.undo();
+      setCleared(false);
+    });
+    clearRef.current?.focus();
   };
 
-  const exportAs = (kind: "txt" | "json") => {
-    const session = transcript.currentSession();
-    if (!session) return setToast(m.exportEmpty);
-    const r = kind === "txt" ? exportSessionAsText(session, { language: lang }) : exportSessionAsJson(session, { language: lang });
-    setToast(r.ok ? formatMessage(m.exportSuccess, { filename: r.filename }) : m.exportFailed);
+  // Stop switches itself off, and on a phone the whole group leaves: focus moves on first.
+  const speakRef = useRef<HTMLButtonElement>(null);
+  const stopSpeaking = () => {
+    (compact ? clearRef : speakRef).current?.focus();
+    speech.stop();
   };
+
+  const speaking = speech.state === "speaking" || speech.state === "paused";
 
   return (
-    <div className="studio-transcript flex flex-col gap-4">
-      <label className="flex flex-col gap-1">
-        <span className="text-small font-semibold text-ink">{m.transcriptLabel}</span>
-        <textarea
-          {...transcript.textareaProps}
-          rows={5}
-          placeholder={m.transcriptPlaceholder}
-          className="min-h-32 w-full rounded-field border border-line-strong bg-surface p-3 text-lead text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-        />
-      </label>
-      <p className="text-caption text-muted">
-        {formatMessage(m.characterCount, { count: transcript.characterCount })} · {formatMessage(m.wordCount, { count: transcript.wordCount })}
-      </p>
-      {transcript.showsMissingHindi && <Notice tone="warning" compact>{m.noHindiMappingDetail}</Notice>}
-      {transcript.showsUnreviewedHindi && <Notice tone="info" compact>{m.hindiNotReviewedDetail}</Notice>}
-
-      <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" leadingIcon={<Space />} onClick={transcript.insertSpace}>{m.insertSpace}</Button>
-        <Button variant="secondary" size="sm" leadingIcon={<CornerDownLeft />} onClick={transcript.insertNewLine}>{m.insertNewLine}</Button>
-        <Button variant="secondary" size="sm" leadingIcon={<Delete />} onClick={transcript.backspace} disabled={transcript.isEmpty}>{m.backspace}</Button>
-        <Button variant="secondary" size="sm" leadingIcon={<Undo2 />} onClick={transcript.undo} disabled={!transcript.canUndo}>{m.undo}</Button>
-        <Button variant="ghost" size="sm" onClick={transcript.clear} disabled={transcript.isEmpty}>{m.clear}</Button>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <Button
-          variant="primary"
-          size="sm"
-          leadingIcon={<Clipboard />}
-          disabled={!transcript.text.trim()}
-          onClick={async () => {
-            const r = await copyText(transcript.text);
-            setToast(r.ok ? m.copySuccess : r.reason === "empty" ? m.copyEmpty : r.reason === "unsupported" ? m.copyUnsupported : m.copyFailed);
-          }}
-        >
-          {m.copy}
-        </Button>
-        <Button variant="secondary" size="sm" leadingIcon={<Download />} disabled={transcript.isEmpty} onClick={() => exportAs("txt")}>{m.exportText}</Button>
-        <Button variant="secondary" size="sm" disabled={transcript.isEmpty} onClick={() => exportAs("json")}>{m.exportJson}</Button>
-      </div>
-
-      <Notice tone="info" compact title={m.notTranslationTitle}>
-        {m.notTranslationShort}
-      </Notice>
-
-      <Select
-        label={m.outputLanguageLabel}
-        hint={m.outputLanguageHelp}
-        value={lang}
-        onChange={(e) => transcript.setOutputLanguage(e.target.value as OutputLanguage)}
-        options={[
-          { value: "en", label: m.outputEnglish },
-          { value: "hi", label: m.outputHindi },
-        ]}
+    <div className="studio-transcript">
+      <label htmlFor={id} className="sr-only">{m.transcriptLabel}</label>
+      <textarea
+        ref={boxRef}
+        id={id}
+        {...transcript.textareaProps}
+        rows={2}
+        placeholder={m.transcriptPlaceholder}
+        className="studio-transcript-text text-readout"
       />
 
-      <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-3">
-        <div className="flex flex-wrap gap-2">
-          {speech.state === "speaking" ? (
-            <Button variant="secondary" size="sm" onClick={speech.pause}>{m.pause}</Button>
-          ) : speech.state === "paused" ? (
-            <Button variant="secondary" size="sm" onClick={speech.resume}>{m.resume}</Button>
-          ) : (
-            <Button variant="primary" size="sm" onClick={speak} disabled={!speech.supported || transcript.isEmpty}>{m.speak}</Button>
-          )}
-          <Button variant="ghost" size="sm" onClick={speech.stop} disabled={speech.state === "idle" || speech.state === "unsupported"}>{m.stop}</Button>
-        </div>
-        {speech.ready && !speech.supported && <p className="text-caption text-muted">{m.speechUnsupported}</p>}
-        {speech.supported && speech.networkVoice[lang] && !speech.networkVoiceAccepted && (
-          <Notice
-            tone="warning"
-            compact
-            title={m.networkVoiceTitle}
-            actions={
-              <Button variant="secondary" size="sm" onClick={speech.acceptNetworkVoice}>{m.networkVoiceAccept}</Button>
-            }
-          >
-            {formatMessage(m.networkVoiceWarning, { language: lang === "hi" ? m.outputHindi : m.outputEnglish })}
-          </Notice>
+      <div className="studio-transcript-tools">
+        {!compact && (
+          <>
+            <Button variant="secondary" size="sm" leadingIcon={<Space />} onClick={transcript.insertSpace}>{m.insertSpace}</Button>
+            <Button variant="secondary" size="sm" leadingIcon={<Delete />} onClick={transcript.backspace} disabled={transcript.isEmpty}>{m.backspace}</Button>
+          </>
         )}
-        <Slider label={m.speechRate} min={0.5} max={1.5} step={0.1} value={speech.rate} onValueChange={speech.setRate} formatValue={(v) => `${v.toFixed(1)}×`} />
-        <p className="text-caption text-muted">{m.speechReadsLabels}</p>
+        <Button variant="secondary" size="sm" leadingIcon={<Undo2 />} onClick={transcript.undo} disabled={!transcript.canUndo}>{m.undo}</Button>
+        <Button ref={clearRef} variant="ghost" size="sm" onClick={clear} disabled={transcript.isEmpty}>{m.clear}</Button>
+        <div className="studio-output">
+        <Button variant="secondary" size="sm" leadingIcon={<Clipboard />} disabled={!text.trim()} onClick={() => void output.copy()}>{m.copy}</Button>
+        <IconButton label={m.exportText} variant="secondary" size="sm" tooltip disabled={transcript.isEmpty} onClick={() => output.download("txt")}>
+          <Download />
+        </IconButton>
+        {/* One group that never breaks apart. Stop is always there (off until something is spoken), so nothing jumps. */}
+        {(!compact || speaking) && (
+          <span className="studio-speak">
+            {speech.state === "speaking" ? (
+              <Button variant="secondary" size="sm" leadingIcon={<Pause />} ref={speakRef} onClick={speech.pause}>{m.pause}</Button>
+            ) : speech.state === "paused" ? (
+              <Button variant="secondary" size="sm" leadingIcon={<Play />} ref={speakRef} onClick={speech.resume}>{m.resume}</Button>
+            ) : (
+              <Button variant="secondary" size="sm" leadingIcon={<Volume2 />} ref={speakRef} onClick={output.speak} disabled={!output.canSpeak}>{m.speak}</Button>
+            )}
+            <IconButton label={t.stopSpeaking} variant="secondary" size="sm" tooltip disabled={!speaking} onClick={stopSpeaking}>
+              <Square />
+            </IconButton>
+          </span>
+        )}
+        </div>
       </div>
 
-      {toast && (
-        <p role="status" className="text-small text-ink">
-          {toast}
-        </p>
+      <div role="status" className="studio-transcript-status text-small text-ink">
+        {cleared ? (
+          <>
+            <span>{t.cleared}</span>
+            <Button ref={undoClearRef} variant="secondary" size="sm" leadingIcon={<Undo2 />} onClick={undoClear}>{t.undoClear}</Button>
+          </>
+        ) : (
+          output.message
+        )}
+      </div>
+
+      {output.needsConsent && (
+        <Notice
+          tone="warning"
+          compact
+          title={m.networkVoiceTitle}
+          actions={<Button variant="secondary" size="sm" onClick={speech.acceptNetworkVoice}>{m.networkVoiceAccept}</Button>}
+        >
+          {formatMessage(m.networkVoiceWarning, { language: transcript.outputLanguage === "hi" ? m.outputHindi : m.outputEnglish })}
+        </Notice>
       )}
+      {speech.ready && !speech.supported && <p className="text-caption text-muted">{m.speechUnsupported}</p>}
+      {transcript.showsMissingHindi && <p className="text-caption text-muted">{m.noHindiMappingDetail}</p>}
+      {transcript.showsUnreviewedHindi && <p className="text-caption text-muted">{m.hindiNotReviewedDetail}</p>}
     </div>
+  );
+}
+
+/** The transcript controls that are not needed while signing. They open in place under the stage. */
+export function TranscriptOptions({ transcript, output }: Pick<TranscriptPanelProps, "transcript" | "output">) {
+  const m = useMessages(languageMessages);
+  const t = useMessages(studioMessages);
+  const { speech } = output;
+  return (
+    <Disclosure
+      summary={t.more}
+      aside={`${counted(transcript.characterCount, m.characterCountOne, m.characterCount)} · ${counted(transcript.wordCount, m.wordCountOne, m.wordCount)}`}
+    >
+      <div className="flex flex-col gap-5 text-ink">
+        <SegmentedControl<OutputLanguage>
+          label={m.outputLanguageLabel}
+          hint={m.outputLanguageHelp}
+          value={transcript.outputLanguage}
+          onValueChange={transcript.setOutputLanguage}
+          options={[
+            { value: "en", label: m.outputEnglish },
+            { value: "hi", label: m.outputHindi },
+          ]}
+        />
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm" leadingIcon={<CornerDownLeft />} onClick={transcript.insertNewLine}>{m.insertNewLine}</Button>
+          <Button variant="secondary" size="sm" leadingIcon={<Download />} disabled={transcript.isEmpty} onClick={() => output.download("json")}>{m.exportJson}</Button>
+        </div>
+        <Slider
+          label={m.speechRate}
+          hint={m.speechReadsLabels}
+          min={0.5}
+          max={1.5}
+          step={0.1}
+          value={speech.rate}
+          onValueChange={speech.setRate}
+          formatValue={(v) => `${v.toFixed(1)}×`}
+        />
+      </div>
+    </Disclosure>
   );
 }

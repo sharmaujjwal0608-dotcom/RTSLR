@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, Heading } from "@/components/ui";
 import { useMessages } from "@/i18n";
@@ -7,8 +8,30 @@ import { cn } from "@/lib/cn";
 import { SECTION_IDS, commonMessages, sectionTitles, type SectionId } from "./sections";
 
 /**
- * One numbered section of the R&D document. The section is focusable from
- * script only (tabIndex -1) so the jump menu can move focus to it.
+ * Where a link to `#id` lands. The page's scroll padding clears the site
+ * header; under `lg` the margin also clears the sticky section bar.
+ */
+export const anchorClass = "scroll-mt-16 lg:scroll-mt-2";
+
+/* The tint of a link's target is drawn on a pseudo-element that reaches past
+   the text on both sides, so the text keeps its place on the page grid and
+   never touches the edge of the tint. `isolate` keeps it behind the text only. */
+const targetTint =
+  "relative isolate outline-none target:before:absolute target:before:-inset-x-3 target:before:-z-10 target:before:rounded-field target:before:bg-background-secondary";
+
+/** A record that a link can point to: focusable from script, tinted while it is the target. It has its own vertical padding. */
+export const entryTargetClass = `${anchorClass} ${targetTint} target:before:inset-y-0`;
+
+/** The same for a target without padding of its own, such as a heading. */
+export const lineTargetClass = `${anchorClass} ${targetTint} target:before:-inset-y-2`;
+
+/**
+ * One section of the R&D document, closed until asked for (the first one
+ * starts open). It is a native `<details>`, like `<Disclosure>`, so the page
+ * search of the browser finds the text inside and the page works without
+ * scripts. It does not animate its height: a section is thousands of pixels
+ * tall, and a link to a place deep inside must land at once. `navigation.ts`
+ * opens it for links and for printing.
  */
 export function DocSection({
   id,
@@ -27,47 +50,73 @@ export function DocSection({
       id={id}
       aria-labelledby={headingId}
       tabIndex={-1}
-      className="scroll-mt-40 border-t border-line pt-10 outline-none lg:scroll-mt-28"
+      data-doc-section=""
+      className={cn(anchorClass, "border-b border-line outline-none")}
     >
-      <p aria-hidden="true" className="mb-3 font-mono text-label text-muted">
-        {String(SECTION_IDS.indexOf(id) + 1).padStart(2, "0")}
-      </p>
-      <Heading id={headingId} size="h2" className="break-words">
-        {titles[id]}
-      </Heading>
-      {intro ? <div className="mt-5 flex max-w-reading flex-col gap-4 text-body text-muted">{intro}</div> : null}
-      <div className="mt-10">{children}</div>
+      {/* The browser or a link may open it before React takes over. */}
+      <details open={id === SECTION_IDS[0]} suppressHydrationWarning className="group/section">
+        <summary className="group/summary flex cursor-pointer list-none items-center gap-4 rounded-mark py-5 [&::-webkit-details-marker]:hidden">
+          <Heading id={headingId} size="h2" className="min-w-0 flex-1 break-words">
+            {titles[id]}
+          </Heading>
+          <ChevronDown
+            aria-hidden="true"
+            className="size-5 shrink-0 text-muted transition-transform group-hover/summary:text-ink group-open/section:rotate-180"
+          />
+        </summary>
+        <div className="pt-2 pb-14">
+          {intro ? <div className="mb-10 flex max-w-reading flex-col gap-4 text-body text-muted">{intro}</div> : null}
+          {children}
+        </div>
+      </details>
     </section>
   );
 }
 
-/** Sub-heading inside a section. */
+/** Sub-heading inside a section. With an `id` it is a place the search can link to. */
 export function SubHeading({ children, id, className }: { children: ReactNode; id?: string; className?: string }) {
   return (
-    <Heading as="h3" size="h3" id={id} className={cn("break-words", className)}>
+    <Heading
+      as="h3"
+      size="h3"
+      id={id}
+      tabIndex={id ? -1 : undefined}
+      className={cn("break-words", id && `${anchorClass} outline-none`, className)}
+    >
       {children}
     </Heading>
   );
 }
 
 /**
- * Horizontally scrollable, keyboard-focusable wrapper for a wide table, so
- * the table never widens the page.
+ * A link to a place on this page. A plain `<a>` on purpose: the browser
+ * changes the address and `navigation.ts` opens the section around the place.
  */
-export function ScrollRegion({ label, children }: { label: string; children: ReactNode }) {
-  const common = useMessages(commonMessages);
+export function HashLink({
+  id,
+  mono = false,
+  className,
+  children,
+}: {
+  id: string;
+  /** For a record id shown as the link text. */
+  mono?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div>
-      <div
-        role="region"
-        aria-label={label}
-        tabIndex={0}
-        className="w-full min-w-0 overflow-x-auto rounded-card border border-line bg-surface [contain:inline-size]"
-      >
-        {children}
-      </div>
-      <p className="mt-2 text-caption text-muted lg:hidden">{common.scrollHint}</p>
-    </div>
+    <a
+      href={`#${id}`}
+      className={cn(
+        "rounded-mark text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink",
+        mono
+          ? "inline-flex min-h-8 items-center font-mono text-label break-all pointer-coarse:min-h-11"
+          : "font-semibold",
+        className,
+      )}
+    >
+      {children}
+    </a>
   );
 }
 
@@ -87,12 +136,9 @@ export function VerifiedBadge({ verified }: { verified: boolean }) {
 /** Mono id that links to an entry in the reference list on the same page. */
 export function ReferenceLink({ id }: { id: string }) {
   return (
-    <a
-      href={`#${id}`}
-      className="font-mono text-label break-all text-accent-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent-ink"
-    >
+    <HashLink id={id} mono>
       {id}
-    </a>
+    </HashLink>
   );
 }
 

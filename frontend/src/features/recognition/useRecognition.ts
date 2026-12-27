@@ -16,6 +16,7 @@ import {
   RecognitionController,
   type FrameSubscribe,
   type ModelLoadStatus,
+  type PipelineDeps,
   type RecognitionControllerOptions,
   type RecognitionSettings,
   type RecognitionSnapshot,
@@ -36,6 +37,8 @@ export type UseRecognitionOptions = {
   onCommit?: (event: CommitEvent) => void;
   /** Advanced/testing: store, model factory and timing overrides. Read once on mount. */
   controllerOptions?: RecognitionControllerOptions;
+  /** v2 pipeline dependencies; null/undefined = legacy Stabilizer (the fallback). */
+  pipeline?: PipelineDeps | null;
 };
 
 export type UseRecognitionResult = {
@@ -56,12 +59,14 @@ export type UseRecognitionResult = {
   clearRecordingStatus: () => void;
   /** Clear votes, hold timer and model temporal state (e.g. when the camera stops). */
   reset: () => void;
+  /** Ask for the current model again, e.g. after it failed to load. Does nothing while that model is loading or ready. */
+  reload: () => void;
 };
 
 const getServerSnapshot = (): RecognitionSnapshot => INITIAL_RECOGNITION_SNAPSHOT;
 
 export function useRecognition(options: UseRecognitionOptions): UseRecognitionResult {
-  const { subscribe, modelId, settings, onCommit, controllerOptions } = options;
+  const { subscribe, modelId, settings, onCommit, controllerOptions, pipeline } = options;
 
   const [controller] = useState(() => new RecognitionController(controllerOptions));
   const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot, getServerSnapshot);
@@ -89,6 +94,11 @@ export function useRecognition(options: UseRecognitionOptions): UseRecognitionRe
   }, [controller, minScore, holdSeconds, cooldownSeconds, repeatWhileHeld]);
 
   useEffect(() => {
+    if (pipeline) controller.setPipeline("v2", pipeline);
+    else controller.setPipeline("legacy");
+  }, [controller, pipeline]);
+
+  useEffect(() => {
     if (!subscribe) return;
     const unsubscribe = subscribe(controller.handleFrame);
     return () => {
@@ -110,6 +120,9 @@ export function useRecognition(options: UseRecognitionOptions): UseRecognitionRe
   const cancelRecording = useCallback(() => controller.cancelRecording(), [controller]);
   const clearRecordingStatus = useCallback(() => controller.clearRecordingStatus(), [controller]);
   const reset = useCallback(() => controller.reset(), [controller]);
+  const reload = useCallback(() => {
+    void controller.setModel(modelId);
+  }, [controller, modelId]);
 
   return {
     state: snapshot.state,
@@ -122,5 +135,6 @@ export function useRecognition(options: UseRecognitionOptions): UseRecognitionRe
     cancelRecording,
     clearRecordingStatus,
     reset,
+    reload,
   };
 }

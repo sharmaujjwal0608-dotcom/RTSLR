@@ -1,0 +1,392 @@
+/* ==========================================================================
+   RTSLR motion
+   Owner: D02. How to use each class: docs/frontend-transformation/MOTION.md.
+
+   Rules for everything in this file:
+   - Durations and easings come from the tokens in globals.css
+     (--duration-*, --ease-calm-curve, --ease-exit, --ease-emphasis, --rise).
+   - Only opacity and transform are animated. The one exception is the height
+     of a disclosure, which has to push the content below it.
+   - State never waits for an animation. Every class is decoration on top of a
+     real state (`open`, `hidden`, mounted or not). Where a browser lacks a
+     feature the change is simply instant.
+   - Under prefers-reduced-motion nothing moves; opacity may fade for at most
+     --duration-fast. See the last block.
+   - Transforms use the `transform` property on purpose, so they add to the
+     Tailwind translate / scale / rotate utilities instead of replacing them.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Sheet and dialog: enter and exit.
+
+   .motion-sheet   a panel toggled with the `hidden` attribute, or a <dialog>.
+                   Fades and slides a short way. Set the direction with
+                   --motion-x / --motion-y (default: 0.5rem down into place).
+   .motion-dialog  a <dialog>. Fades and scales up slightly, backdrop fades.
+   -------------------------------------------------------------------------- */
+
+.motion-sheet,
+.motion-dialog {
+  transition-property: opacity, transform, overlay, display;
+  transition-duration: var(--duration-moderate);
+  transition-timing-function: var(--ease-emphasis);
+  transition-behavior: allow-discrete;
+}
+
+@starting-style {
+  .motion-sheet {
+    opacity: 0;
+    transform: translate(var(--motion-x, 0), var(--motion-y, -0.5rem));
+  }
+
+  .motion-dialog {
+    opacity: 0;
+    transform: translate(var(--motion-x, 0), var(--motion-y, 0.5rem)) scale(var(--motion-scale, 0.97));
+  }
+}
+
+.motion-sheet[hidden],
+dialog.motion-sheet:not([open]) {
+  opacity: 0;
+  transform: translate(var(--motion-x, 0), var(--motion-y, -0.5rem));
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-exit);
+}
+
+dialog.motion-dialog:not([open]) {
+  opacity: 0;
+  transform: translate(var(--motion-x, 0), var(--motion-y, 0.5rem)) scale(var(--motion-scale, 0.97));
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-exit);
+}
+
+dialog:is(.motion-sheet, .motion-dialog)::backdrop {
+  transition-property: opacity, overlay, display;
+  transition-duration: var(--duration-moderate);
+  transition-timing-function: var(--ease-calm-curve);
+  transition-behavior: allow-discrete;
+}
+
+@starting-style {
+  dialog:is(.motion-sheet, .motion-dialog)[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+dialog:is(.motion-sheet, .motion-dialog):not([open])::backdrop {
+  opacity: 0;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-exit);
+}
+
+/* --------------------------------------------------------------------------
+   Disclosure: .motion-disclosure on a <details>. The content grows and fades
+   in, and shrinks and fades out. Browsers without ::details-content or
+   interpolate-size open and close it at once.
+   -------------------------------------------------------------------------- */
+
+@supports selector(::details-content) {
+  .motion-disclosure {
+    interpolate-size: allow-keywords;
+  }
+
+  .motion-disclosure::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow-y: clip;
+    transition-property: block-size, opacity, content-visibility;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-exit);
+    transition-behavior: allow-discrete;
+  }
+
+  .motion-disclosure[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+    transition-duration: var(--duration-moderate);
+    transition-timing-function: var(--ease-calm-curve);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Scroll reveal: driven by <Reveal> and <RevealGroup> (components/ui/Reveal).
+   The server sends data-reveal="static", which has no style at all. Only the
+   script can set "pending", and only for content below the first screen.
+   On paper and with reduced motion these rules do not exist, so the content
+   is always visible there.
+   -------------------------------------------------------------------------- */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal="pending"],
+  [data-reveal-group="pending"] > * {
+    opacity: 0;
+    transform: translateY(var(--reveal-y, var(--rise)));
+  }
+
+  [data-reveal="shown"] {
+    animation: motion-reveal var(--duration-slow) var(--ease-calm-curve) var(--reveal-delay, 0s) backwards;
+  }
+
+  [data-reveal-group="shown"] > * {
+    animation: motion-reveal var(--duration-slow) var(--ease-calm-curve) backwards;
+    animation-delay: calc(var(--reveal-step, 0s) * var(--reveal-index, 0));
+  }
+}
+
+/* Stagger: one step per child, and no more than six steps. */
+[data-reveal-group] > * { --reveal-index: 0; }
+[data-reveal-group] > :nth-child(2) { --reveal-index: 1; }
+[data-reveal-group] > :nth-child(3) { --reveal-index: 2; }
+[data-reveal-group] > :nth-child(4) { --reveal-index: 3; }
+[data-reveal-group] > :nth-child(5) { --reveal-index: 4; }
+[data-reveal-group] > :nth-child(6) { --reveal-index: 5; }
+[data-reveal-group] > :nth-child(n + 7) { --reveal-index: 6; }
+
+@keyframes motion-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-y, var(--rise)));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   One-shot feedback. Each plays once when the element appears; to play it
+   again give the element a new React `key`.
+
+   .motion-enter          a notice, error or result that has just appeared.
+   .motion-commit         "this was added": a short pop with a success tint.
+                          Use it on a block or inline-block element that is
+                          not itself focusable.
+   .motion-tab-indicator  the mark of the selected tab or sub-navigation
+                          item. Render it only inside the selected item: it
+                          draws itself in when the selection moves there.
+   -------------------------------------------------------------------------- */
+
+.motion-enter {
+  animation: motion-enter var(--duration-base) var(--ease-calm-curve) backwards;
+}
+
+@keyframes motion-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+.motion-commit {
+  animation: motion-commit var(--duration-slow) var(--ease-calm-curve);
+}
+
+@keyframes motion-commit {
+  0% {
+    transform: scale(0.96);
+    background-color: var(--success-soft);
+  }
+
+  40% {
+    transform: scale(1.04);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes motion-commit-flash {
+  from {
+    background-color: var(--success-soft);
+  }
+}
+
+.motion-tab-indicator {
+  animation: motion-tab-indicator var(--duration-base) var(--ease-calm-curve) backwards;
+}
+
+@keyframes motion-tab-indicator {
+  from {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Loading. These are the only things that loop, and they exist only while
+   something is loading. Always pair them with words (see MOTION.md).
+
+   .motion-spin           on the spinner icon.
+   .motion-indeterminate  on the bar of a progress track: an element as wide
+                          as the track, inside a track that clips overflow.
+   .motion-shimmer        on an empty skeleton block that has its own
+                          background. A soft highlight passes over it.
+   -------------------------------------------------------------------------- */
+
+.motion-spin {
+  animation: motion-spin calc(var(--duration-slow) * 1.6) linear infinite;
+}
+
+@keyframes motion-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.motion-indeterminate {
+  transform-origin: 0 50%;
+  animation: motion-indeterminate calc(var(--duration-slow) * 3) var(--ease-calm-curve) infinite;
+}
+
+@keyframes motion-indeterminate {
+  from {
+    transform: translateX(-40%) scaleX(0.4);
+  }
+
+  to {
+    transform: translateX(100%) scaleX(0.4);
+  }
+}
+
+/* Paint containment clips the highlight and anchors it to the block without
+   changing the block's own `position`. */
+.motion-shimmer {
+  overflow: hidden;
+  contain: paint;
+}
+
+.motion-shimmer::before {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--surface) 70%, transparent),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: motion-shimmer calc(var(--duration-slow) * 3) var(--ease-calm-curve) infinite;
+  content: "";
+}
+
+@keyframes motion-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   View transitions (React <ViewTransition>, see components/ui/PageTransition).
+
+   motion-page   class of a page that arrives: a short fade in. Pages have no
+                 leaving animation, so going to the Studio or a call starts
+                 no transition (see PageTransition).
+   motion-morph  class of a shared element (sign card to sign page).
+   The header keeps its place while a page changes.
+   -------------------------------------------------------------------------- */
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-new(.motion-page) {
+  animation: motion-fade-in var(--duration-base) var(--ease-calm-curve) both;
+}
+
+::view-transition-group(.motion-morph) {
+  animation-duration: var(--duration-moderate);
+  animation-timing-function: var(--ease-emphasis);
+}
+
+@keyframes motion-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Named only while a transition runs: a permanent name would make the header
+   a backdrop root and could change its frosted background. */
+:root:active-view-transition .site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+  z-index: 1;
+  animation: none;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion: nothing moves. Opacity may fade for at most --duration-fast.
+   The global reset in globals.css does not reach ::view-transition-*, so
+   those are handled here.
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-sheet,
+  .motion-dialog,
+  .motion-sheet[hidden],
+  dialog:is(.motion-sheet, .motion-dialog):not([open]) {
+    transform: none;
+    transition-duration: var(--duration-fast);
+  }
+
+  @starting-style {
+    .motion-sheet,
+    .motion-dialog {
+      transform: none;
+    }
+  }
+
+  dialog:is(.motion-sheet, .motion-dialog)::backdrop {
+    transition-duration: var(--duration-fast);
+  }
+
+  @supports selector(::details-content) {
+    .motion-disclosure::details-content,
+    .motion-disclosure[open]::details-content {
+      transition-property: opacity, content-visibility;
+      transition-duration: var(--duration-fast);
+    }
+  }
+
+  .motion-enter,
+  .motion-tab-indicator {
+    animation: motion-fade-in var(--duration-fast) var(--ease-calm-curve) backwards;
+  }
+
+  .motion-commit {
+    animation: motion-commit-flash var(--duration-fast) var(--ease-calm-curve);
+  }
+
+  .motion-spin,
+  .motion-shimmer::before {
+    animation: none;
+  }
+
+  /* A still, dashed bar: it cannot be mistaken for a full one. */
+  .motion-indeterminate {
+    -webkit-mask-image: repeating-linear-gradient(90deg, black 0 0.5rem, transparent 0.5rem 1rem);
+    mask-image: repeating-linear-gradient(90deg, black 0 0.5rem, transparent 0.5rem 1rem);
+    animation: none;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: var(--duration-fast) !important;
+    animation-delay: 0s !important;
+  }
+
+  ::view-transition-old(.motion-morph) {
+    display: none !important;
+  }
+}

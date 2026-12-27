@@ -2,7 +2,7 @@
 
 Owner: Agent 07. Written 2026-11-21.
 
-**These are plans. None of these experiments has been run and there are no RTSLR results.** `research/data/rtslr-experiments.json` is `[]` and stays empty until an experiment is actually executed and its artefacts are saved.
+**These are plans. None of the experiments EXP-001 to EXP-008 has been run as written.** `research/data/rtslr-experiments.json` holds only runs that were really executed and whose result files are saved. Since 2026-12-26 it records the four training runs behind the shipped experimental models, under their training-workspace ids (exp-0012, exp-0013, exp-0014, exp-0016). Those are not runs of the plans below, and none of them is a validation: read each record's protocol and its "Not shown" note.
 
 Background and reference IDs are in `docs/RESEARCH_NOTES.md`.
 
@@ -43,6 +43,7 @@ Record schema (added in the second pass; validated by `frontend/src/content/rese
   "commit": "git commit hash of the code that produced the result",
   "datasetVersion": "name and version of the dataset",
   "signers": 12,
+  "signersNote": "only when signers is null: why the number is not known",
   "samples": 18400,
   "protocol": "for example: leave-one-signer-out",
   "featureVersion": "rtslr-features-1",
@@ -53,7 +54,7 @@ Record schema (added in the second pass; validated by `frontend/src/content/rese
 }
 ```
 
-`value` is a number; `spread` is the standard deviation across folds or `null`; `unit` may be an empty string. The R&D page labels a record "pilot" when `signers` is below 5. The values above only illustrate the shape: they are not results.
+`value` is a number; `spread` is the standard deviation across folds or `null`; `unit` may be an empty string. `signers` counts the people the result was measured on who were not in the training data. It is `null` when that is not known (for example a dataset without signer ids), and `signersNote` must then say why; `null` never means zero and never meets a minimum number of signers. The R&D page labels a record "pilot" when `signers` is below 5 or `null`. The values above only illustrate the shape: they are not results.
 
 **Feature vector note (second pass).** The application implements `rtslr-features-1` (63-D per hand, 156-D coordinated two-hand vector, `docs/MODEL_CONTRACTS.md`), not the 158-value `dualhand-v1` proposal named below. Experiments must state which of the two they used in `featureVersion`; EXP-004 should include `rtslr-features-1` as a variant.
 

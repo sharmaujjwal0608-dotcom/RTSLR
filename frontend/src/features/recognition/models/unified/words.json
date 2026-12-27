@@ -1,0 +1,210 @@
+{
+ "actor": {
+  "en": "Actor",
+  "hi": "अभिनेता"
+ },
+ "alright": {
+  "en": "Alright",
+  "hi": "ठीक है"
+ },
+ "artist": {
+  "en": "Artist",
+  "hi": "कलाकार"
+ },
+ "author": {
+  "en": "Author",
+  "hi": "लेखक"
+ },
+ "bank": {
+  "en": "Bank",
+  "hi": "बैंक"
+ },
+ "city": {
+  "en": "City",
+  "hi": "शहर"
+ },
+ "court": {
+  "en": "Court",
+  "hi": "अदालत"
+ },
+ "doctor": {
+  "en": "Doctor",
+  "hi": "डॉक्टर"
+ },
+ "good afternoon": {
+  "en": "Good afternoon",
+  "hi": "शुभ दोपहर"
+ },
+ "good evening": {
+  "en": "Good evening",
+  "hi": "शुभ संध्या"
+ },
+ "good morning": {
+  "en": "Good morning",
+  "hi": "सुप्रभात"
+ },
+ "good night": {
+  "en": "Good night",
+  "hi": "शुभ रात्रि"
+ },
+ "ground": {
+  "en": "Ground",
+  "hi": "मैदान"
+ },
+ "he": {
+  "en": "He",
+  "hi": "वह"
+ },
+ "hello": {
+  "en": "Hello",
+  "hi": "नमस्ते"
+ },
+ "hospital": {
+  "en": "Hospital",
+  "hi": "अस्पताल"
+ },
+ "house": {
+  "en": "House",
+  "hi": "घर"
+ },
+ "how are you": {
+  "en": "How are you",
+  "hi": "आप कैसे हैं"
+ },
+ "i": {
+  "en": "I",
+  "hi": "मैं"
+ },
+ "india": {
+  "en": "India",
+  "hi": "भारत"
+ },
+ "it": {
+  "en": "It",
+  "hi": "यह"
+ },
+ "job": {
+  "en": "Job",
+  "hi": "नौकरी"
+ },
+ "lawyer": {
+  "en": "Lawyer",
+  "hi": "वकील"
+ },
+ "library": {
+  "en": "Library",
+  "hi": "पुस्तकालय"
+ },
+ "location": {
+  "en": "Location",
+  "hi": "स्थान"
+ },
+ "manager": {
+  "en": "Manager",
+  "hi": "प्रबंधक"
+ },
+ "market": {
+  "en": "Market",
+  "hi": "बाज़ार"
+ },
+ "office": {
+  "en": "Office",
+  "hi": "कार्यालय"
+ },
+ "park": {
+  "en": "Park",
+  "hi": "पार्क"
+ },
+ "patient": {
+  "en": "Patient",
+  "hi": "मरीज़"
+ },
+ "pleased": {
+  "en": "Pleased",
+  "hi": "प्रसन्न"
+ },
+ "police": {
+  "en": "Police",
+  "hi": "पुलिस"
+ },
+ "priest": {
+  "en": "Priest",
+  "hi": "पुजारी"
+ },
+ "reporter": {
+  "en": "Reporter",
+  "hi": "पत्रकार"
+ },
+ "restaurant": {
+  "en": "Restaurant",
+  "hi": "रेस्टोरेंट"
+ },
+ "school": {
+  "en": "School",
+  "hi": "विद्यालय"
+ },
+ "secretary": {
+  "en": "Secretary",
+  "hi": "सचिव"
+ },
+ "she": {
+  "en": "She",
+  "hi": "वह"
+ },
+ "soldier": {
+  "en": "Soldier",
+  "hi": "सैनिक"
+ },
+ "store or shop": {
+  "en": "Shop",
+  "hi": "दुकान"
+ },
+ "street or road": {
+  "en": "Road",
+  "hi": "सड़क"
+ },
+ "student": {
+  "en": "Student",
+  "hi": "छात्र"
+ },
+ "teacher": {
+  "en": "Teacher",
+  "hi": "शिक्षक"
+ },
+ "temple": {
+  "en": "Temple",
+  "hi": "मंदिर"
+ },
+ "thank you": {
+  "en": "Thank you",
+  "hi": "धन्यवाद"
+ },
+ "they": {
+  "en": "They",
+  "hi": "वे"
+ },
+ "train station": {
+  "en": "Train station",
+  "hi": "रेलवे स्टेशन"
+ },
+ "university": {
+  "en": "University",
+  "hi": "विश्वविद्यालय"
+ },
+ "waiter": {
+  "en": "Waiter",
+  "hi": "वेटर"
+ },
+ "we": {
+  "en": "We",
+  "hi": "हम"
+ },
+ "you": {
+  "en": "You",
+  "hi": "आप"
+ },
+ "you (plural)": {
+  "en": "You (plural)",
+  "hi": "आप सब"
+ }
+}

@@ -4,8 +4,9 @@
  *
  * Default selection:
  *   1. the validated ISL model, when available;
- *   2. otherwise the bundled experimental two-hand ISL model.
- * The experimental user-trained model (ASL samples) is offered separately.
+ *   2. otherwise Stage A of the unified model (letters and words), which is trained only on data that allows
+ *      commercial use (owner decision H-04, 2026-12-26).
+ * The model trained from a person's own samples is offered separately.
  */
 
 import type { ModelInfo, ModelKind, SignModel } from "../../types/recognition";
@@ -21,10 +22,10 @@ import {
   type ValidatedIslProbe,
 } from "./models/validatedIsl";
 import { getSampleStore, type SampleStore } from "./sampleStore";
-import { BUNDLED_ISL_INFO, BUNDLED_ISL_MODEL_ID, BundledIslModel } from "./models/bundledIsl";
+import { UNIFIED_INFO, UNIFIED_MODEL_ID, UnifiedModel } from "./models/unified";
 
 export const MODEL_IDS = {
-  bundledIsl: BUNDLED_ISL_MODEL_ID,
+  unified: UNIFIED_MODEL_ID,
   validatedIsl: VALIDATED_ISL_MODEL_ID,
   islUser: ISL_USER_MODEL_ID,
   legacyAsl: LEGACY_ASL_MODEL_ID,
@@ -68,27 +69,28 @@ export function isRegisteredModelId(id: string): id is RegisteredModelId {
  * @param validatedIslAvailable result of `probeValidatedIslModel().available` (false today).
  */
 export function selectDefaultModelId(validatedIslAvailable: boolean): RegisteredModelId {
-  return validatedIslAvailable ? MODEL_IDS.validatedIsl : MODEL_IDS.bundledIsl;
+  return validatedIslAvailable ? MODEL_IDS.validatedIsl : MODEL_IDS.unified;
 }
 
 /**
- * Every model the app knows, in display order. Pass the probe result when you
- * have it; without it the validated ISL model is listed as not available,
- * which is the truth until a model file is published.
+ * Every model the app knows, in display order: the letters-and-words model, the person's own samples, the ASL rules
+ * that only the simulator uses, and last the slot for a validated model. The owner had the second word model, the
+ * letters-only model and the research model removed on 2026-12-27 (H-17). Pass the probe result when you have it;
+ * without it the validated ISL model is listed as not available, which is the truth until a model file is published.
  */
 export function listModels(probe?: ValidatedIslProbe | null): RegistryEntry[] {
   const validatedAvailable = probe?.available === true;
   const defaultId = selectDefaultModelId(validatedAvailable);
   const entries: Omit<RegistryEntry, "isDefault" | "kindLabel">[] = [
-    { id: MODEL_IDS.bundledIsl, info: BUNDLED_ISL_INFO, availability: "available", unavailableReason: null },
+    { id: MODEL_IDS.unified, info: UNIFIED_INFO, availability: "available", unavailableReason: null },
+    { id: MODEL_IDS.islUser, info: ISL_USER_INFO, availability: "available", unavailableReason: null },
+    { id: MODEL_IDS.legacyAsl, info: LEGACY_ASL_INFO, availability: "available", unavailableReason: null },
     {
       id: MODEL_IDS.validatedIsl,
       info: VALIDATED_ISL_PLACEHOLDER_INFO,
       availability: validatedAvailable ? "available" : "not_available",
       unavailableReason: validatedAvailable ? null : (probe?.message ?? NO_VALIDATED_ISL_MODEL),
     },
-    { id: MODEL_IDS.legacyAsl, info: LEGACY_ASL_INFO, availability: "available", unavailableReason: null },
-    { id: MODEL_IDS.islUser, info: ISL_USER_INFO, availability: "available", unavailableReason: null },
   ];
   return entries.map((entry) => ({
     ...entry,
@@ -105,14 +107,21 @@ export type ModelFactoryDeps = {
 };
 
 /**
+ * What a person can choose: not the simulator's ASL rules, and not a model that does not exist yet.
+ */
+export function choosableModels(models: readonly RegistryEntry[]): RegistryEntry[] {
+  return models.filter((model) => model.availability === "available" && model.id !== MODEL_IDS.legacyAsl);
+}
+
+/**
  * Creates an unloaded model. Call `load()` before `predict()`.
  * Creating the validated ISL model always succeeds; its `load()` rejects with
  * ModelLoadError ("not_found") while no model file exists.
  */
 export function createModel(id: string, deps: ModelFactoryDeps = {}): SignModel {
   switch (id) {
-    case MODEL_IDS.bundledIsl:
-      return new BundledIslModel();
+    case MODEL_IDS.unified:
+      return new UnifiedModel();
     case MODEL_IDS.validatedIsl:
       return new ValidatedIslModel(deps.validatedIsl);
     case MODEL_IDS.islUser:

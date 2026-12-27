@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Badge, Button, ExternalLink, Input, Notice, Select } from "@/components/ui";
+import { useEffect, useMemo, useState } from "react";
+import { Button, Disclosure, EmptyState, ExternalLink, Input, Select } from "@/components/ui";
 import {
   EMPTY_DATASET_FILTER,
   datasetFilterOptions,
@@ -13,15 +13,13 @@ import {
 import type { Dataset, DatasetMotion } from "@/content/research/types";
 import { defineMessages, useMessages } from "@/i18n";
 import { commonMessages } from "./sections";
-import { DocSection, Fact, VerifiedBadge } from "./parts";
+import { REVEAL_EVENT } from "./navigation";
+import { DocSection, Fact, VerifiedBadge, entryTargetClass } from "./parts";
 
 const messages = defineMessages({
   en: {
     intro:
-      "Candidate ISL datasets found in the source survey. No files were downloaded or inspected: each entry records what its source page says, and \"unverified\" means the page could not be opened.",
-    noneUsedTitle: "RTSLR uses none of these datasets",
-    noneUsed:
-      "No verified, freely downloadable, multi-signer dataset of static ISL letters and digits was found. A licence must be re-read on its source page before any dataset is used.",
+      "The datasets RTSLR has used come first, each with what it was used for. After them come the other ISL datasets found in the source survey. Licence and size are recorded as the source page states them, and \"unverified\" means the page could not be opened.",
     filters: "Filter datasets",
     search: "Search",
     searchHint: "Name, classes, licence or description",
@@ -41,14 +39,14 @@ const messages = defineMessages({
     modality: "Modality",
     licence: "Licence, as recorded",
     usedByRtslr: "Used by RTSLR",
+    usedFor: "What RTSLR used it for",
+    authors: "Authors, as recorded",
+    more: "Signers, format, authors and how this record was checked",
     openSource: "Open the source page",
   },
   hi: {
     intro:
-      "स्रोत सर्वेक्षण में मिले संभावित ISL डेटासेट। कोई फ़ाइल डाउनलोड या जाँची नहीं गई: हर प्रविष्टि वही दर्ज करती है जो उसके स्रोत पृष्ठ पर लिखा है, और \"असत्यापित\" का अर्थ है कि वह पृष्ठ खोला नहीं जा सका।",
-    noneUsedTitle: "RTSLR इनमें से किसी डेटासेट का उपयोग नहीं करता",
-    noneUsed:
-      "स्थिर ISL अक्षरों और अंकों का ऐसा कोई डेटासेट नहीं मिला जो सत्यापित हो, मुफ़्त डाउनलोड हो सके और जिसमें कई संकेतकर्ता हों। किसी भी डेटासेट के उपयोग से पहले उसका लाइसेंस उसके स्रोत पृष्ठ पर दोबारा पढ़ना ज़रूरी है।",
+      "पहले वे डेटासेट हैं जिनका RTSLR ने उपयोग किया है, और हर एक के साथ लिखा है कि किस काम में। उनके बाद स्रोत सर्वेक्षण में मिले बाक़ी ISL डेटासेट हैं। लाइसेंस और आकार वैसे ही दर्ज हैं जैसे स्रोत पेज पर लिखे हैं, और \"असत्यापित\" का अर्थ है कि वह पेज खोला नहीं जा सका।",
     filters: "डेटासेट छाँटें",
     search: "खोजें",
     searchHint: "नाम, श्रेणियाँ, लाइसेंस या विवरण",
@@ -68,7 +66,10 @@ const messages = defineMessages({
     modality: "माध्यम",
     licence: "लाइसेंस, जैसा दर्ज है",
     usedByRtslr: "RTSLR द्वारा उपयोग",
-    openSource: "स्रोत पृष्ठ खोलें",
+    usedFor: "RTSLR ने किस काम में लिया",
+    authors: "लेखक, जैसे दर्ज हैं",
+    more: "संकेतकर्ता, माध्यम, लेखक और इस अभिलेख की जाँच",
+    openSource: "स्रोत पेज खोलें",
   },
 });
 
@@ -78,54 +79,85 @@ function DatasetEntry({ dataset }: { dataset: Dataset }) {
   const headingId = `${dataset.id}-name`;
   return (
     <li>
-      <article aria-labelledby={headingId} className="border-b border-line py-8">
+      <article
+        id={dataset.id}
+        aria-labelledby={headingId}
+        tabIndex={-1}
+        className={`${entryTargetClass} pt-10`}
+      >
         <header className="flex flex-col gap-3">
-          <h3 id={headingId} lang="en" className="text-h4 break-words text-ink">
+          <h3 id={headingId} lang="en" className="max-w-reading text-h3 break-words text-ink">
             {dataset.name}
           </h3>
-          <div className="flex flex-wrap gap-2">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-caption text-muted">
             <VerifiedBadge verified={dataset.verified} />
-            <Badge plain>{dataset.signLanguage}</Badge>
-            <Badge plain>{t.motions[dataset.staticOrDynamic]}</Badge>
-          </div>
+            <span>
+              <span lang="en">{dataset.signLanguage}</span>, {t.motions[dataset.staticOrDynamic]}
+            </span>
+          </p>
         </header>
 
         <p lang="en" className="mt-4 max-w-reading text-body text-ink">
           {dataset.description}
         </p>
 
-        <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
-          <Fact label={t.classes}>
-            <span lang="en">{dataset.classes}</span>
-          </Fact>
-          <Fact label={t.signers}>
-            <span lang="en">{dataset.signers}</span>
-          </Fact>
-          <Fact label={t.size}>
-            <span lang="en">{dataset.size}</span>
-          </Fact>
-          <Fact label={t.modality}>
-            <span lang="en">{dataset.modality}</span>
-          </Fact>
-          <Fact label={t.licence} className="sm:col-span-2">
+        {/* First what a reader decides on: use, licence, size, limits. */}
+        <dl className="mt-6 grid max-w-reading gap-y-5">
+          <Fact label={t.usedByRtslr}>{dataset.usedByRtslr ? common.yes : common.no}</Fact>
+          {dataset.usedFor ? (
+            <Fact label={t.usedFor}>
+              <span lang="en">{dataset.usedFor}</span>
+            </Fact>
+          ) : null}
+          <Fact label={t.licence}>
             <span lang="en">{dataset.license}</span>
           </Fact>
-          <Fact label={common.verificationNote} className="sm:col-span-2">
-            <span lang="en">{dataset.verificationNote}</span>
-          </Fact>
-          <Fact label={common.limitations} className="sm:col-span-2">
+        </dl>
+        <dl className="mt-5 grid max-w-reading gap-x-8 gap-y-5 sm:grid-cols-2">
+            <Fact label={t.classes}>
+              <span lang="en">{dataset.classes}</span>
+            </Fact>
+            <Fact label={t.size}>
+              <span lang="en">{dataset.size}</span>
+            </Fact>
+        </dl>
+        <dl className="mt-5 grid max-w-reading gap-y-5">
+          <Fact label={common.limitations}>
             <span lang="en">{dataset.limitations}</span>
           </Fact>
-          <Fact label={t.usedByRtslr}>{dataset.usedByRtslr ? common.yes : common.no}</Fact>
           <Fact label={common.source}>
             <ExternalLink href={dataset.url} newTabLabel={common.newTab} className="text-small">
               {t.openSource}
             </ExternalLink>
           </Fact>
         </dl>
+
+        <Disclosure summary={t.more} className="mt-4">
+          <dl className="grid max-w-reading gap-y-5 pt-1">
+            <Fact label={t.signers}>
+              <span lang="en">{dataset.signers}</span>
+            </Fact>
+            <Fact label={t.modality}>
+              <span lang="en">{dataset.modality}</span>
+            </Fact>
+            {dataset.authors ? (
+              <Fact label={t.authors}>
+                <span lang="en">{dataset.authors}</span>
+              </Fact>
+            ) : null}
+            <Fact label={common.verificationNote}>
+              <span lang="en">{dataset.verificationNote}</span>
+            </Fact>
+          </dl>
+        </Disclosure>
       </article>
     </li>
   );
+}
+
+/** The datasets RTSLR has used, then the rest; the order of the records is kept inside each group. */
+export function usedFirst(datasets: readonly Dataset[]): Dataset[] {
+  return [...datasets.filter((dataset) => dataset.usedByRtslr), ...datasets.filter((dataset) => !dataset.usedByRtslr)];
 }
 
 export function DatasetExplorer({ datasets }: { datasets: Dataset[] }) {
@@ -134,20 +166,26 @@ export function DatasetExplorer({ datasets }: { datasets: Dataset[] }) {
   const [filter, setFilter] = useState<DatasetFilter>(EMPTY_DATASET_FILTER);
 
   const options = useMemo(() => datasetFilterOptions(datasets), [datasets]);
-  const shown = useMemo(() => filterDatasets(datasets, filter), [datasets, filter]);
+  const shown = useMemo(() => usedFirst(filterDatasets(datasets, filter)), [datasets, filter]);
   const update = (patch: Partial<DatasetFilter>) => setFilter((current) => ({ ...current, ...patch }));
+
+  // A link or a search result may point to a dataset the filters have taken out of the list.
+  useEffect(() => {
+    const onReveal = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      if (datasets.some((dataset) => dataset.id === id)) setFilter(EMPTY_DATASET_FILTER);
+    };
+    window.addEventListener(REVEAL_EVENT, onReveal);
+    return () => window.removeEventListener(REVEAL_EVENT, onReveal);
+  }, [datasets]);
 
   return (
     <DocSection id="datasets" intro={<p>{t.intro}</p>}>
-      <Notice tone="warning" title={t.noneUsedTitle} className="max-w-narrow">
-        {t.noneUsed}
-      </Notice>
-
       <form
         role="search"
         aria-label={t.filters}
         onSubmit={(event) => event.preventDefault()}
-        className="mt-8 grid max-w-narrow gap-5 rounded-card border border-line bg-surface p-5 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid max-w-narrow gap-5 sm:grid-cols-2 xl:grid-cols-4"
       >
         <Input
           label={t.search}
@@ -187,7 +225,7 @@ export function DatasetExplorer({ datasets }: { datasets: Dataset[] }) {
       </form>
 
       <div className="mt-5 flex min-h-11 max-w-narrow flex-wrap items-center justify-between gap-3">
-        <p role="status" aria-live="polite" className="font-mono text-label text-ink">
+        <p role="status" aria-live="polite" className="text-small text-ink">
           {t.count(shown.length, datasets.length)}
         </p>
         {isFilterActive(filter) ? (
@@ -198,9 +236,9 @@ export function DatasetExplorer({ datasets }: { datasets: Dataset[] }) {
       </div>
 
       {shown.length === 0 ? (
-        <Notice tone="neutral" title={t.emptyTitle} className="mt-4 max-w-narrow">
+        <EmptyState title={t.emptyTitle} className="mt-4 max-w-narrow">
           {t.empty}
-        </Notice>
+        </EmptyState>
       ) : (
         <ul aria-label={t.listLabel} className="mt-2 flex max-w-narrow flex-col border-t border-line">
           {shown.map((dataset) => (

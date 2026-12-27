@@ -25,6 +25,15 @@ const PALM_POINTS = [0, 5, 9, 13, 17];
 
 /** RGB triplets per slot. The chip also differs by marker shape. */
 const SLOT_RGB: readonly [string, string] = ["45, 212, 191", "251, 191, 36"];
+/** Colour strings built once instead of per frame. */
+const SLOT_STYLE = SLOT_RGB.map((rgb) => ({
+  glowInner: `rgba(${rgb}, 0.16)`,
+  glowOuter: `rgba(${rgb}, 0)`,
+  tip: `rgba(${rgb}, 0.95)`,
+  box: `rgba(${rgb}, 0.65)`,
+  chipStroke: `rgba(${rgb}, 0.6)`,
+  marker: `rgb(${rgb})`,
+}));
 
 export type CoverTransform = { drawW: number; drawH: number; offsetX: number; offsetY: number };
 
@@ -78,7 +87,10 @@ export type OverlayInput = {
   mirror: boolean;
   settings: Pick<TrackingSettings, "showSkeleton" | "showBoundingBox" | "showLabels">;
   getLabel?: OverlayLabelProvider | null;
-  /** Text of the badge drawn while the simulator is the source. */
+  /**
+   * Text of the badge drawn while the simulator is the source. An empty string draws no badge: for a page that
+   * labels the simulator itself, beside the canvas. Left out, the default text is drawn.
+   */
   simulatorBadge?: string;
   fontFamily?: string;
 };
@@ -108,6 +120,7 @@ function drawSimulatorBackdrop(ctx: CanvasRenderingContext2D, size: CanvasSize, 
   }
   ctx.stroke();
 
+  if (!badge) return;
   ctx.font = `600 11px ${font}`;
   ctx.textBaseline = "middle";
   const w = ctx.measureText(badge).width + 20;
@@ -130,7 +143,7 @@ function drawHand(
   input: OverlayInput,
   font: string,
 ) {
-  const rgb = SLOT_RGB[hand.slot];
+  const style = SLOT_STYLE[hand.slot];
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
@@ -154,8 +167,8 @@ function drawHand(
   for (const p of pts) radius = Math.max(radius, Math.hypot(p.x - cx, p.y - cy));
   radius = Math.max(radius * 1.15, 12);
   const glow = ctx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius);
-  glow.addColorStop(0, `rgba(${rgb}, 0.16)`);
-  glow.addColorStop(1, `rgba(${rgb}, 0)`);
+  glow.addColorStop(0, style.glowInner);
+  glow.addColorStop(1, style.glowOuter);
   ctx.fillStyle = glow;
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -180,7 +193,7 @@ function drawHand(
       const tip = FINGERTIPS.has(i);
       ctx.beginPath();
       ctx.arc(pts[i].x, pts[i].y, tip ? 2.6 : 1.8, 0, Math.PI * 2);
-      ctx.fillStyle = tip ? `rgba(${rgb}, 0.95)` : "rgba(255, 255, 255, 0.85)";
+      ctx.fillStyle = tip ? style.tip : "rgba(255, 255, 255, 0.85)";
       ctx.fill();
     }
   }
@@ -193,7 +206,7 @@ function drawHand(
 
   if (input.settings.showBoundingBox && bw > 0 && bh > 0) {
     roundedRect(ctx, bx, by, bw, bh, 10);
-    ctx.strokeStyle = `rgba(${rgb}, 0.65)`;
+    ctx.strokeStyle = style.box;
     ctx.lineWidth = 1;
     ctx.stroke();
   }
@@ -213,12 +226,12 @@ function drawHand(
     roundedRect(ctx, chipX, chipY, chipW, chipH, chipH / 2);
     ctx.fillStyle = "rgba(12, 12, 16, 0.72)";
     ctx.fill();
-    ctx.strokeStyle = `rgba(${rgb}, 0.6)`;
+    ctx.strokeStyle = style.chipStroke;
     ctx.lineWidth = 1;
     ctx.stroke();
 
     // Slot marker: a circle for slot 0, a square for slot 1 (not colour alone).
-    ctx.fillStyle = `rgb(${rgb})`;
+    ctx.fillStyle = style.marker;
     ctx.beginPath();
     if (hand.slot === 0) ctx.arc(chipX + 12, chipY + chipH / 2, 3.5, 0, Math.PI * 2);
     else ctx.rect(chipX + 8.5, chipY + chipH / 2 - 3.5, 7, 7);
@@ -247,6 +260,63 @@ export function renderOverlay(ctx: CanvasRenderingContext2D, size: CanvasSize, i
     if (hand.landmarks.length < 21) continue;
     drawHand(ctx, size, hand, projectLandmarks(hand.landmarks, transform, input.mirror), input, font);
   }
+}
+
+/**
+ * What the canvas shows after a render, for skipping redundant redraws. Only frames without hands are
+ * skipped: the label provider and landmarks can change whenever a hand is visible.
+ */
+export type OverlayKey = {
+  width: number;
+  height: number;
+  dpr: number;
+  source: FrameSource;
+  /** True when no hand was drawn. */
+  empty: boolean;
+  badge: string | undefined;
+};
+
+export function overlayKey(size: CanvasSize, input: Pick<OverlayInput, "frame" | "source" | "simulatorBadge">): OverlayKey {
+  let empty = true;
+  const hands = input.frame?.hands;
+  if (hands) {
+    for (let i = 0; i < hands.length; i++) {
+      if (hands[i].landmarks.length >= 21) {
+        empty = false;
+        break;
+      }
+    }
+  }
+  return {
+    width: size.width,
+    height: size.height,
+    dpr: size.dpr,
+    source: input.source,
+    empty,
+    badge: input.source === "simulator" ? input.simulatorBadge : undefined,
+  };
+}
+
+/** True when drawing `next` would reproduce exactly what `prev` already left on the canvas. */
+export function overlayUnchanged(prev: OverlayKey | null, next: OverlayKey): boolean {
+  return (
+    prev !== null &&
+    prev.empty &&
+    next.empty &&
+    prev.width === next.width &&
+    prev.height === next.height &&
+    prev.dpr === next.dpr &&
+    prev.source === next.source &&
+    prev.badge === next.badge
+  );
+}
+
+/** True when the canvas is not displayed (display:none or detached), so drawing would be wasted. */
+export function isCanvasHidden(canvas: HTMLCanvasElement): boolean {
+  if (canvas.isConnected === false) return true;
+  return canvas.clientWidth === 0 && canvas.clientHeight === 0 && typeof canvas.getClientRects === "function"
+    ? canvas.getClientRects().length === 0
+    : false;
 }
 
 /** Clears the whole canvas (used when tracking stops). */

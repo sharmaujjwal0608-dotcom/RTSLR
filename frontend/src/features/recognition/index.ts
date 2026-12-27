@@ -22,6 +22,7 @@ export {
   MODEL_IDS,
   MODEL_KIND_LABELS,
   NO_VALIDATED_ISL_MODEL,
+  choosableModels,
   createModel,
   isRegisteredModelId,
   listModels,
@@ -77,6 +78,20 @@ export type { StabilizerConfig, StabilizerMemory, StabilizerStep } from "./stabi
 
 export { LEGACY_ASL_INFO, LEGACY_ASL_MODEL_ID, LegacyAslModel } from "./models/legacyAsl";
 export {
+  UNIFIED_INFO,
+  UNIFIED_MODEL_ID,
+  UNIFIED_STABILIZER,
+  UNIFIED_WORDS,
+  UnifiedModel,
+  WORD_DELAY_RANGE,
+  WORD_SCORE_RANGE,
+  setUnifiedWordDelay,
+  setUnifiedWordScore,
+  unifiedClassId,
+  unifiedLive,
+} from "./models/unified";
+export type { UnifiedLive } from "./models/unified";
+export {
   DEFAULT_KNN_OPTIONS,
   ISL_USER_INFO,
   ISL_USER_MODEL_ID,
@@ -102,6 +117,8 @@ export {
   ValidatedIslModel,
 } from "./models/validatedIsl";
 
+export { StrayLetters } from "./strayLetters";
+export { signingHint, useSigningHint, type SigningHint } from "./coaching";
 export { REASONS } from "./reasons";
 export type { ReasonKey } from "./reasons";
 export { ValidationError } from "./safeJson";

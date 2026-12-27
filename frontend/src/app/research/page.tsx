@@ -10,37 +10,38 @@ import { References } from "@/components/research/References";
 import { ResearchContents } from "@/components/research/ResearchContents";
 import { ResearchHeader } from "@/components/research/ResearchHeader";
 import { Roadmap } from "@/components/research/Roadmap";
-import { Container } from "@/components/ui";
-import { SOURCES_CHECKED_ON, loadResearchData } from "@/content/research";
+import { Container, PageTransition } from "@/components/ui";
+import { LOCAL_RECORDS_CHECKED_ON, SOURCES_CHECKED_ON, loadResearchData } from "@/content/research";
 
 export const metadata: Metadata = {
-  title: "Research and development",
+  title: "R&D notes",
   description:
-    "The RTSLR lab notebook: pipeline architecture, model kinds, feature specification, surveyed ISL datasets, planned experiments, published results from other groups, references and roadmap. No validated ISL model exists yet.",
+    "The RTSLR R&D notes: how the system works, the models and their limits, the feature layout, ISL datasets, experiments, published results from other groups, references and the roadmap. The model is experimental and not validated.",
 };
 
 /**
- * /research: one long document. The records come from research/data/*.json
- * (validated at build time); every interactive part is a client component.
+ * /research: one long document in nine sections. The first is open, the rest
+ * open from the section list, the search or a link (`#id`). The records come
+ * from research/data/*.json (validated at build time); every interactive part
+ * is a client component.
  */
 export default function ResearchPage() {
   const data = loadResearchData();
 
   return (
-    <>
-      <ResearchHeader
-        checkedOn={SOURCES_CHECKED_ON}
-        referenceCount={data.references.length}
-        verifiedReferenceCount={data.references.filter((reference) => reference.verified).length}
-        datasetCount={data.datasets.length}
-        datasetsUsed={data.datasets.filter((dataset) => dataset.usedByRtslr).length}
-        experimentCount={data.experiments.length}
-      />
+    <PageTransition>
+      <ResearchHeader checkedOn={SOURCES_CHECKED_ON} localCheckedOn={LOCAL_RECORDS_CHECKED_ON} />
       <Container className="relative overflow-x-clip pb-section">
         {/* ResearchContents is sticky against this wrapper, so it must be its direct child. */}
         <div className="lg:grid lg:grid-cols-12 lg:gap-x-[var(--column-gap)]">
-          <ResearchContents />
-          <div className="flex min-w-0 flex-col gap-14 [overflow-wrap:anywhere] lg:col-span-9 lg:gap-20">
+          <ResearchContents
+            datasets={data.datasets}
+            experiments={data.experiments}
+            references={data.references}
+            roadmap={data.roadmap}
+          />
+          {/* Each section is a row between hairlines, closed until it is asked for. */}
+          <div className="min-w-0 border-t border-line [overflow-wrap:anywhere] lg:col-span-9">
             <Overview />
             <ArchitectureExplorer />
             <ModelExplorer />
@@ -53,6 +54,6 @@ export default function ResearchPage() {
           </div>
         </div>
       </Container>
-    </>
+    </PageTransition>
   );
 }

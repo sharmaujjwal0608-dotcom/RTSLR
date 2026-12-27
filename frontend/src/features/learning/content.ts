@@ -4,8 +4,9 @@
  * What this file is: a vocabulary list with English and Hindi meanings, grouped
  * into lessons. What it is NOT: a description of how any sign is formed. RTSLR
  * holds no verified ISL demonstration media, so every shipped item has
- * `media: null`, and no validated ISL model exists, so every item has
- * `recognition: "none"`.
+ * `media: null`. No validated ISL model exists, so every item has
+ * `recognition: "none"`: the Studio's experimental models read the letters and
+ * some of these words, but nothing can check whether a learner signed correctly.
  *
  * Ids match the backend seed (`backend/app/db/seed_data/curriculum.json` and
  * `sign_id_for` in `backend/app/db/seed.py`): `isl-<category>-<slug of English>`.
@@ -17,6 +18,7 @@
  */
 
 import type { VocabularyKind } from "@/features/language/vocabulary";
+import { SIGN_LANGUAGE, signIdFor } from "./signId";
 
 export type LocalizedText = { en: string; hi: string };
 
@@ -125,7 +127,8 @@ export const DICTIONARY_SOURCE: SignSource = Object.freeze({
   verified: false,
 });
 
-export const SIGN_LANGUAGE = "ISL";
+// The id rule is in ./signId.ts, for pages that need an id but not this list.
+export { SIGN_LANGUAGE, signIdFor };
 
 /* ------------------------------------------------------------------ */
 /* Source tables                                                       */
@@ -316,15 +319,6 @@ const SEEDS: readonly CategorySeed[] = [
 /* ------------------------------------------------------------------ */
 /* Derived, frozen collections                                         */
 /* ------------------------------------------------------------------ */
-
-function slug(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-}
-
-/** Same rule as `sign_id_for` in backend/app/db/seed.py. */
-export function signIdFor(category: CategoryId, en: string): string {
-  return `${SIGN_LANGUAGE.toLowerCase()}-${category}-${slug(en)}`;
-}
 
 function kindOf(en: string): SignKind {
   if (/^[A-Z]$/.test(en)) return "letter";

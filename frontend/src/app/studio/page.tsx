@@ -4,9 +4,9 @@ import { StudioClient } from "@/components/studio/StudioClient";
 import { LoadingContent } from "@/components/layout/SystemPages";
 
 export const metadata: Metadata = {
-  title: "Recognition Studio",
+  title: "Studio",
   description:
-    "Camera-based sign recognition that runs entirely in your browser. The default model recognises supported Indian Sign Language alphabet poses.",
+    "Sign to your camera and read Indian Sign Language letters and words as text. Recognition runs entirely in your browser. The model is experimental and not validated.",
 };
 
 export default function StudioPage() {

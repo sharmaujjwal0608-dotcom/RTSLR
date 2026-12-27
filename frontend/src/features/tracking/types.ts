@@ -2,6 +2,7 @@
  * Feature-local types for the tracking layer. Shared contracts live in
  * `@/types/recognition`; nothing here changes them.
  */
+import type { FrameExtras } from "@/features/pipeline/contracts";
 import type { FrameFeatures, Handedness, Landmark, TrackedHand } from "@/types/recognition";
 
 /** Where a frame came from. Carried next to every frame so synthetic input can
@@ -14,6 +15,8 @@ export type FacingMode = "user" | "environment";
 export type RawHandDetection = {
   /** 21 landmarks in unmirrored image coordinates. */
   landmarks: Landmark[];
+  /** Metric, hand-centred landmarks when the detector reports them. */
+  worldLandmarks?: Landmark[];
   handedness: Handedness;
   handednessScore: number;
 };
@@ -77,6 +80,12 @@ export type TrackingSettings = {
   showBoundingBox: boolean;
   showLabels: boolean;
   smoothing: SmoothingSettings;
+  /** Also run body-pose tracking and attach raw landmarks to each camera frame
+   *  (`HandFrame.raw`). Needed by the fingerspelling sequence model; off by default. */
+  withPose: boolean;
+  /** Run MediaPipe detection in a Web Worker (experimental, off by default). Read when the camera starts;
+   *  any worker failure falls back to main-thread detection. */
+  detectInWorker?: boolean;
 };
 
 export type TrackingState = {
@@ -94,7 +103,12 @@ export type TrackingState = {
   cameraLive: boolean;
 };
 
-export type FrameMeta = { source: FrameSource };
+export type FrameMeta = {
+  source: FrameSource;
+  /** Augmenter results and per-stage timings for this frame (never part of the model input).
+   *  `timings.listeners`/`timings.total` are filled in after the listeners return. */
+  extras?: FrameExtras;
+};
 
 export type FrameListener = (features: FrameFeatures, meta: FrameMeta) => void;
 

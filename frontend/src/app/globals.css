@@ -1,9 +1,14 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   RTSLR design system — tokens
-   Owner: Agent 02. Reference: docs/DESIGN_SYSTEM.md and /design-system.
-   Light theme only. Contrast ratios are recorded in docs/DESIGN_SYSTEM.md.
+   RTSLR design system: tokens. This file is the one source.
+   Owner: D01 W01. Reference: docs/frontend-transformation/DESIGN_SYSTEM.md.
+
+   Themes:  light (here) and dark (dark.css, on <html data-theme="dark">).
+   Scopes:  [data-tone="ink"] and [data-tone="brand"] re-map the same token
+            names for a dark band, so utilities work inside them unchanged.
+   Checked: tokens.contrast.test.ts computes every text and border pair in
+            all four scopes. Change a colour here, then run that test.
    ========================================================================== */
 
 :root {
@@ -21,10 +26,10 @@
 
   /* Lines */
   --line: #e5ded5; /* decorative hairlines and card edges */
-  --line-strong: #8c857b; /* form control borders (>= 3:1) */
+  --line-strong: #857e74; /* form control borders (>= 3:1 on every light ground) */
 
   /* Accent: warm clay. `accent` is for marks and fills only, never body text. */
-  --accent: #D96B43;
+  --accent: #d3663e; /* >= 3:1 on all three page grounds */
   --accent-ink: #974124; /* accent as text */
   --accent-soft: #fae9e1; /* accent as a tint behind ink or accent-ink text */
 
@@ -44,15 +49,72 @@
 
   --focus: #101010;
 
-  /* Layout and motion constants used by base rules below. */
+  /* Teal ramp: one family, anchored on teal-900, the teal of the first
+     screen (hue 209). The hue drifts toward mint as the steps get lighter
+     (182 at teal-50), so pale teal does not read as the blue of `info`.
+     Primitives: use them only in this file and in dark.css. Components use
+     the semantic tokens below. */
+  --teal-50: #eff8f6;
+  --teal-100: #ddf0ec;
+  --teal-200: #c1ddd9;
+  --teal-300: #9dc4c0;
+  --teal-400: #74a4a3;
+  --teal-500: #4d8485;
+  --teal-600: #2f666a;
+  --teal-700: #1d4d52;
+  --teal-800: #15393f;
+  --teal-900: #10292d;
+  --teal-950: #091d20;
+  --mint: #a5e4d0; /* the one signal colour: focus on dark grounds, "live" */
+
+  /* Teal as a ground: the "stage" for camera, captions and the first screen.
+     The same in both themes. [data-tone="brand"] maps the page tokens here. */
+  --brand-ground: var(--teal-900);
+  --brand-raised: var(--teal-800); /* panel or card on the stage */
+  --brand-sunken: var(--teal-950); /* well, letterbox around the video */
+  --brand-line: var(--teal-700); /* hairline on teal: decorative only */
+  --brand-line-strong: var(--teal-400); /* control border on teal (>= 3:1) */
+  --brand-text: #faf6f0; /* the page cream, as text on teal */
+  --brand-muted: var(--teal-200); /* secondary text on teal */
+
+  /* Teal on a page ground: current item, selected segment, the mark. */
+  --brand-ink: var(--teal-700); /* teal as text or mark */
+  --brand-soft: var(--teal-100); /* tint behind brand-ink or ink text */
+
+  /* Live: camera on, model running, call connected. Mint is only legible on
+     dark grounds, so a live mark always sits on brand-ground, brand-raised,
+     brand-sunken, an ink band or a dark-theme ground. */
+  --live: var(--mint);
+
+  /* Categorical tints: two, and no more. They sort content into two kinds
+     and never mean a status.
+     teal = the signing side (camera, hand, landmarks, the person signing)
+     iris = the language side (written output, the other person in a call) */
+  --tint-teal: var(--teal-100);
+  --tint-teal-ink: var(--teal-700);
+  --tint-iris: #e8e4f1;
+  --tint-iris-ink: #4e3f68;
+
+  /* Scrim: fixed in every theme and scope, so a backdrop is always dark. */
+  --scrim: rgb(9 29 32 / 0.62); /* behind a dialog, drawer or sheet */
+  --scrim-strong: rgb(9 29 32 / 0.86); /* plate behind text placed on video */
+
+  /* Disabled controls: a flat fill, no shadow, never opacity. */
+  --disabled: #ebe5dc;
+  --disabled-ink: #80796f; /* >= 3:1 on `disabled` */
+  --disabled-line: #d9d2c8;
+
+  --on-accent: #101010; /* text on an accent fill, in every theme */
+
+  /* Layout constants used by base rules below. */
   --header-height: 4.5rem;
-  --ease-calm-curve: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --page-columns: repeat(12, minmax(0, 1fr));
+  --column-gap: clamp(1rem, 2vw, 1.75rem);
+  --ease-calm-curve: var(--ease-calm); /* older name, kept for existing CSS */
 
   /* Font stacks. The Devanagari face sits inside the sans stack, so Hindi
      glyphs resolve to Noto Sans Devanagari while Latin stays in Outfit. */
-  --stack-sans:
-    var(--font-outfit), var(--font-devanagari), ui-sans-serif, system-ui, "Segoe UI", "Nirmala UI",
-    sans-serif;
+  --stack-sans: var(--font-outfit), var(--font-devanagari), system-ui, sans-serif;
   --stack-hindi: var(--font-devanagari), "Nirmala UI", "Noto Sans Devanagari", sans-serif;
   --stack-mono:
     var(--font-plex-mono), var(--font-devanagari), ui-monospace, "Cascadia Mono", Consolas,
@@ -91,9 +153,101 @@
   --info-ink: #8dbbe6;
   --info-soft: #1b2d40;
   --focus: #faf6f0;
+  --brand-ink: var(--teal-200);
+  --brand-soft: var(--teal-800);
+  --tint-teal: var(--teal-800);
+  --tint-teal-ink: var(--teal-200);
+  --tint-iris: #322d3e;
+  --tint-iris-ink: #d8ceee;
+  --disabled: #262422;
+  --disabled-ink: #8c857b;
+  --disabled-line: #3a3733;
   --elev-soft: none;
   --elev-lift: none;
   --elev-float: none;
+}
+
+/* Brand band: the teal stage. Works like the ink band above: the page tokens
+   are re-mapped, so text-ink, text-muted, border-line, bg-surface, the status
+   colours and the focus ring are all correct inside <… data-tone="brand">.
+   The values are the same in both themes; `accent` comes from the theme.
+   No shadows on teal: a raised panel is shown by its fill and a hairline. */
+[data-tone="brand"] {
+  color-scheme: dark;
+  --background: var(--brand-ground);
+  --background-secondary: var(--brand-sunken);
+  --surface: var(--brand-raised);
+  --ink: var(--brand-text);
+  --muted: var(--brand-muted);
+  --on-ink: var(--teal-950);
+  --line: var(--brand-line);
+  --line-strong: var(--brand-line-strong);
+  --accent-ink: #ffb590;
+  --accent-soft: #50301e;
+  --success: #72d8aa;
+  --success-ink: #9ae7c5;
+  --success-soft: #1b4230;
+  --warning: #efbb64;
+  --warning-ink: #ffda98;
+  --warning-soft: #463714;
+  --danger: #ff8b82;
+  --danger-ink: #ffb6ae;
+  --danger-soft: #522d2b;
+  --info: #87c6f4;
+  --info-ink: #b1dcff;
+  --info-soft: #253a55;
+  --focus: var(--mint);
+  --brand-ink: var(--teal-100);
+  --brand-soft: var(--teal-700);
+  --tint-teal: var(--teal-700);
+  --tint-teal-ink: var(--teal-100);
+  --tint-iris: #423c50;
+  --tint-iris-ink: #d8ceee;
+  --disabled: var(--teal-800);
+  --disabled-ink: var(--teal-400);
+  --disabled-line: var(--teal-700);
+  --elev-soft: none;
+  --elev-lift: none;
+  --elev-float: none;
+}
+
+/* Constants. `static` makes each one a real CSS variable on :root as well as
+   a utility, so hand-written CSS and class names read the same value. */
+@theme static {
+  /* Radius: one family. mark 4 · control and field 8 · card 12 · panel 24.
+     rounded-full is for status pills and round icon buttons only. */
+  --radius-mark: 0.25rem;
+  --radius-control: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-panel: 1.5rem;
+
+  /* Layers: z-raised, z-sticky, z-header, z-dropdown, z-overlay, z-modal,
+     z-toast, z-skip. No other z-index value is used. */
+  --z-index-raised: 1; /* a lifted card or focused field over its neighbour */
+  --z-index-sticky: 10; /* sticky bar inside a page */
+  --z-index-header: 40; /* site header and its menu sheet */
+  --z-index-dropdown: 50; /* menu, popover, tooltip */
+  --z-index-overlay: 60; /* scrim */
+  --z-index-modal: 70; /* dialog, drawer */
+  --z-index-toast: 80; /* notification */
+  --z-index-skip: 90; /* skip link: always on top */
+
+  /* Motion. duration-instant … duration-slow, ease-calm, ease-exit and
+     ease-emphasis are the matching utilities. */
+  --duration-instant: 100ms; /* live meters */
+  --duration-fast: 150ms; /* hover, press, colour, anything leaving */
+  --duration-base: 200ms; /* controls and toggles: the default */
+  --duration-moderate: 300ms; /* sheet, dialog, disclosure, tab panel */
+  --duration-slow: 500ms; /* scroll reveal, large cross-fade */
+  --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1); /* default, and entering */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* leaving */
+  --ease-emphasis: cubic-bezier(0.2, 0, 0, 1); /* large moves: sheet, route */
+  --rise: 0.75rem; /* entrance offset */
+
+  /* `transition`, `transition-colors` … with no duration or ease class. */
+  --default-transition-duration: var(--duration-base);
+  --default-transition-timing-function: var(--ease-calm);
 }
 
 @theme inline {
@@ -128,12 +282,34 @@
   --color-info-ink: var(--info-ink);
   --color-info-soft: var(--info-soft);
   --color-focus: var(--focus);
+  --color-on-accent: var(--on-accent);
+
+  --color-brand-ground: var(--brand-ground);
+  --color-brand-raised: var(--brand-raised);
+  --color-brand-sunken: var(--brand-sunken);
+  --color-brand-line: var(--brand-line);
+  --color-brand-line-strong: var(--brand-line-strong);
+  --color-brand-text: var(--brand-text);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-live: var(--live);
+  --color-tint-teal: var(--tint-teal);
+  --color-tint-teal-ink: var(--tint-teal-ink);
+  --color-tint-iris: var(--tint-iris);
+  --color-tint-iris-ink: var(--tint-iris-ink);
+  --color-scrim: var(--scrim);
+  --color-scrim-strong: var(--scrim-strong);
+  --color-disabled: var(--disabled);
+  --color-disabled-ink: var(--disabled-ink);
+  --color-disabled-line: var(--disabled-line);
 
   --font-sans: var(--stack-sans);
   --font-hindi: var(--stack-hindi);
   --font-mono: var(--stack-mono);
 
-  /* Type scale. Each size carries its own line-height, tracking and weight. */
+  /* Type scale. Each size carries its own line-height, tracking and weight.
+     Weights are the four that are loaded for Outfit: 400, 500, 600, 700. */
   --text-display: clamp(2.75rem, 1.35rem + 6.2vw, 6.75rem);
   --text-display--line-height: 0.98;
   --text-display--letter-spacing: -0.045em;
@@ -145,15 +321,21 @@
   --text-h2: clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem);
   --text-h2--line-height: 1.1;
   --text-h2--letter-spacing: -0.03em;
-  --text-h2--font-weight: 650;
+  --text-h2--font-weight: 600;
   --text-h3: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
   --text-h3--line-height: 1.25;
   --text-h3--letter-spacing: -0.015em;
-  --text-h3--font-weight: 650;
+  --text-h3--font-weight: 600;
   --text-h4: 1.0625rem;
   --text-h4--line-height: 1.4;
   --text-h4--letter-spacing: -0.005em;
-  --text-h4--font-weight: 650;
+  --text-h4--font-weight: 600;
+  /* Text that came from hands, read at arm's length: 32px on a phone,
+     48px or more from a 1024px window up. */
+  --text-readout: clamp(2rem, 1.25rem + 3vw, 4rem);
+  --text-readout--line-height: 1.15;
+  --text-readout--letter-spacing: -0.02em;
+  --text-readout--font-weight: 600;
   --text-lead: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem);
   --text-lead--line-height: 1.55;
   --text-body: 1rem;
@@ -165,12 +347,6 @@
   --text-label: 0.75rem;
   --text-label--line-height: 1.35;
   --text-label--letter-spacing: 0.02em;
-
-  /* Element, container and page radii from the Astryx Butter theme. */
-  --radius-control: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-card: 0.75rem;
-  --radius-panel: 1.5rem;
 
   --shadow-soft: var(--elev-soft);
   --shadow-lift: var(--elev-lift);
@@ -188,9 +364,13 @@
   --spacing-section-tight: clamp(2.5rem, 1.5rem + 3.5vw, 4.5rem);
   --spacing-header: var(--header-height);
 
-  /* Motion */
-  --ease-calm: var(--ease-calm-curve);
-  --animate-fade-in: rtslr-fade-in 0.5s var(--ease-calm-curve) both;
+  /* Motion: duration-instant, duration-fast, duration-base, … */
+  --transition-duration-instant: var(--duration-instant);
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-base: var(--duration-base);
+  --transition-duration-moderate: var(--duration-moderate);
+  --transition-duration-slow: var(--duration-slow);
+  --animate-fade-in: rtslr-fade-in var(--duration-slow) var(--ease-calm) both;
 
   @keyframes rtslr-fade-in {
     from {
@@ -200,6 +380,63 @@
       opacity: 1;
     }
   }
+}
+
+/* Tailwind's own names for the band-dependent tokens: var(--color-ink),
+   var(--shadow-soft) and so on. An alias that contains var() is worked out
+   where it is declared, which is :root, so without this rule hand-written
+   CSS that reads var(--color-ink) inside a band would get the page colour.
+   Declared again on the band, each alias follows the band. The list mirrors
+   the aliases in @theme inline above; tokens.contrast.test.ts checks that. */
+[data-tone="ink"],
+[data-tone="brand"] {
+  --color-background: var(--background);
+  --color-background-secondary: var(--background-secondary);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-on-ink: var(--on-ink);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-ink: var(--success-ink);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-ink: var(--info-ink);
+  --color-info-soft: var(--info-soft);
+  --color-focus: var(--focus);
+  --color-on-accent: var(--on-accent);
+  --color-brand-ground: var(--brand-ground);
+  --color-brand-raised: var(--brand-raised);
+  --color-brand-sunken: var(--brand-sunken);
+  --color-brand-line: var(--brand-line);
+  --color-brand-line-strong: var(--brand-line-strong);
+  --color-brand-text: var(--brand-text);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-live: var(--live);
+  --color-tint-teal: var(--tint-teal);
+  --color-tint-teal-ink: var(--tint-teal-ink);
+  --color-tint-iris: var(--tint-iris);
+  --color-tint-iris-ink: var(--tint-iris-ink);
+  --color-scrim: var(--scrim);
+  --color-scrim-strong: var(--scrim-strong);
+  --color-disabled: var(--disabled);
+  --color-disabled-ink: var(--disabled-ink);
+  --color-disabled-line: var(--disabled-line);
+  --shadow-soft: var(--elev-soft);
+  --shadow-lift: var(--elev-lift);
+  --shadow-float: var(--elev-float);
 }
 
 /* ==========================================================================
@@ -238,7 +475,7 @@
 
   ::selection {
     background: var(--accent);
-    color: #101010;
+    color: var(--on-accent);
   }
 
   /* One focus treatment everywhere: a 2px ring in the current ink colour,
@@ -252,7 +489,8 @@
     outline: none;
   }
 
-  [data-tone="ink"] {
+  [data-tone="ink"],
+  [data-tone="brand"] {
     color: var(--ink);
   }
 
@@ -273,7 +511,7 @@
   line-height: 1.8;
 }
 
-:lang(hi) :is(.text-display, .text-h1, .text-h2, .text-h3, .text-h4, .text-lead) {
+:lang(hi) :is(.text-display, .text-h1, .text-h2, .text-h3, .text-h4, .text-lead, .text-readout) {
   letter-spacing: 0;
 }
 
@@ -281,7 +519,7 @@
   line-height: 1.24;
 }
 
-:lang(hi) .text-h2 {
+:lang(hi) :is(.text-h2, .text-readout) {
   line-height: 1.3;
 }
 
@@ -358,4 +596,19 @@
   :is(:disabled, [aria-disabled="true"]) {
     cursor: not-allowed;
   }
+}
+
+/* ==========================================================================
+   Page grid. Twelve columns from 48rem up; <Container> and <SectionHeading>
+   sit on it. Unlayered on purpose so these win over utilities.
+   ========================================================================== */
+
+@media (min-width: 48rem) {
+  .page-container.grid,
+  .page-container > .grid { column-gap: var(--column-gap); }
+  .section-heading { display: grid; grid-template-columns: var(--page-columns); column-gap: var(--column-gap); align-items: end; }
+  .section-heading > :first-child { grid-column: span 8; }
+  .section-heading > :nth-child(2) { grid-column: span 4; justify-self: end; min-width: 0; }
+  .section-heading:not(.section-heading-centered) > :only-child { grid-column: 1 / -1; }
+  .section-heading-centered > :first-child { grid-column: 3 / span 8; justify-self: center; }
 }

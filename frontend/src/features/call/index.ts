@@ -30,6 +30,8 @@ export {
 } from "./captions";
 export type { SigningState } from "./captions";
 
+export { createRoomCode, isRoomCode, readRoomCode, roomLink } from "./roomCode";
+
 export {
   WEBRTC_NOT_IMPLEMENTED,
   createLoopbackTransport,

@@ -1,0 +1,170 @@
+/*
+ * The stage: hands and the text that comes from them. Used by the drawings on Home, Product and Learn.
+ * Colours are tokens, so it follows the tone it is placed in.
+ */
+.hand-figure {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* --hand is the hand itself and --hand-edge the line around it and between the fingers. */
+.hand-figure-hand {
+  --hand: color-mix(in oklab, var(--accent) 34%, white);
+  --hand-edge: var(--teal-800);
+  color: var(--ink);
+}
+
+/* The second hand is mint everywhere, so the two stay apart where they overlap. */
+.hand-figure-hand[data-side="1"] {
+  --hand: var(--mint);
+}
+
+[data-tone="brand"] .hand-figure-hand[data-side="0"] {
+  --hand: color-mix(in oklab, var(--ink) 94%, var(--accent));
+}
+
+[data-tone="brand"] .hand-figure-hand {
+  --hand-edge: color-mix(in oklab, var(--background) 82%, var(--ink));
+}
+
+[data-tone="brand"] .hand-figure-hand[data-side="1"] {
+  color: var(--live);
+}
+
+.hand-figure-skin,
+.hand-figure-edge,
+.hand-figure-lines {
+  fill: none;
+}
+
+.hand-figure-skin {
+  stroke: var(--hand);
+}
+
+.hand-figure-palm {
+  fill: var(--hand);
+}
+
+.hand-figure-edge {
+  stroke: var(--hand-edge);
+}
+
+.hand-figure-lines {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 7;
+}
+
+.hand-figure-point {
+  fill: currentColor;
+}
+
+.sign-stage {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sign-stage-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sign-stage-view > .hand-figure {
+  max-width: 26rem;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.sign-stage-readout {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sign-stage-ring {
+  position: relative;
+  display: grid;
+  width: 4.5rem;
+  height: 4.5rem;
+  flex-shrink: 0;
+  place-items: center;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sign-stage-ring > svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 4;
+}
+
+.sign-stage-ring-fill {
+  stroke: var(--live);
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+}
+
+.sign-stage-text {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: var(--text-readout);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+
+/* A letter that has not been signed yet. The same text is in the field below, so this one may be faint. */
+.sign-stage-text > span:not(.sign-stage-caret, [data-written]) {
+  opacity: 0.3;
+}
+
+.sign-stage-caret {
+  width: 3px;
+  height: 0.9em;
+  margin-left: 0.12em;
+  background: var(--live);
+}
+
+.sign-stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+/* Level with the field: below one line of label text and its gap. The field has a hint under it, so flex-end would not do. */
+.sign-stage-controls > button {
+  margin-top: calc(1lh + 0.5rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sign-stage[data-playing] .sign-stage-ring-fill {
+    /* 900ms is HOLD_MS in SignStage.tsx: the ring fills while one letter is held. */
+    animation: sign-stage-hold 900ms linear both;
+  }
+
+  .sign-stage-text > span {
+    transition: opacity var(--duration-fast) var(--ease-calm-curve);
+  }
+}
+
+@keyframes sign-stage-hold {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}

@@ -108,10 +108,11 @@ so the app-shell indicator required by CAM-08/CAM-09 can be driven from it.
 ## Model loading
 
 `@mediapipe/tasks-vision` is imported dynamically. The wasm runtime comes from
-`/mediapipe/wasm` (same origin). The model file comes from
-`NEXT_PUBLIC_HAND_MODEL_URL`; if unset, the Google-hosted
-`hand_landmarker.task` (float16) is fetched. That default is a third-party
-request: host the file on the app's origin to remove it.
+`/mediapipe/wasm` (same origin). The hand, face and pose models are unchanged
+copies of Google's float16 files in `public/models/mediapipe/float16-1/`, so
+starting the camera makes no request to another site. `NEXT_PUBLIC_HAND_MODEL_URL`
+can point to another copy. The folder name is the model version: the files are
+cached for a year, so a new version needs a new folder.
 
 ## Features
 

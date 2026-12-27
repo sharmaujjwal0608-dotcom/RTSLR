@@ -1,158 +1,119 @@
 import { defineMessages } from "@/i18n";
+import type { WordTopic } from "./words";
 
 export const homeMessages = defineMessages({
   en: {
     hero: {
-      title: "Turn signs into",
-      emphasis: "text and speech.",
-      lead: "Practice Indian Sign Language fingerspelling with your camera, or try the simulator without one.",
+      title: ["Sign to your camera.", "Read it as text."],
+      lead: "RTSLR reads the letters of Indian Sign Language (ISL) and 52 words. It is experimental, so expect mistakes.",
       primary: "Open Studio",
-      demo: "Try the simulator",
+      demo: "Try without a camera",
+      private: "Your camera picture stays in this browser.",
     },
-    today: {
-      title: "What Studio supports",
-      lead: "Compare recognition modes and see where their limits are.",
-      items: [
-        {
-          badge: "Rule-based demo",
-          title: "ASL fingerspelling",
-          text: "The original demo uses hand-written rules to recognize American Sign Language letters.",
-        },
-        {
-          badge: "Custom samples",
-          title: "Custom ASL samples",
-          text: "Record one-hand or two-hand poses in the custom ASL mode. The Studio compares new poses with the samples you provide.",
-        },
-        {
-          badge: "Available",
-          title: "Simulator",
-          text: "Explore Studio with simulated hand movements. The simulator uses sample data and leaves your camera off.",
-        },
-        {
-          badge: "Not available yet",
-          title: "A validated ISL model",
-          text: "No trained ISL model with a documented evaluation across different signers exists yet. It is the next milestone.",
-        },
+    stage: {
+      figure: "Drawing of the ISL letter {letter}",
+      inputLabel: "Spell your name in ISL",
+      inputHint: "Letters A to Z",
+      skipped: "Numbers and other characters are left out: the drawings cover the letters A to Z only.",
+      play: "Show each letter",
+      stop: "Stop",
+      source: "A drawing, not live recognition. Hand shapes measured from photos in the ISLAN (CC BY 4.0) and RealSign (CC0) datasets.",
+      credits: "Who made the datasets",
+    },
+    how: {
+      title: "From hands to text in three steps",
+      lead: "All three happen on your device.",
+      steps: [
+        { title: "The camera sees your hands", text: "It starts when you press the button, and stops when you leave the page or hide the tab." },
+        { title: "The browser finds points on them", text: "21 points on each hand, and your shoulders for words. The picture itself is not kept." },
+        { title: "The sign becomes text", text: "Hold a letter still for half a second. Finish a word by lowering your hands. Then edit, copy or play the text." },
       ],
-      research: "Read the research notes",
-      noticeTitle: "Research preview limits",
-      notice:
-        "Validated ISL translation is still in development. Use a qualified interpreter for medical, legal, emergency, and other high-stakes communication.",
+      link: "How it works, in detail",
     },
-    pipeline: {
-      title: "How a sign becomes text",
-      lead: "Select a step to follow a hand movement from camera to transcript.",
-      link: "See how Studio works",
+    reads: {
+      title: "What it reads today",
+      lettersTitle: "26 letters",
+      lettersLead: "Most ISL letters use both hands. Choose one to study it.",
+      wordsTitle: "52 words",
+      wordsLead: "Single words, not sentences. Slow, clear signing works best.",
+      topics: {
+        talking: "Greetings and pronouns",
+        people: "People",
+        places: "Places",
+        work: "Work",
+      } satisfies Record<WordTopic, string>,
+      more: "You can also record your own signs: they are saved in this browser only.",
+      moreLink: "How the model was tested",
     },
-    features: {
-      title: "Studio features",
+    limits: {
+      title: "What it cannot do yet",
       items: [
-        {
-          title: "Runs in your browser",
-          text: "Your device tracks your hands and recognizes signs locally. Video stays on your device.",
-        },
-        {
-          title: "Two hands, read together",
-          text: "Studio tracks both hands and their positions for supported two-hand signs.",
-        },
-        {
-          title: "Teach it your signs",
-          text: "Record samples in the studio and try them straight away. They are kept in this browser only.",
-        },
-        {
-          title: "Steady before it types",
-          text: "Hold a pose briefly so Studio can check it before adding a letter.",
-        },
-        {
-          title: "English and Hindi interface",
-          text: "Switch menus and controls between English and Hindi.",
-        },
-        {
-          title: "Text, speech and export",
-          text: "Read your transcript, listen to it aloud or save it as text.",
-        },
+        { title: "Understand sentences", text: "ISL has its own grammar, and uses the face and the space around the signer. RTSLR reads neither." },
+        { title: "Keep up with fast signing", text: "Quick signs are missed or read as something else." },
+        { title: "Promise a correct result", text: "The model has not been tested on enough new people yet, so it is not validated." },
+        { title: "Replace an interpreter", text: "For medical, legal or emergency communication, use a qualified interpreter." },
       ],
     },
-    cta: {
-      closingTitle: "Try your first letter",
-      closingLead: "Allow camera access in Studio or start with a simulated hand.",
+    doors: {
+      learn: { title: "Learn ISL", text: "Practise the letters and quiz yourself on what words mean.", go: "Start learning" },
+      call: { title: "Call", text: "One person signs, the other speaks or types. Send a link and both read along.", go: "Start a call" },
     },
   },
   hi: {
     hero: {
-      title: "संकेतों को",
-      emphasis: "पाठ और वाणी में बदलें।",
-      lead: "कैमरे से भारतीय सांकेतिक भाषा के अक्षरों का अभ्यास करें या बिना कैमरे के सिम्युलेटर आज़माएँ।",
+      title: ["कैमरे के सामने संकेत करें।", "पाठ में पढ़ें।"],
+      lead: "RTSLR भारतीय सांकेतिक भाषा (ISL) के अक्षर और 52 शब्द पढ़ता है। यह प्रयोगात्मक है, इसलिए गलतियाँ होंगी।",
       primary: "स्टूडियो खोलें",
-      demo: "सिम्युलेटर आज़माएँ",
+      demo: "बिना कैमरे के आज़माएँ",
+      private: "आपके कैमरे की तस्वीर इसी ब्राउज़र में रहती है।",
     },
-    today: {
-      title: "स्टूडियो में क्या उपलब्ध है",
-      lead: "पहचान के अलग-अलग मोड और उनकी सीमाएँ जानें।",
-      items: [
-        {
-          badge: "नियमों पर आधारित डेमो",
-          title: "ASL फ़िंगरस्पेलिंग",
-          text: "मूल डेमो तय नियमों से अमेरिकी सांकेतिक भाषा के अक्षर पहचानता है।",
-        },
-        {
-          badge: "अपने नमूने",
-          title: "अपने ASL नमूने",
-          text: "ASL मोड में एक या दो हाथ वाली मुद्राएँ रिकॉर्ड करें। स्टूडियो नई मुद्राओं का मिलान आपके दिए नमूनों से करता है।",
-        },
-        {
-          badge: "उपलब्ध",
-          title: "सिम्युलेटर",
-          text: "कृत्रिम हस्त-डेटा, जो बिना कैमरे के पूरा स्टूडियो चलाता है ताकि आप उसका व्यवहार देख सकें। इसका आउटपुट पहचान नहीं है।",
-        },
-        {
-          badge: "अभी उपलब्ध नहीं",
-          title: "प्रमाणित ISL मॉडल",
-          text: "ऐसा कोई प्रशिक्षित ISL मॉडल अभी नहीं है जिसका अलग-अलग संकेतकर्ताओं पर दर्ज किया गया मूल्यांकन हो। यही अगला पड़ाव है।",
-        },
+    stage: {
+      figure: "ISL अक्षर {letter} का चित्र",
+      inputLabel: "अपना नाम ISL में देखें",
+      inputHint: "अंग्रेज़ी अक्षर A से Z",
+      skipped: "संख्याएँ और दूसरे चिह्न छोड़ दिए जाते हैं: चित्र केवल A से Z अक्षरों के हैं।",
+      play: "हर अक्षर दिखाएँ",
+      stop: "रोकें",
+      source: "यह चित्र है, असली पहचान नहीं। हाथों के आकार ISLAN (CC BY 4.0) और RealSign (CC0) डेटासेट की तस्वीरों से मापे गए हैं।",
+      credits: "डेटासेट किसने बनाए",
+    },
+    how: {
+      title: "हाथों से पाठ तक तीन चरण",
+      lead: "तीनों आपके डिवाइस पर ही होते हैं।",
+      steps: [
+        { title: "कैमरा आपके हाथ देखता है", text: "यह बटन दबाने पर शुरू होता है और पेज छोड़ने या टैब छिपाने पर रुक जाता है।" },
+        { title: "ब्राउज़र उन पर बिंदु खोजता है", text: "हर हाथ पर 21 बिंदु, और शब्दों के लिए आपके कंधे भी। तस्वीर सहेजी नहीं जाती।" },
+        { title: "संकेत पाठ बन जाता है", text: "अक्षर को आधे सेकंड स्थिर रखें। शब्द पूरा होने पर हाथ नीचे करें। फिर पाठ को सुधारें, कॉपी करें या सुनें।" },
       ],
-      research: "शोध नोट्स पढ़ें",
-      noticeTitle: "शोध पूर्वावलोकन की सीमाएँ",
-      notice:
-        "मान्य ISL अनुवाद पर काम जारी है। चिकित्सा, क़ानूनी, आपातकालीन या दूसरी गंभीर स्थितियों में योग्य दुभाषिए की मदद लें।",
+      link: "यह कैसे काम करता है, विस्तार से",
     },
-    pipeline: {
-      title: "संकेत से अक्षर कैसे बनता है",
-      lead: "कोई चरण चुनें और देखें कि कैमरे से पहचाना गया संकेत पाठ में कैसे जुड़ता है।",
-      link: "जानें कि स्टूडियो कैसे काम करता है",
+    reads: {
+      title: "यह आज क्या पढ़ता है",
+      lettersTitle: "26 अक्षर",
+      lettersLead: "ISL के ज़्यादातर अक्षर दोनों हाथों से बनते हैं। किसी अक्षर को चुनकर देखें।",
+      wordsTitle: "52 शब्द",
+      wordsLead: "अकेले शब्द, वाक्य नहीं। धीरे और साफ़ संकेत करने पर सबसे अच्छा काम करता है।",
+      topics: {
+        talking: "अभिवादन और सर्वनाम",
+        people: "लोग",
+        places: "जगहें",
+        work: "काम",
+      } satisfies Record<WordTopic, string>,
+      more: "आप अपने संकेत भी रिकॉर्ड कर सकते हैं: वे केवल इसी ब्राउज़र में सहेजे जाते हैं।",
+      moreLink: "मॉडल कैसे जाँचा गया",
     },
-    features: {
-      title: "स्टूडियो की सुविधाएँ",
+    limits: {
+      title: "यह अभी क्या नहीं कर सकता",
       items: [
-        {
-          title: "आपके ब्राउज़र में चलता है",
-          text: "हाथों की ट्रैकिंग और पहचान आपके डिवाइस पर चलती है। वीडियो भेजने के लिए कोई पहचान सर्वर है ही नहीं।",
-        },
-        {
-          title: "दोनों हाथ, एक साथ पढ़े जाते हैं",
-          text: "अधिकतम दो हाथ और उनकी आपसी स्थिति ट्रैक होती है। पहचान चुने गए मोड और उसकी समर्थित मुद्राओं पर निर्भर करती है।",
-        },
-        {
-          title: "इसे अपने संकेत सिखाएँ",
-          text: "स्टूडियो में नमूने रिकॉर्ड करें और तुरंत आज़माएँ। वे केवल इसी ब्राउज़र में रहते हैं।",
-        },
-        {
-          title: "लिखने से पहले स्थिरता",
-          text: "मतदान, होल्ड टाइमर और विराम के कारण डगमगाते अनुमान ट्रांसक्रिप्ट में नहीं पहुँचते।",
-        },
-        {
-          title: "अंग्रेज़ी और हिन्दी इंटरफ़ेस",
-          text: "मेनू और कंट्रोल के लिए अंग्रेज़ी या हिन्दी चुनें। यह सेटिंग इंटरफ़ेस की भाषा बदलती है।",
-        },
-        {
-          title: "पाठ, वाणी और निर्यात",
-          text: "ट्रांसक्रिप्ट स्क्रीन पर पढ़ी जा सकती है, ब्राउज़र की आवाज़ में सुनी जा सकती है या पाठ के रूप में निर्यात की जा सकती है।",
-        },
+        { title: "वाक्य समझना", text: "ISL का अपना व्याकरण है, और उसमें चेहरे और आसपास की जगह का भी उपयोग होता है। RTSLR इन्हें नहीं पढ़ता।" },
+        { title: "तेज़ संकेत पढ़ना", text: "जल्दी किए गए संकेत छूट जाते हैं या कुछ और पढ़े जाते हैं।" },
+        { title: "सही नतीजे का वादा करना", text: "किसी मॉडल को अभी पर्याप्त नए लोगों पर नहीं जाँचा गया है, इसलिए कोई भी प्रमाणित नहीं है।" },
+        { title: "दुभाषिए की जगह लेना", text: "चिकित्सा, क़ानूनी या आपातकालीन बातचीत के लिए योग्य दुभाषिए की मदद लें।" },
       ],
     },
-    cta: {
-      closingTitle: "अपना पहला अक्षर आज़माएँ",
-      closingLead: "स्टूडियो में कैमरे की अनुमति दें या हाथ की कृत्रिम मुद्रा से शुरुआत करें।",
+    doors: {
+      learn: { title: "ISL सीखें", text: "अक्षरों का अभ्यास करें और शब्दों के अर्थ पर ख़ुद को परखें।", go: "सीखना शुरू करें" },
+      call: { title: "कॉल", text: "एक व्यक्ति संकेत करता है, दूसरा बोलता या टाइप करता है। लिंक भेजें और दोनों साथ पढ़ें।", go: "कॉल शुरू करें" },
     },
   },
 });

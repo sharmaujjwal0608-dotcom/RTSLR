@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { AboutPage } from "@/components/marketing/AboutPage";
+import { PageTransition } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Why RTSLR exists, how it grew from a single-file ASL fingerspelling prototype into a modular platform aimed at Indian Sign Language, and the principles it is built on.",
+    "Why RTSLR is being built for Indian Sign Language, what exists today, what comes next, and the rules the project keeps.",
 };
 
 export default function Page() {
-  return <AboutPage />;
+  return (
+    <PageTransition>
+      <AboutPage />
+    </PageTransition>
+  );
 }

@@ -85,7 +85,16 @@ function pageOrigin(): string {
   return location.origin;
 }
 
+/**
+ * Set at build time once the files are published. Until then the site does not
+ * ask for them, so visitors get no "not found" errors for files that never existed.
+ */
+const isPublished = () => process.env.NEXT_PUBLIC_VALIDATED_ISL_MODEL === "1";
+
 async function loadPart(url: string, expectedDim: number, deps: ValidatedIslDeps): Promise<LoadedPart> {
+  if (!deps.fetchImpl && !isPublished()) {
+    return { model: null, part: { url, status: "missing", detail: "No validated model is published." } };
+  }
   try {
     const policy = deps.policy ?? defaultModelUrlPolicy(pageOrigin());
     const model = await loadExportedModel(url, { policy, fetchImpl: deps.fetchImpl, signal: deps.signal });

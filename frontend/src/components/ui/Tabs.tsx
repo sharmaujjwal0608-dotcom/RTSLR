@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { disabledControl, segmentFrame, segmentSelected, underlineFrame, underlineItemClass, underlineMark } from "./controlStyles";
 
 export type TabItem = {
   /** Stable id, unique within this Tabs instance. */
@@ -23,7 +24,7 @@ export type TabsProps = {
   /** Initial id when uncontrolled. Defaults to the first enabled tab. */
   defaultValue?: string;
   onValueChange?: (id: string) => void;
-  /** pill: segmented control (default). underline: page-level sub-navigation. */
+  /** pill: inside a panel or card (default). underline: for a whole page. For links between pages use `<SubNav>`. */
   variant?: "pill" | "underline";
   className?: string;
   panelClassName?: string;
@@ -32,7 +33,9 @@ export type TabsProps = {
 /**
  * WAI-ARIA tabs with a roving tabindex: Tab enters the list on the selected
  * tab, Left/Right/Home/End move and select, Tab leaves to the panel.
- * Panels stay mounted (hidden) so their state survives switching.
+ * Panels stay mounted (hidden) so their state survives switching. The list
+ * never scrolls: five short labels fit one row from 340 px, and labels that do
+ * not fit move to a second row, so every tab can always be seen.
  */
 export function Tabs({
   items,
@@ -86,19 +89,14 @@ export function Tabs({
 
   return (
     <div className={className}>
-      {/* The list scrolls sideways on narrow screens instead of wrapping. */}
-      <div className="-mx-1 overflow-x-auto px-1 py-1">
+      {/* The container query gives the labels less padding in a narrow column. */}
+      <div className="@container">
         <div
           role="tablist"
           aria-label={label}
           aria-orientation="horizontal"
           onKeyDown={onKeyDown}
-          className={cn(
-            "inline-flex min-w-max items-center",
-            variant === "pill"
-              ? "gap-1 rounded-control border border-line bg-background-secondary p-1"
-              : "gap-6 border-b border-line",
-          )}
+          className={variant === "pill" ? segmentFrame : underlineFrame}
         >
           {items.map((item) => {
             const isSelected = item.id === selected;
@@ -118,16 +116,15 @@ export function Tabs({
                 disabled={item.disabled}
                 onClick={() => select(item.id)}
                 className={cn(
-                  "inline-flex items-center gap-2 text-small font-semibold whitespace-nowrap transition-colors duration-200 ease-calm disabled:opacity-45",
+                  disabledControl,
                   variant === "pill"
                     ? cn(
-                        "h-10 rounded-control px-4",
-                        isSelected ? "bg-ink text-on-ink" : "text-muted hover:text-ink",
+                        "inline-flex min-h-10 flex-auto items-center justify-center gap-2 rounded-mark px-2 text-center text-small font-semibold transition-colors pointer-coarse:min-h-11 @md:px-4",
+                        isSelected
+                          ? cn(segmentSelected, "forced-colors:underline")
+                          : "text-muted enabled:hover:bg-ink/8 enabled:hover:text-ink enabled:active:bg-ink/12",
                       )
-                    : cn(
-                        "-mb-px h-11 border-b-2 px-0.5",
-                        isSelected ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink",
-                      ),
+                    : underlineItemClass(isSelected),
                 )}
               >
                 {item.icon ? (
@@ -136,6 +133,7 @@ export function Tabs({
                   </span>
                 ) : null}
                 {item.label}
+                {variant === "underline" && isSelected ? <span aria-hidden="true" className={underlineMark} /> : null}
               </button>
             );
           })}

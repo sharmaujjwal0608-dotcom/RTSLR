@@ -8,7 +8,7 @@ import { signHref, signsInLesson, type Lesson } from "@/features/learning/conten
 import { lessonStatus } from "@/features/learning/lessons";
 import { useProgress } from "@/features/learning/useProgress";
 import { defineMessages, useI18n, useMessages } from "@/i18n";
-import { SignMedia } from "./SignMedia";
+import { SignPicture } from "./SignPicture";
 import { FavouriteButton, fill, useSignWords } from "./shared";
 
 const messages = defineMessages({
@@ -107,7 +107,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
         ) : null}
       </div>
 
-      <SignMedia sign={sign} headingAs="h4" showWord={false} />
+      <SignPicture sign={sign} />
 
       <div className="flex flex-wrap items-center gap-3">
         <FavouriteButton sign={sign} />
@@ -126,9 +126,12 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
           </Button>
         ) : null}
         {isLast ? (
-          <Button leadingIcon={<Check />} onClick={complete}>
-            {t.complete}
-          </Button>
+          // A finished lesson has nothing left to mark: the note below offers what comes next.
+          status === "completed" ? null : (
+            <Button leadingIcon={<Check />} onClick={complete}>
+              {t.complete}
+            </Button>
+          )
         ) : (
           <Button icon={<ArrowRight />} onClick={() => goTo(index + 1)}>
             {t.next}

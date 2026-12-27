@@ -80,6 +80,23 @@ export function classifyCameraError(err: unknown): TrackingError {
   return cameraError(ERROR_BY_NAME[name] ?? "camera_unknown", err);
 }
 
+/**
+ * Video constraints. MediaPipe downscales every frame to its ~192-256 px model inputs, so a 720p stream only
+ * adds upload/conversion cost: ask for 640x360. That keeps the 16:9 aspect of the previous 1280x720 request,
+ * so normalised landmark geometry (and the sequence models trained on it) is unchanged. Everything is
+ * `ideal`, never exact, so no camera is rejected (no new OverconstrainedError path). 30 fps preferred, capped
+ * at 60 so high-refresh cameras do not flood the frame loop.
+ */
+export function videoConstraints(facingMode: FacingMode): MediaTrackConstraints {
+  return {
+    facingMode: { ideal: facingMode },
+    width: { ideal: 640 },
+    height: { ideal: 360 },
+    aspectRatio: { ideal: 16 / 9 },
+    frameRate: { ideal: 30, max: 60 },
+  };
+}
+
 function stopStream(stream: MediaStream | null): void {
   if (!stream) return;
   for (const track of stream.getTracks()) {
@@ -178,10 +195,7 @@ export class CameraController {
 
     let stream: MediaStream;
     try {
-      stream = await nav.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false,
-      });
+      stream = await nav.mediaDevices.getUserMedia({ video: videoConstraints(facingMode), audio: false });
     } catch (err) {
       if (token !== this.attempt) return { ok: false, reason: "cancelled" };
       return this.fail(classifyCameraError(err), facingMode);

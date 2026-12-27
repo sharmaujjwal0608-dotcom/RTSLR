@@ -1,1 +1,204 @@
-[]
+[
+  {
+    "id": "run-exp-0013",
+    "experimentId": "exp-0013",
+    "title": "Letters and 52 words: first Stage A model (not the one shipped now)",
+    "date": "2026-12-11",
+    "commit": "Training code is not under version control. Model file added to this repository in b1a91e7.",
+    "datasetVersion": "Letters: RealSign (archive commit 17c51dcc) and the Hannure ISL alphabet set (archive commit 16f420f6), photos turned into 0.45 s windows. Words: INCLUDE (Zenodo record 4010759), groups Greetings, Pronouns, Places and Jobs, 52 words, 982 videos. NITJ public subset as a development check. No ISL-FS data or weights.",
+    "signers": null,
+    "signersNote": "Not known: INCLUDE has no signer ids and RealSign's test folder shares its people with training, so no person in this test is known to be absent from training.",
+    "samples": 197,
+    "protocol": "One recipe fixed before validation; the locked test was run once after the model was chosen. Words: split by recording session (per word, one whole session for the test and one for validation). Letters: RealSign's own Validation and Testing folders with exact and near copies of training photos removed. Not a split by person. \"Samples\" counts the word samples of the locked test; the letter test has 846 photos.",
+    "featureVersion": "509 values per frame, 16 frames (0.45 s window); browser copy in frontend/src/features/recognition/models/fingerspelling/features.ts",
+    "seed": 0,
+    "metrics": [
+      {
+        "name": "Locked test, 52 words: share right, 0 to 1 (n = 197, unseen recording sessions)",
+        "value": 0.8782,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Locked test, 52 words: macro-F1 (n = 197)",
+        "value": 0.8705,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Locked test, 52 words mirrored as left-handed: share right, 0 to 1 (n = 197)",
+        "value": 0.8832,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Locked test, letter photos: share right, 0 to 1 (n = 846; no photos of B, K, R, T, Y)",
+        "value": 0.7482,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Locked test, letter photos: macro-F1 over the 21 letters tested (n = 846)",
+        "value": 0.7311,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Development check, letters A B C D Y Z by NITJ child signers: share right, 0 to 1 (n = 696, data seen before)",
+        "value": 0.6437,
+        "unit": "",
+        "spread": null
+      }
+    ],
+    "artefactsUrl": "RTSLR-V2/checkpoints/unified_v2/unified_stageA_test_results.json",
+    "notes": "Numbers copied from the result file above and from EXPERIMENT_HISTORY.json (exp-0013) in RTSLR-V2 (the training workspace, kept outside this repository). The model file of commit b1a91e7 has the same SHA-256 as that run's export. Not shown: accuracy on new people (the word test holds out recording sessions, and the letter test shares its people with training); the movement of J and Z (letters were learned from still photos); live webcam use; the Stage A model shipped now, which is a later run (exp-0016)."
+  },
+  {
+    "id": "run-exp-0016",
+    "experimentId": "exp-0016",
+    "title": "Letters and 52 words: the Stage A model shipped now",
+    "date": "2026-12-23",
+    "commit": "Training code is not under version control. Model file added to this repository in 0705d75.",
+    "datasetVersion": "Letters: RealSign (archive commit 17c51dcc) and the Hannure ISL alphabet set (archive commit 16f420f6), photos turned into 0.45 s windows. Plus ISLAN (Mendeley Data rc349j45m5, version 1) two-handed letter photos of signers 1 to 4. Words: INCLUDE (Zenodo record 4010759), 52 words, 982 videos, with added copies cut to look like a seated signer. NITJ public subset as a development check. No ISL-FS data or weights.",
+    "signers": 2,
+    "samples": 50,
+    "protocol": "Same recipe and the same session split of the words as exp-0013. ISLAN is split by person, fixed before training: signers 1 to 4 train, signers 5 and 6 are never trained on. The locked test was not run again, because exp-0013 had already used it; every figure here is a validation or development figure. \"Signers\" is 2: the two ISLAN people held out. \"Samples\" counts their letter photos.",
+    "featureVersion": "509 values per frame, 16 frames (0.45 s window); browser copy in frontend/src/features/recognition/models/fingerspelling/features.ts",
+    "seed": 0,
+    "metrics": [
+      {
+        "name": "Letter photos right, two people never trained on (ISLAN signers 5 and 6; a photo with no hand found counts as wrong)",
+        "value": 32,
+        "unit": "of 50 photos",
+        "spread": null
+      },
+      {
+        "name": "Vowels signed on the fingers of an open palm, same two people",
+        "value": 4,
+        "unit": "of 10 photos",
+        "spread": null
+      },
+      {
+        "name": "Validation, 52 words: share right, 0 to 1 (n = 193, unseen recording sessions)",
+        "value": 0.8756,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Validation, 52 words in seated-signer copies: share right, 0 to 1 (n = 188, 51 words)",
+        "value": 0.9096,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Validation, letter photos: share right, 0 to 1 (n = 595; no photos of K, L, T)",
+        "value": 0.7546,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Development check, letters A B C D Y Z by NITJ child signers: share right, 0 to 1 (n = 696, data seen before)",
+        "value": 0.7069,
+        "unit": "",
+        "spread": null
+      }
+    ],
+    "artefactsUrl": "RTSLR-V2/checkpoints/unified_v4_sit_islan/unified_stageA_results.json",
+    "notes": "The two counts on ISLAN signers 5 and 6 are copied from EXPERIMENT_HISTORY.json (exp-0016) in RTSLR-V2 (the training workspace, kept outside this repository); the other figures are from the result file above, which also records 0.6667 for 48 photos of the same two people (letters_new_people). The shipped model file has the SHA-256 recorded for this run. Not shown: any locked-test result for this model; accuracy on more than two new people, and those two were also used to compare models; accuracy of words on new people; live webcam accuracy (the owner's check of six words on 2026-12-26 was informal, one person in one room); the movement of J and Z."
+  },
+  {
+    "id": "run-exp-0014",
+    "experimentId": "exp-0014",
+    "title": "Letters and 262 words: the Stage B model",
+    "date": "2026-12-13",
+    "commit": "Training code is not under version control. Model file added to this repository in 7d11cea.",
+    "datasetVersion": "Letters: RealSign (archive commit 17c51dcc) and the Hannure ISL alphabet set (archive commit 16f420f6), photos turned into 0.45 s windows. Words: INCLUDE (Zenodo record 4010759), all 15 groups, 262 words (the data holds two forms of \"you\"), 4,284 of the 4,292 listed videos found. No ISLAN. No ISL-FS data or weights.",
+    "signers": null,
+    "signersNote": "Not known: INCLUDE has no signer ids and RealSign's test folder shares its people with training, so no person in this test is known to be absent from training.",
+    "samples": 880,
+    "protocol": "Stage A recipe with a wider network; two sizes were compared on validation only, then the locked test was run once. Words: split by recording session, the same rule as Stage A, so each Stage A word keeps its split. Letters: RealSign's own folders with copies removed. Not a split by person. \"Samples\" counts the word samples of the locked test; the letter test has 846 photos.",
+    "featureVersion": "509 values per frame, 16 frames (0.45 s window); browser copy in frontend/src/features/recognition/models/fingerspelling/features.ts",
+    "seed": 0,
+    "metrics": [
+      {
+        "name": "Locked test, all words: share right, 0 to 1 (n = 880; 260 words tested, \"nice\" and \"thin\" have no test clip)",
+        "value": 0.683,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Locked test, all words: macro-F1 (n = 880)",
+        "value": 0.647,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Locked test, the 52 Stage A words only: share right, 0 to 1 (n not recorded)",
+        "value": 0.7732,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Locked test, all words mirrored as left-handed: share right, 0 to 1 (n = 880)",
+        "value": 0.6864,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Locked test, letter photos: share right, 0 to 1 (n = 846; no photos of B, K, R, T, Y)",
+        "value": 0.7163,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Locked test, letter photos: macro-F1 over the 21 letters tested (n = 846)",
+        "value": 0.708,
+        "unit": "",
+        "spread": null
+      }
+    ],
+    "artefactsUrl": "RTSLR-V2/checkpoints/unified_stageB_h384/unified_stageA_test_results.json",
+    "notes": "Numbers copied from the result file above; the figure for the 52 Stage A words is from EXPERIMENT_HISTORY.json (exp-0014) in RTSLR-V2 (the training workspace, kept outside this repository). The shipped model file has the SHA-256 recorded for this run. It makes more mistakes than the first Stage A model on Stage A's own words and letters (exp-0013). Most words have only about 3 to 6 training videos. Not shown: accuracy on new people; live webcam use; the movement of J and Z."
+  },
+  {
+    "id": "run-exp-0012",
+    "experimentId": "exp-0012",
+    "title": "Fingerspelled letters: the research model (non-commercial data)",
+    "date": "2026-12-10",
+    "commit": "Training code is not under version control. Model file added to this repository in 286ca71.",
+    "datasetVersion": "ISL-Fingerspelling (ISL-FS) from Hugging Face, CC BY-NC 4.0: 13,685 A to Z letter segments cut at the dataset's own letter boundaries, three signers, with added webcam-style copies of the training letters.",
+    "signers": 3,
+    "samples": 5143,
+    "protocol": "Split by person. The model was chosen among three candidates by leave-one-signer-out on signer_00 and signer_01. The final model is trained on those two and measured once on signer_02. signer_02 had already been used to judge earlier models, so its figures are development figures, not a clean test. \"Signers\" is 3: each of the three people is unseen in one of the figures. \"Samples\" counts the letters of signer_02.",
+    "featureVersion": "509 values per frame, 16 frames (0.45 s window); browser copy in frontend/src/features/recognition/models/fingerspelling/features.ts",
+    "seed": 0,
+    "metrics": [
+      {
+        "name": "Letters of one signer never trained on (signer_02, used before to judge earlier models): share right, 0 to 1 (n = 5143)",
+        "value": 0.9469,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Same signer: macro-F1 (n = 5143)",
+        "value": 0.8744,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Leave one signer out, signer_00 and signer_01: share right, mean of the two folds, 0 to 1 (n = 8542)",
+        "value": 0.9009,
+        "unit": "",
+        "spread": null
+      },
+      {
+        "name": "Leave one signer out: macro-F1, mean of the two folds (n = 8542)",
+        "value": 0.8607,
+        "unit": "",
+        "spread": null
+      }
+    ],
+    "artefactsUrl": "RTSLR-V2/reports/stage3_student_v2.json",
+    "notes": "Numbers copied from the report above in RTSLR-V2 (the training workspace, kept outside this repository). The shipped model file has the SHA-256 recorded in that report. On signer_02 the letters C and K fail the run's own per-letter check and Q, X and Z have too few examples to judge. The leave-one-signer-out figure is slightly optimistic because it also chose the model. Not shown: accuracy on people outside these three; webcam video (the data is news broadcast video); finding where a letter starts and ends, because the letter boundaries were given; any commercial use, which the data's licence does not allow."
+  }
+]

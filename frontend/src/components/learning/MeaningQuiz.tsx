@@ -21,7 +21,7 @@ import { fill } from "./shared";
 const messages = defineMessages({
   en: {
     intro:
-      "Multiple-choice questions on what each word means in the other language. This checks your memory of meanings, which can be marked right or wrong. It does not check signing.",
+      "Questions with a choice of answers, on what each word means in the other language. It does not check signing.",
     direction: "Direction",
     enHi: "English to Hindi",
     hiEn: "Hindi to English",
@@ -51,7 +51,7 @@ const messages = defineMessages({
   },
   hi: {
     intro:
-      "बहुविकल्पीय प्रश्न कि हर शब्द का दूसरी भाषा में क्या अर्थ है। इससे अर्थों की आपकी याद परखी जाती है, जिसे सही या ग़लत आँका जा सकता है। इससे संकेत करने की जाँच नहीं होती।",
+      "कई उत्तरों में से एक चुनने वाले प्रश्न, कि हर शब्द का दूसरी भाषा में क्या अर्थ है। इससे संकेत करने की जाँच नहीं होती।",
     direction: "दिशा",
     enHi: "अंग्रेज़ी से हिंदी",
     hiEn: "हिंदी से अंग्रेज़ी",
@@ -101,6 +101,7 @@ export function MeaningQuiz() {
   const groupId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const nextRef = useRef<HTMLDivElement>(null);
+  const setupRef = useRef<HTMLDivElement>(null);
 
   const [direction, setDirection] = useState<QuizDirection>("en-hi");
   const [category, setCategory] = useState<CategoryId | "all">("all");
@@ -109,6 +110,11 @@ export function MeaningQuiz() {
   const [hint, setHint] = useState(false);
 
   const focusHeading = () => requestAnimationFrame(() => headingRef.current?.focus());
+  /** Back to the settings: the button that was pressed is gone, so the focus goes to the first setting. */
+  const leave = () => {
+    setSession(null);
+    requestAnimationFrame(() => setupRef.current?.querySelector<HTMLElement>("select")?.focus());
+  };
 
   const start = () => {
     const targets = category === "all" ? undefined : SIGNS.filter((sign) => sign.category === category);
@@ -119,7 +125,7 @@ export function MeaningQuiz() {
   };
 
   const setup = (
-    <div className="flex flex-col gap-6">
+    <div ref={setupRef} className="flex flex-col gap-6">
       <p className="max-w-reading text-body text-muted">{t.intro}</p>
       <div className="grid gap-5 sm:grid-cols-3">
         <Select
@@ -195,13 +201,7 @@ export function MeaningQuiz() {
           </div>
         )}
         <div>
-          <Button
-            onClick={() => {
-              setSession(null);
-            }}
-          >
-            {t.again}
-          </Button>
+          <Button onClick={leave}>{t.again}</Button>
         </div>
       </div>
     );
@@ -317,7 +317,7 @@ export function MeaningQuiz() {
         ) : (
           <Button onClick={check}>{t.check}</Button>
         )}
-        <Button variant="ghost" onClick={() => setSession(null)}>
+        <Button variant="ghost" onClick={leave}>
           {t.quit}
         </Button>
       </div>

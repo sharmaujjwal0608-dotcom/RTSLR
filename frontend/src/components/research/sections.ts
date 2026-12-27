@@ -17,10 +17,14 @@ export const SECTION_IDS = [
 
 export type SectionId = (typeof SECTION_IDS)[number];
 
+export function isSectionId(value: string): value is SectionId {
+  return (SECTION_IDS as readonly string[]).includes(value);
+}
+
 /** Section titles, shared by the contents list and the section headings. */
 export const sectionTitles = defineMessages<Record<SectionId, string>>({
   en: {
-    overview: "Research overview",
+    overview: "Overview",
     architecture: "Architecture explorer",
     models: "Model explorer",
     features: "Feature specification",
@@ -31,7 +35,7 @@ export const sectionTitles = defineMessages<Record<SectionId, string>>({
     roadmap: "Roadmap",
   },
   hi: {
-    overview: "शोध का सार",
+    overview: "सार",
     architecture: "आर्किटेक्चर एक्सप्लोरर",
     models: "मॉडल एक्सप्लोरर",
     features: "फ़ीचर विनिर्देश",
@@ -55,7 +59,6 @@ export const commonMessages = defineMessages({
     yes: "Yes",
     no: "No",
     notStated: "Not stated",
-    scrollHint: "Scroll sideways to see every column.",
   },
   hi: {
     verified: "सत्यापित",
@@ -67,6 +70,5 @@ export const commonMessages = defineMessages({
     yes: "हाँ",
     no: "नहीं",
     notStated: "नहीं बताया गया",
-    scrollHint: "सभी कॉलम देखने के लिए बग़ल में स्क्रॉल करें।",
   },
 });

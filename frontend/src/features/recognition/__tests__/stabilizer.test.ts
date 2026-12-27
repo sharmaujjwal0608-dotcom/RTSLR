@@ -39,6 +39,13 @@ describe("stabilizer", () => {
     expect(commits).toHaveLength(0);
   });
 
+  it("uses a result's own hold when it has one, and its normal hold otherwise", () => {
+    const commitAt = (extra: Partial<RecognitionResult>) =>
+      feed(new Stabilizer({ holdMs: 500 }), 0, 1000, (t) => ({ ...recognized("a", t), ...extra })).commits.map((c) => c.timestamp);
+    expect(commitAt({ commitHoldMs: 100 })).toEqual([231]); // 4th vote at 99 ms, then 100 ms rounded up to a frame
+    expect(commitAt({})).toEqual([627]);
+  });
+
   it("goes candidate → holding → one commit → cooldown", () => {
     const s = new Stabilizer({ holdMs: 1200, cooldownMs: 1000 });
     const first = s.update(recognized("a", 0));

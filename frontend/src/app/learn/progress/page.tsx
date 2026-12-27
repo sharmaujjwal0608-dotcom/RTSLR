@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProgressDashboard } from "@/components/learning/ProgressDashboard";
+import { PageTransition } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Progress — Learn ISL",
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <ProgressDashboard />;
+  return (
+    <PageTransition>
+      <ProgressDashboard />
+    </PageTransition>
+  );
 }

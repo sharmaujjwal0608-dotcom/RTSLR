@@ -1,0 +1,687 @@
+{
+ "floats": 629577,
+ "tensors": {
+  "mean": {
+   "offset": 0,
+   "shape": [
+    509
+   ]
+  },
+  "std": {
+   "offset": 509,
+   "shape": [
+    509
+   ]
+  },
+  "w1": {
+   "offset": 1018,
+   "shape": [
+    256,
+    509,
+    3
+   ]
+  },
+  "b1": {
+   "offset": 391930,
+   "shape": [
+    256
+   ]
+  },
+  "w2": {
+   "offset": 392186,
+   "shape": [
+    256,
+    256,
+    3
+   ]
+  },
+  "b2": {
+   "offset": 588794,
+   "shape": [
+    256
+   ]
+  },
+  "wh": {
+   "offset": 589050,
+   "shape": [
+    79,
+    512
+   ]
+  },
+  "bh": {
+   "offset": 629498,
+   "shape": [
+    79
+   ]
+  }
+ },
+ "letters": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+  "K",
+  "L",
+  "M",
+  "N",
+  "O",
+  "P",
+  "Q",
+  "R",
+  "S",
+  "T",
+  "U",
+  "V",
+  "W",
+  "X",
+  "Y",
+  "Z",
+  "actor",
+  "alright",
+  "artist",
+  "author",
+  "bank",
+  "city",
+  "court",
+  "doctor",
+  "good afternoon",
+  "good evening",
+  "good morning",
+  "good night",
+  "ground",
+  "he",
+  "hello",
+  "hospital",
+  "house",
+  "how are you",
+  "i",
+  "india",
+  "it",
+  "job",
+  "lawyer",
+  "library",
+  "location",
+  "manager",
+  "market",
+  "office",
+  "park",
+  "patient",
+  "pleased",
+  "police",
+  "priest",
+  "reporter",
+  "restaurant",
+  "school",
+  "secretary",
+  "she",
+  "soldier",
+  "store or shop",
+  "street or road",
+  "student",
+  "teacher",
+  "temple",
+  "thank you",
+  "they",
+  "train station",
+  "university",
+  "waiter",
+  "we",
+  "you",
+  "you (plural)",
+  "__none__"
+ ],
+ "frames": 16,
+ "features": 509,
+ "source": "checkpoints/unified_v4_sit_islan/unified_stageA.pt (unified Stage A), BatchNorm folded into convolutions",
+ "classes": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+  "K",
+  "L",
+  "M",
+  "N",
+  "O",
+  "P",
+  "Q",
+  "R",
+  "S",
+  "T",
+  "U",
+  "V",
+  "W",
+  "X",
+  "Y",
+  "Z",
+  "actor",
+  "alright",
+  "artist",
+  "author",
+  "bank",
+  "city",
+  "court",
+  "doctor",
+  "good afternoon",
+  "good evening",
+  "good morning",
+  "good night",
+  "ground",
+  "he",
+  "hello",
+  "hospital",
+  "house",
+  "how are you",
+  "i",
+  "india",
+  "it",
+  "job",
+  "lawyer",
+  "library",
+  "location",
+  "manager",
+  "market",
+  "office",
+  "park",
+  "patient",
+  "pleased",
+  "police",
+  "priest",
+  "reporter",
+  "restaurant",
+  "school",
+  "secretary",
+  "she",
+  "soldier",
+  "store or shop",
+  "street or road",
+  "student",
+  "teacher",
+  "temple",
+  "thank you",
+  "they",
+  "train station",
+  "university",
+  "waiter",
+  "we",
+  "you",
+  "you (plural)",
+  "__none__"
+ ],
+ "display": {
+  "A": {
+   "en": "A",
+   "hi": "A",
+   "kind": "letter"
+  },
+  "B": {
+   "en": "B",
+   "hi": "B",
+   "kind": "letter"
+  },
+  "C": {
+   "en": "C",
+   "hi": "C",
+   "kind": "letter"
+  },
+  "D": {
+   "en": "D",
+   "hi": "D",
+   "kind": "letter"
+  },
+  "E": {
+   "en": "E",
+   "hi": "E",
+   "kind": "letter"
+  },
+  "F": {
+   "en": "F",
+   "hi": "F",
+   "kind": "letter"
+  },
+  "G": {
+   "en": "G",
+   "hi": "G",
+   "kind": "letter"
+  },
+  "H": {
+   "en": "H",
+   "hi": "H",
+   "kind": "letter"
+  },
+  "I": {
+   "en": "I",
+   "hi": "I",
+   "kind": "letter"
+  },
+  "J": {
+   "en": "J",
+   "hi": "J",
+   "kind": "letter"
+  },
+  "K": {
+   "en": "K",
+   "hi": "K",
+   "kind": "letter"
+  },
+  "L": {
+   "en": "L",
+   "hi": "L",
+   "kind": "letter"
+  },
+  "M": {
+   "en": "M",
+   "hi": "M",
+   "kind": "letter"
+  },
+  "N": {
+   "en": "N",
+   "hi": "N",
+   "kind": "letter"
+  },
+  "O": {
+   "en": "O",
+   "hi": "O",
+   "kind": "letter"
+  },
+  "P": {
+   "en": "P",
+   "hi": "P",
+   "kind": "letter"
+  },
+  "Q": {
+   "en": "Q",
+   "hi": "Q",
+   "kind": "letter"
+  },
+  "R": {
+   "en": "R",
+   "hi": "R",
+   "kind": "letter"
+  },
+  "S": {
+   "en": "S",
+   "hi": "S",
+   "kind": "letter"
+  },
+  "T": {
+   "en": "T",
+   "hi": "T",
+   "kind": "letter"
+  },
+  "U": {
+   "en": "U",
+   "hi": "U",
+   "kind": "letter"
+  },
+  "V": {
+   "en": "V",
+   "hi": "V",
+   "kind": "letter"
+  },
+  "W": {
+   "en": "W",
+   "hi": "W",
+   "kind": "letter"
+  },
+  "X": {
+   "en": "X",
+   "hi": "X",
+   "kind": "letter"
+  },
+  "Y": {
+   "en": "Y",
+   "hi": "Y",
+   "kind": "letter"
+  },
+  "Z": {
+   "en": "Z",
+   "hi": "Z",
+   "kind": "letter"
+  },
+  "actor": {
+   "en": "Actor",
+   "hi": "\u0905\u092d\u093f\u0928\u0947\u0924\u093e",
+   "kind": "word"
+  },
+  "alright": {
+   "en": "Alright",
+   "hi": "\u0920\u0940\u0915 \u0939\u0948",
+   "kind": "word"
+  },
+  "artist": {
+   "en": "Artist",
+   "hi": "\u0915\u0932\u093e\u0915\u093e\u0930",
+   "kind": "word"
+  },
+  "author": {
+   "en": "Author",
+   "hi": "\u0932\u0947\u0916\u0915",
+   "kind": "word"
+  },
+  "bank": {
+   "en": "Bank",
+   "hi": "\u092c\u0948\u0902\u0915",
+   "kind": "word"
+  },
+  "city": {
+   "en": "City",
+   "hi": "\u0936\u0939\u0930",
+   "kind": "word"
+  },
+  "court": {
+   "en": "Court",
+   "hi": "\u0905\u0926\u093e\u0932\u0924",
+   "kind": "word"
+  },
+  "doctor": {
+   "en": "Doctor",
+   "hi": "\u0921\u0949\u0915\u094d\u091f\u0930",
+   "kind": "word"
+  },
+  "good afternoon": {
+   "en": "Good afternoon",
+   "hi": "\u0936\u0941\u092d \u0926\u094b\u092a\u0939\u0930",
+   "kind": "word"
+  },
+  "good evening": {
+   "en": "Good evening",
+   "hi": "\u0936\u0941\u092d \u0938\u0902\u0927\u094d\u092f\u093e",
+   "kind": "word"
+  },
+  "good morning": {
+   "en": "Good morning",
+   "hi": "\u0938\u0941\u092a\u094d\u0930\u092d\u093e\u0924",
+   "kind": "word"
+  },
+  "good night": {
+   "en": "Good night",
+   "hi": "\u0936\u0941\u092d \u0930\u093e\u0924\u094d\u0930\u093f",
+   "kind": "word"
+  },
+  "ground": {
+   "en": "Ground",
+   "hi": "\u092e\u0948\u0926\u093e\u0928",
+   "kind": "word"
+  },
+  "he": {
+   "en": "He",
+   "hi": "\u0935\u0939",
+   "kind": "word"
+  },
+  "hello": {
+   "en": "Hello",
+   "hi": "\u0928\u092e\u0938\u094d\u0924\u0947",
+   "kind": "word"
+  },
+  "hospital": {
+   "en": "Hospital",
+   "hi": "\u0905\u0938\u094d\u092a\u0924\u093e\u0932",
+   "kind": "word"
+  },
+  "house": {
+   "en": "House",
+   "hi": "\u0918\u0930",
+   "kind": "word"
+  },
+  "how are you": {
+   "en": "How are you",
+   "hi": "\u0906\u092a \u0915\u0948\u0938\u0947 \u0939\u0948\u0902",
+   "kind": "word"
+  },
+  "i": {
+   "en": "I",
+   "hi": "\u092e\u0948\u0902",
+   "kind": "word"
+  },
+  "india": {
+   "en": "India",
+   "hi": "\u092d\u093e\u0930\u0924",
+   "kind": "word"
+  },
+  "it": {
+   "en": "It",
+   "hi": "\u092f\u0939",
+   "kind": "word"
+  },
+  "job": {
+   "en": "Job",
+   "hi": "\u0928\u094c\u0915\u0930\u0940",
+   "kind": "word"
+  },
+  "lawyer": {
+   "en": "Lawyer",
+   "hi": "\u0935\u0915\u0940\u0932",
+   "kind": "word"
+  },
+  "library": {
+   "en": "Library",
+   "hi": "\u092a\u0941\u0938\u094d\u0924\u0915\u093e\u0932\u092f",
+   "kind": "word"
+  },
+  "location": {
+   "en": "Location",
+   "hi": "\u0938\u094d\u0925\u093e\u0928",
+   "kind": "word"
+  },
+  "manager": {
+   "en": "Manager",
+   "hi": "\u092a\u094d\u0930\u092c\u0902\u0927\u0915",
+   "kind": "word"
+  },
+  "market": {
+   "en": "Market",
+   "hi": "\u092c\u093e\u091c\u093c\u093e\u0930",
+   "kind": "word"
+  },
+  "office": {
+   "en": "Office",
+   "hi": "\u0915\u093e\u0930\u094d\u092f\u093e\u0932\u092f",
+   "kind": "word"
+  },
+  "park": {
+   "en": "Park",
+   "hi": "\u092a\u093e\u0930\u094d\u0915",
+   "kind": "word"
+  },
+  "patient": {
+   "en": "Patient",
+   "hi": "\u092e\u0930\u0940\u091c\u093c",
+   "kind": "word"
+  },
+  "pleased": {
+   "en": "Pleased",
+   "hi": "\u092a\u094d\u0930\u0938\u0928\u094d\u0928",
+   "kind": "word"
+  },
+  "police": {
+   "en": "Police",
+   "hi": "\u092a\u0941\u0932\u093f\u0938",
+   "kind": "word"
+  },
+  "priest": {
+   "en": "Priest",
+   "hi": "\u092a\u0941\u091c\u093e\u0930\u0940",
+   "kind": "word"
+  },
+  "reporter": {
+   "en": "Reporter",
+   "hi": "\u092a\u0924\u094d\u0930\u0915\u093e\u0930",
+   "kind": "word"
+  },
+  "restaurant": {
+   "en": "Restaurant",
+   "hi": "\u0930\u0947\u0938\u094d\u091f\u094b\u0930\u0947\u0902\u091f",
+   "kind": "word"
+  },
+  "school": {
+   "en": "School",
+   "hi": "\u0935\u093f\u0926\u094d\u092f\u093e\u0932\u092f",
+   "kind": "word"
+  },
+  "secretary": {
+   "en": "Secretary",
+   "hi": "\u0938\u091a\u093f\u0935",
+   "kind": "word"
+  },
+  "she": {
+   "en": "She",
+   "hi": "\u0935\u0939",
+   "kind": "word"
+  },
+  "soldier": {
+   "en": "Soldier",
+   "hi": "\u0938\u0948\u0928\u093f\u0915",
+   "kind": "word"
+  },
+  "store or shop": {
+   "en": "Shop",
+   "hi": "\u0926\u0941\u0915\u093e\u0928",
+   "kind": "word"
+  },
+  "street or road": {
+   "en": "Road",
+   "hi": "\u0938\u0921\u093c\u0915",
+   "kind": "word"
+  },
+  "student": {
+   "en": "Student",
+   "hi": "\u091b\u093e\u0924\u094d\u0930",
+   "kind": "word"
+  },
+  "teacher": {
+   "en": "Teacher",
+   "hi": "\u0936\u093f\u0915\u094d\u0937\u0915",
+   "kind": "word"
+  },
+  "temple": {
+   "en": "Temple",
+   "hi": "\u092e\u0902\u0926\u093f\u0930",
+   "kind": "word"
+  },
+  "thank you": {
+   "en": "Thank you",
+   "hi": "\u0927\u0928\u094d\u092f\u0935\u093e\u0926",
+   "kind": "word"
+  },
+  "they": {
+   "en": "They",
+   "hi": "\u0935\u0947",
+   "kind": "word"
+  },
+  "train station": {
+   "en": "Train station",
+   "hi": "\u0930\u0947\u0932\u0935\u0947 \u0938\u094d\u091f\u0947\u0936\u0928",
+   "kind": "word"
+  },
+  "university": {
+   "en": "University",
+   "hi": "\u0935\u093f\u0936\u094d\u0935\u0935\u093f\u0926\u094d\u092f\u093e\u0932\u092f",
+   "kind": "word"
+  },
+  "waiter": {
+   "en": "Waiter",
+   "hi": "\u0935\u0947\u091f\u0930",
+   "kind": "word"
+  },
+  "we": {
+   "en": "We",
+   "hi": "\u0939\u092e",
+   "kind": "word"
+  },
+  "you": {
+   "en": "You",
+   "hi": "\u0906\u092a",
+   "kind": "word"
+  },
+  "you (plural)": {
+   "en": "You (plural)",
+   "hi": "\u0906\u092a \u0938\u092c",
+   "kind": "word"
+  },
+  "__none__": {
+   "en": "",
+   "hi": "",
+   "kind": "none"
+  }
+ },
+ "short_view_clear": [
+  442,
+  443,
+  444,
+  445,
+  446,
+  447,
+  448,
+  449,
+  450,
+  451,
+  452,
+  453,
+  454,
+  455,
+  456,
+  457,
+  458,
+  459,
+  460,
+  461,
+  462,
+  463,
+  464,
+  465,
+  466,
+  467,
+  468,
+  469,
+  470,
+  471,
+  472,
+  473,
+  474,
+  475,
+  476,
+  477,
+  478,
+  479,
+  480,
+  481,
+  482,
+  483,
+  484,
+  485,
+  486,
+  487,
+  488,
+  489,
+  490,
+  491,
+  492,
+  493,
+  494,
+  495,
+  496,
+  497,
+  498,
+  499,
+  500,
+  501,
+  502,
+  507,
+  508
+ ],
+ "license": "Trained only on commercially usable data: RealSign (CC0 1.0), Indian-Sign-Language-dataset by A. Hannure (Apache-2.0), NITJ ISL (CC BY 4.0), INCLUDE (CC BY 4.0), ISLAN (CC BY 4.0).",
+ "attribution": "Word signs: INCLUDE, A. Sridhar, R. G. Ganesan, P. Kumar, M. Khapra, ACM Multimedia 2020 (CC BY 4.0). Letters include ISLAN, R. Elakkiya, Mendeley Data V1, 2021, doi:10.17632/rc349j45m5.1 (CC BY 4.0), landmarks extracted and augmented."
+}

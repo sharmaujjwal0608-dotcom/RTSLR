@@ -1,4 +1,6 @@
-export const THEME_KEY = "rtslr.theme";
+import { THEME_KEY } from "./storageKeys";
+
+export { THEME_KEY };
 export const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 // Apply the saved preference before the first paint.

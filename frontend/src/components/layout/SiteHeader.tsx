@@ -9,19 +9,14 @@ import { useMessages } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { BrandMark } from "./BrandMark";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { LocalisedTitle } from "./LocalisedTitle";
+import { MORE_PAGES, NAV_ITEMS, STUDIO_HREF, isActiveRoute, layoutMessages } from "./navigation";
 import { ThemeSwitch } from "./ThemeSwitch";
-import { NAV_ITEMS, STUDIO_HREF, isActiveRoute, layoutMessages } from "./navigation";
 import "./siteHeader.css";
 
-/* ------------------------------------------------------ external stores */
-
-function subscribeScroll(onChange: () => void) {
-  window.addEventListener("scroll", onChange, { passive: true });
-  return () => window.removeEventListener("scroll", onChange);
-}
-const getScrolled = () => window.scrollY > 4;
-
-const DESKTOP_QUERY = "(min-width: 80rem)"; /* Tailwind `xl` */
+/* The menu, both languages and the button fit in one row from this width.
+   Keep it in step with the `lg:` classes below. */
+const DESKTOP_QUERY = "(min-width: 64rem)";
 function subscribeDesktop(onChange: () => void) {
   const query = window.matchMedia(DESKTOP_QUERY);
   query.addEventListener("change", onChange);
@@ -36,7 +31,8 @@ function focusableIn(root: HTMLElement): HTMLElement[] {
   );
 }
 
-/* --------------------------------------------------------------- header */
+/* Current page: weight and an underline, no box. */
+const currentMark = "font-semibold underline decoration-brand-ink decoration-2 underline-offset-8";
 
 function HeaderView({ pathname }: { pathname: string | null }) {
   const t = useMessages(layoutMessages);
@@ -45,8 +41,8 @@ function HeaderView({ pathname }: { pathname: string | null }) {
   const sheetRef = useRef<HTMLDivElement>(null);
   const menuButtonId = useId();
 
-  const scrolled = useSyncExternalStore(subscribeScroll, getScrolled, serverFalse);
   const isDesktop = useSyncExternalStore(subscribeDesktop, getDesktop, serverFalse);
+  const inStudio = isActiveRoute(pathname, STUDIO_HREF);
 
   /* The sheet remembers the route it was opened on, so any route change
      (link, back/forward) closes it without an effect. */
@@ -82,7 +78,7 @@ function HeaderView({ pathname }: { pathname: string | null }) {
       if (event.key !== "Tab") return;
       const header = headerRef.current;
       if (!header) return;
-      /* Trap: the header bar (wordmark, language, Close) and the sheet form one loop. */
+      /* Trap: the header bar (wordmark, Close) and the sheet form one loop. */
       const items = focusableIn(header);
       if (items.length === 0) return;
       const first = items[0];
@@ -109,37 +105,26 @@ function HeaderView({ pathname }: { pathname: string | null }) {
   }, [open, close]);
 
   return (
+    /* A solid page ground and a hairline: the header reads the same above the
+       teal first screen of Home as above a cream page. `site-header` is the
+       name page transitions hold still (motion.css). */
     <header
       ref={headerRef}
-      className={cn(
-        "site-header sticky top-0 z-40 border-b border-line transition-shadow duration-200 ease-calm motion-reduce:transition-none",
-        scrolled && !open && "shadow-soft",
-      )}
+      data-slim={inStudio ? "" : undefined}
+      className="site-header sticky top-0 z-header border-b border-line bg-background"
     >
-      <Container size="wide" className="flex h-header items-center gap-2 sm:gap-4">
+      <Container size="wide" className="flex h-header items-center gap-3 lg:gap-5">
         <Link
           href="/"
           aria-label={t.brandLabel}
-          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-field font-extrabold text-ink xl:justify-self-start"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-mark text-h3 font-bold text-ink"
         >
-          <BrandMark className="size-8 sm:size-9" />
-          <span className="text-[1.25rem] tracking-[-0.045em] sm:text-[1.4rem]">RTSLR</span>
+          <BrandMark className={inStudio ? "size-7" : "size-8"} />
+          <span>RTSLR</span>
         </Link>
 
-          <Button
-            id={menuButtonId}
-            variant="secondary"
-            className="header-menu xl:hidden"
-            leadingIcon={open ? <X /> : <Menu />}
-            aria-expanded={open}
-            aria-controls={sheetId}
-            onClick={() => (open ? close(false) : setOpenedOn(pathname ?? ""))}
-          >
-            <span className="max-[479px]:sr-only">{open ? t.close : t.menu}</span>
-          </Button>
-
-        <nav aria-label={t.primaryNav} className="hidden xl:block">
-          <ul className="flex items-center gap-0.5 xl:gap-2">
+        <nav aria-label={t.primaryNav} className="hidden lg:block">
+          <ul className="flex items-center xl:gap-2">
             {NAV_ITEMS.map((item) => {
               const active = isActiveRoute(pathname, item.href);
               return (
@@ -148,11 +133,11 @@ function HeaderView({ pathname }: { pathname: string | null }) {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "header-nav-link inline-flex h-12 items-center whitespace-nowrap rounded-field px-3 text-small font-semibold xl:px-4",
-                      active && "bg-[#edf6f1]",
+                      "inline-flex min-h-11 items-center rounded-mark px-2.5 text-small whitespace-nowrap text-ink underline-offset-8 transition-colors xl:px-3",
+                      active ? currentMark : "font-medium hover:underline hover:decoration-line-strong",
                     )}
                   >
-                    <span className="header-nav-label">{t.nav[item.key]}</span>
+                    {t.nav[item.key]}
                   </Link>
                 </li>
               );
@@ -160,30 +145,41 @@ function HeaderView({ pathname }: { pathname: string | null }) {
           </ul>
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 sm:gap-3">
-          <ThemeSwitch />
-          <LanguageSwitch className="header-control header-language" />
-          <div className="hidden sm:block">
-            <Button href={STUDIO_HREF} variant="accent" className="header-control header-studio">
+        <div className="ml-auto flex items-center gap-2 lg:gap-3">
+          {/* Below `lg` these two are in the sheet. While the sheet is open
+              this copy is hidden for the keyboard as well as for the eye. */}
+          <div hidden={open} className="hidden items-center gap-1 lg:flex">
+            <LanguageSwitch />
+            <ThemeSwitch />
+          </div>
+          {inStudio ? null : (
+            <Button href={STUDIO_HREF} variant="accent" className="max-sm:hidden">
               {t.openStudio}
             </Button>
-          </div>
-
+          )}
+          <Button
+            id={menuButtonId}
+            variant="ghost"
+            className="-mr-3 px-3 whitespace-nowrap lg:hidden"
+            leadingIcon={open ? <X /> : <Menu />}
+            aria-expanded={open}
+            aria-controls={sheetId}
+            onClick={() => (open ? close(false) : setOpenedOn(pathname ?? ""))}
+          >
+            {open ? t.close : t.menu}
+          </Button>
         </div>
       </Container>
 
-      {/* Mobile sheet: full-screen, cream, below the header bar. */}
+      {/* Phone and tablet menu: a sheet over the whole page below the bar. */}
       <div
         ref={sheetRef}
         id={sheetId}
         hidden={!open}
-        className={cn(
-          "fixed inset-x-0 top-header bottom-0 z-40 overflow-y-auto overscroll-contain bg-background xl:hidden",
-          open && "animate-fade-in",
-        )}
+        className="motion-sheet fixed inset-x-0 top-header bottom-0 z-header overflow-y-auto overscroll-contain bg-background lg:hidden"
       >
-        <Container className="flex min-h-full flex-col justify-between gap-10 pt-6 pb-8">
-          <nav aria-label={t.menuSheet}>
+        <Container className="flex min-h-full flex-col gap-8 pt-4 pb-8">
+          <nav aria-label={t.menuSheet} className="flex flex-col gap-6">
             <ul className="flex flex-col">
               {NAV_ITEMS.map((item) => {
                 const active = isActiveRoute(pathname, item.href);
@@ -193,20 +189,39 @@ function HeaderView({ pathname }: { pathname: string | null }) {
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       onClick={() => close(false)}
-                      className="flex min-h-14 items-center justify-between gap-4 py-3 text-h2 break-words text-ink"
+                      className={cn("flex min-h-14 items-center py-3 text-h2 break-words text-ink", active && currentMark)}
                     >
-                      <span className={cn(active && "text-success-ink underline decoration-2 underline-offset-8")}>
-                        {t.nav[item.key]}
-                      </span>
+                      {t.nav[item.key]}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <ul aria-label={t.morePages} className="flex flex-wrap gap-x-6">
+              {MORE_PAGES.map((item) => {
+                const active = isActiveRoute(pathname, item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => close(false)}
+                      className={cn(
+                        "inline-flex min-h-11 items-center text-small text-ink",
+                        active ? currentMark : "font-medium",
+                      )}
+                    >
+                      {t.nav[item.key]}
                     </Link>
                   </li>
                 );
               })}
             </ul>
           </nav>
-          <Button href={STUDIO_HREF} variant="accent" size="lg" fullWidth onClick={() => close(false)}>
-            {t.openStudio}
-          </Button>
+          <div className="mt-auto flex items-center justify-between gap-4 border-t border-line pt-4">
+            <LanguageSwitch />
+            <ThemeSwitch />
+          </div>
         </Container>
       </div>
     </header>
@@ -214,13 +229,20 @@ function HeaderView({ pathname }: { pathname: string | null }) {
 }
 
 function HeaderWithPathname() {
-  return <HeaderView pathname={usePathname()} />;
+  const pathname = usePathname();
+  return (
+    <>
+      <LocalisedTitle pathname={pathname} />
+      <HeaderView pathname={pathname} />
+    </>
+  );
 }
 
 /**
- * Sticky site header: wordmark, primary navigation with the current route
- * marked, language switch and the "Open Studio" action. Below `lg` the links
- * move into a full-screen sheet behind a "Menu" button.
+ * Sticky site header: wordmark, the menu of five with the current page
+ * marked, language and theme, and the "Open Studio" action (not in the
+ * Studio itself, where the bar is lower). Below `lg` the menu, the footer
+ * pages, language and theme are in a full-height sheet behind "Menu".
  *
  * `usePathname` can suspend on routes with unknown dynamic params (Next 16,
  * cacheComponents), so the route-aware header sits in a Suspense boundary

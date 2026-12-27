@@ -1,170 +1,30 @@
+/* Hand-written CSS reads the raw token names (see WORK_RULES.md). */
+
+/* The Studio keeps the screen for the camera: a lower bar. The sheet below
+   the bar and anything else placed with `top-header` inside it follow. */
+.site-header[data-slim] {
+  --header-height: 3.25rem;
+  --spacing-header: 3.25rem;
+}
+
 .theme-switch {
   display: grid;
   place-items: center;
   flex: none;
   width: 2.75rem;
   height: 2.75rem;
-  border: 1px solid var(--line-strong);
   border-radius: var(--radius-control);
   color: var(--ink);
+  transition: background-color var(--duration-fast) var(--ease-calm-curve);
 }
 
 .theme-switch:hover {
-  background: var(--success-soft);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
+/* Chosen by the attribute the pre-paint script sets, so the right icon shows
+   before React has started. */
 :root:not([data-theme="dark"]) .theme-switch > :last-child,
 :root[data-theme="dark"] .theme-switch > :first-child {
   display: none;
-}
-
-@media (max-width: 479px) {
-  .site-header .header-menu {
-    width: 2.75rem;
-    padding-inline: 0;
-    gap: 0;
-  }
-}
-
-@media (max-width: 359px) {
-  .site-header .page-container { padding-inline: .5rem; gap: .25rem; }
-  .site-header .page-container > div { gap: .25rem; }
-}
-
-:root[data-theme="dark"] .site-header::before {
-  background: rgb(14 28 31 / 87%);
-}
-
-:root[data-theme="dark"] .site-header .header-nav-link,
-:root[data-theme="dark"] .site-header .header-language button {
-  color: var(--ink);
-}
-
-:root[data-theme="dark"] .site-header .header-language {
-  background: var(--surface);
-  border-color: var(--line-strong);
-}
-
-:root[data-theme="dark"] .site-header :is(.header-nav-link[aria-current], .header-nav-link:hover, .header-language button:is([aria-pressed="true"], :hover, :focus-visible)) {
-  color: var(--success-ink);
-  background: var(--success-soft);
-}
-
-:root[data-theme="dark"] .header-language button[aria-pressed="true"]::after {
-  background: currentColor;
-}
-
-:root[data-theme="dark"] .site-header .header-studio {
-  color: var(--on-ink);
-}
-
-.site-header::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: #f8f6f2;
-  content: "";
-}
-
-@supports (backdrop-filter: blur(8px)) {
-  .site-header::before {
-    background: rgb(248 246 242 / 66%);
-    backdrop-filter: saturate(145%) blur(16px);
-  }
-}
-
-.site-header .header-nav-link {
-  color: #28362f;
-}
-
-.site-header .header-nav-link[aria-current="page"] {
-  color: #174c40;
-}
-
-.site-header .header-nav-label {
-  position: relative;
-}
-
-.site-header .header-nav-label::after {
-  position: absolute;
-  inset: auto 0 -0.375rem;
-  height: 2px;
-  border-radius: 999px;
-  background: currentcolor;
-  opacity: 0;
-  transform: scaleX(.7);
-  content: "";
-}
-
-.site-header [aria-current="page"] > .header-nav-label::after,
-.site-header .header-nav-link:focus-visible > .header-nav-label::after {
-  opacity: 1;
-  transform: scaleX(1);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .site-header .header-nav-label::after {
-    transition: opacity 150ms ease, transform 150ms ease;
-  }
-}
-
-.site-header .header-nav-link:focus-visible {
-  color: var(--ink);
-}
-
-.site-header .header-studio {
-  color: #382419;
-}
-
-.site-header .header-control {
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
-}
-
-.site-header .header-control:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-@media (hover: hover) {
-  .site-header .header-nav-link:hover {
-    color: var(--ink);
-    background-color: #f1ebf7;
-  }
-
-  .site-header .header-nav-link:hover > .header-nav-label::after {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-
-  .site-header .header-control:hover {
-    border-color: var(--ink);
-    color: var(--ink);
-    box-shadow: 0 6px 16px -9px rgb(16 16 16 / 55%);
-  }
-
-  .site-header .header-language:hover button {
-    color: var(--ink);
-  }
-
-  .site-header .header-language:hover [aria-pressed="true"] {
-    background-color: #d7ece4;
-  }
-}
-
-.site-header .header-language button:focus-visible {
-  color: var(--ink);
-  background-color: #d7ece4;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .site-header .header-control:hover {
-    transform: translateY(-2px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .site-header .header-control {
-    transition: none;
-  }
 }

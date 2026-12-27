@@ -2,8 +2,7 @@
 
 import { useId, useState } from "react";
 import type { ChangeEvent, ComponentPropsWithoutRef, ReactNode } from "react";
-import { cn } from "@/lib/cn";
-import { Field } from "./Field";
+import { Field, describedBy } from "./Field";
 
 export type SliderProps = Omit<
   ComponentPropsWithoutRef<"input">,
@@ -11,6 +10,8 @@ export type SliderProps = Omit<
 > & {
   label: ReactNode;
   hint?: ReactNode;
+  /** Replaces the hint, as in the other fields. */
+  error?: ReactNode;
   min?: number;
   max?: number;
   step?: number;
@@ -19,17 +20,23 @@ export type SliderProps = Omit<
   /** Initial value when uncontrolled. Defaults to `min`. */
   defaultValue?: number;
   onValueChange?: (value: number) => void;
-  /** Text appended to the value output, e.g. "%" or " ms". */
+  /** Shown after the value, also after `formatValue`: "%", "s", "ms". A unit in letters gets a space before it. */
   unit?: string;
-  /** Custom formatter for the value output (also used for aria-valuetext). */
+  /** Formats the number, e.g. `(v) => v.toFixed(1)`. Used on screen and for screen readers. */
   formatValue?: (value: number) => string;
   className?: string;
 };
 
-/** Native range input with a label and a live `<output>` of the current value. */
+/** "1.2" + "s" is written "1.2 s"; "60" + "%" stays "60%". */
+function withUnit(text: string, unit: string) {
+  return /^\p{L}/u.test(unit) ? `${text} ${unit}` : `${text}${unit}`;
+}
+
+/** Native range input with a label and its current value beside it. */
 export function Slider({
   label,
   hint,
+  error,
   min = 0,
   max = 100,
   step = 1,
@@ -46,7 +53,7 @@ export function Slider({
   const fieldId = id ?? autoId;
   const [internal, setInternal] = useState(defaultValue ?? min);
   const current = value ?? internal;
-  const text = formatValue ? formatValue(current) : `${current}${unit}`;
+  const text = withUnit(formatValue ? formatValue(current) : String(current), unit);
 
   const onChange = (event: ChangeEvent<HTMLInputElement>) => {
     const next = Number(event.target.value);
@@ -59,14 +66,17 @@ export function Slider({
       label={label}
       htmlFor={fieldId}
       hint={hint}
+      error={error}
       className={className}
       labelAside={
-        <output htmlFor={fieldId} className="font-mono text-caption font-medium text-ink">
+        /* Not live: the slider itself already says its new value. */
+        <output htmlFor={fieldId} aria-live="off" className="font-mono text-caption font-medium text-ink">
           {text}
         </output>
       }
     >
       <input
+        {...rest}
         id={fieldId}
         type="range"
         min={min}
@@ -75,9 +85,9 @@ export function Slider({
         value={current}
         onChange={onChange}
         aria-valuetext={text}
-        aria-describedby={hint ? `${fieldId}-hint` : undefined}
-        className={cn("h-11 w-full cursor-pointer accent-ink disabled:cursor-not-allowed disabled:opacity-50")}
-        {...rest}
+        aria-invalid={error ? true : rest["aria-invalid"]}
+        aria-describedby={describedBy(fieldId, hint, error, rest["aria-describedby"])}
+        className={"h-11 w-full cursor-pointer rounded-control accent-ink disabled:cursor-not-allowed disabled:accent-disabled-ink"}
       />
     </Field>
   );

@@ -9,10 +9,12 @@ import {
   isReference,
   isRoadmapItem,
   isRtslrExperiment,
+  meetsSignerMinimum,
   parseRecords,
   parseResearchData,
 } from "./guards";
 import { loadResearchData } from "./index";
+import { EXPERIMENT_PLANS } from "./notes";
 import type { Dataset, PublishedBenchmark, Reference, RoadmapItem, RtslrExperiment } from "./types";
 
 const reference: Reference = {
@@ -211,6 +213,34 @@ describe("parseResearchData", () => {
   });
 });
 
+describe("optional and nullable fields", () => {
+  it("accepts signers: null only with a reason", () => {
+    expect(isRtslrExperiment({ ...experiment, signers: null, signersNote: "Not known: no signer ids." })).toBe(true);
+    expect(isRtslrExperiment({ ...experiment, signers: null })).toBe(false);
+    expect(isRtslrExperiment({ ...experiment, signers: null, signersNote: " " })).toBe(false);
+    expect(isRtslrExperiment({ ...experiment, signers: undefined })).toBe(false);
+    expect(isRtslrExperiment({ ...experiment, signers: -1 })).toBe(false);
+    expect(isRtslrExperiment({ ...experiment, signers: 2.5 })).toBe(false);
+    expect(isRtslrExperiment({ ...experiment, signers: "12" })).toBe(false);
+  });
+
+  it("never lets an unknown signer count meet a minimum", () => {
+    expect(meetsSignerMinimum(null, 0)).toBe(false);
+    expect(meetsSignerMinimum(null, 5)).toBe(false);
+    expect(meetsSignerMinimum(Number.NaN, 0)).toBe(false);
+    expect(meetsSignerMinimum(4, 5)).toBe(false);
+    expect(meetsSignerMinimum(5, 5)).toBe(true);
+  });
+
+  it("requires usedFor exactly when a dataset is marked as used", () => {
+    expect(isDataset({ ...dataset, usedByRtslr: true })).toBe(false);
+    expect(isDataset({ ...dataset, usedByRtslr: true, usedFor: "Training letters." })).toBe(true);
+    expect(isDataset({ ...dataset, usedByRtslr: false, usedFor: "Training letters." })).toBe(false);
+    expect(isDataset({ ...dataset, usedByRtslr: false, authors: "A. Person" })).toBe(true);
+    expect(isDataset({ ...dataset, usedByRtslr: false, authors: "" })).toBe(false);
+  });
+});
+
 describe("loadResearchData (the synced copies of research/data)", () => {
   const data = loadResearchData();
 
@@ -222,9 +252,95 @@ describe("loadResearchData (the synced copies of research/data)", () => {
     expect(Array.isArray(data.experiments)).toBe(true);
   });
 
-  it("records no dataset as used by RTSLR and none without a verification note", () => {
-    expect(data.datasets.filter((item) => item.usedByRtslr)).toEqual([]);
+  // Until 2026-12-26 this test pinned "no dataset is used by RTSLR". That stopped being true when the
+  // experimental models shipped, so the pin now names the datasets and demands evidence for each one.
+  const USED_DATASETS = [
+    "ds-hannure-isl-alphabet",
+    "ds-include",
+    "ds-isl-fs",
+    "ds-mendeley-islan",
+    "ds-nitj-islc-cb",
+    "ds-realsign",
+  ];
+  const extra = (record: object, key: string): unknown => (record as Record<string, unknown>)[key];
+
+  it("marks as used exactly the datasets behind the shipped models, each with licence, source and stated use", () => {
+    const used = data.datasets.filter((item) => item.usedByRtslr);
+    expect(used.map((item) => item.id).sort()).toEqual(USED_DATASETS);
+    for (const item of used) {
+      expect(item.verified, item.id).toBe(true);
+      expect(item.license, item.id).not.toMatch(/not confirmed|not stated|unknown|unverified/i);
+      expect(String(extra(item, "usedFor") ?? "").trim().length, item.id).toBeGreaterThan(40);
+      expect(String(extra(item, "authors") ?? "").trim().length, item.id).toBeGreaterThan(0);
+    }
+    for (const item of data.datasets.filter((entry) => !entry.usedByRtslr)) {
+      expect(extra(item, "usedFor"), item.id).toBeUndefined();
+    }
     expect(data.datasets.every((item) => item.verificationNote.length > 0)).toBe(true);
+  });
+
+  it("keeps the non-commercial dataset to the research model and out of the letters-and-words models", () => {
+    const nonCommercial = data.datasets.filter((item) => item.usedByRtslr && /NC|non-?commercial/i.test(item.license));
+    expect(nonCommercial.map((item) => item.id)).toEqual(["ds-isl-fs"]);
+    expect(String(extra(nonCommercial[0], "usedFor"))).toMatch(/^The fingerspelling research model only\./);
+    for (const run of data.experiments.filter((entry) => entry.experimentId !== "exp-0012")) {
+      expect(run.datasetVersion, run.id).toMatch(/No ISL-FS data or weights/);
+    }
+  });
+
+  it("does not name a data source for the older letters-only model", () => {
+    const mentions = data.datasets.filter((item) => /older letters-only model/.test(String(extra(item, "usedFor"))));
+    expect(mentions.length).toBeGreaterThan(0);
+    for (const item of mentions) expect(String(extra(item, "usedFor")), item.id).toMatch(/data source is not confirmed/);
+  });
+
+  it("records a run only with its result file, its sample sizes and what it does not show", () => {
+    const planIds = new Set(EXPERIMENT_PLANS.map((plan) => plan.id));
+    expect(data.experiments.length).toBeGreaterThan(0);
+    for (const run of data.experiments) {
+      expect(run.artefactsUrl, run.id).toMatch(/\.json$/);
+      expect(run.notes ?? "", run.id).toMatch(/Not shown: /);
+      expect(run.notes ?? "", run.id).toMatch(/copied from/i);
+      // A real run must not light up a plan that was never run as written.
+      expect(planIds.has(run.experimentId), run.id).toBe(false);
+      for (const metric of run.metrics) {
+        // No percentages and no bare numbers: a share says so and gives its n, a count gives its total.
+        expect(metric.unit, `${run.id}: ${metric.name}`).not.toBe("%");
+        expect(/\(n (= \d+|not recorded)/.test(metric.name) || /^of \d+ /.test(metric.unit), `${run.id}: ${metric.name}`).toBe(true);
+        if (metric.unit === "") expect(metric.value, `${run.id}: ${metric.name}`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it("claims no test on five or more unseen people and no forbidden praise in any run", () => {
+    for (const run of data.experiments) {
+      expect(meetsSignerMinimum(run.signers, 5), run.id).toBe(false);
+      // A known count is explained in the protocol; an unknown one carries its reason and is never 0.
+      if (run.signers === null) expect(run.signersNote ?? "", run.id).toMatch(/^Not known: /);
+      else expect(run.protocol, run.id).toMatch(new RegExp(`"Signers" is ${run.signers}\\b`));
+      const text = [run.title, run.datasetVersion, run.protocol, run.notes ?? "", ...run.metrics.map((m) => m.name)].join(" ");
+      expect(text, run.id).not.toMatch(/\b(accurate|reliable|reliably|validated|translates|interpreter)\b/i);
+    }
+  });
+
+  it("records an unknown number of unseen people as null, never as 0", () => {
+    const unknown = data.experiments.filter((run) => run.signers === null).map((run) => run.experimentId);
+    expect(unknown.sort()).toEqual(["exp-0013", "exp-0014"]);
+    expect(data.experiments.some((run) => run.signers === 0)).toBe(false);
+  });
+
+  it("gives the shipped Stage A model no locked-test figure", () => {
+    const shipped = data.experiments.find((run) => run.experimentId === "exp-0016");
+    expect(shipped).toBeDefined();
+    expect(shipped!.protocol).toMatch(/locked test was not run again/);
+    expect(shipped!.metrics.some((metric) => /locked test/i.test(metric.name))).toBe(false);
+  });
+
+  it("marks a roadmap item done only when everything it depends on is done", () => {
+    const status = new Map(data.roadmap.map((item) => [item.id, item.status]));
+    for (const item of data.roadmap.filter((entry) => entry.status === "done")) {
+      for (const id of item.dependsOn) expect(status.get(id), `${item.id} -> ${id}`).toBe("done");
+    }
   });
 
   it("labels every published benchmark as not an RTSLR result", () => {

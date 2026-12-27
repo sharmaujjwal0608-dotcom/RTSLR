@@ -1,6 +1,6 @@
 "use client";
 
-import { Notice } from "@/components/ui";
+import { Notice, ScrollRegion } from "@/components/ui";
 import {
   DUAL_HAND_LAYOUT,
   FEATURE_FORMULAS,
@@ -13,7 +13,6 @@ import { cn } from "@/lib/cn";
 import {
   DocSection,
   Mono,
-  ScrollRegion,
   SubHeading,
   captionClass,
   rowHeadClass,
@@ -22,10 +21,10 @@ import {
   thClass,
 } from "./parts";
 
-const messages = defineMessages({
+export const featureMessages = defineMessages({
   en: {
     intro:
-      "A model never sees pixels. It sees one of two vectors computed from the landmarks, defined by a fixed contract so that training code and the browser produce identical numbers.",
+      "No model sees pixels. The models that read a still pose see one of two vectors computed from the landmarks, defined by a fixed contract so that training code and the browser produce identical numbers. The models that read movement take a short window of raw hand and body landmarks instead.",
     schema: "Schema",
     steps: "How a hand becomes numbers",
     step1: "Undo the image's aspect ratio, so a unit of x is as long as a unit of y:",
@@ -49,13 +48,13 @@ const messages = defineMessages({
       "Classify each hand on its own and you get two one-hand labels. What separates two-handed signs — where the hands touch, how far apart they are, how the palms face each other — was never in the input, so no rule for combining the two labels can recover it.",
     why3:
       "Indices 126 to 155 carry exactly that relation. Two-hand classes are therefore classified from the 156-value vector as one configuration, never by combining two single-hand labels. The legacy prototype's \"dual-hand\" mode was two independent one-handed ASL recognisers, which is why it cannot be relabelled as ISL.",
-    limitTitle: "Untested design",
+    limitTitle: "Layout not yet compared",
     limit:
-      "No experiment has evaluated this layout. If the hands cross so that their wrists swap sides, A and B swap. The research notes propose a different 158-value layout with presence flags; comparing the two is part of planned experiment EXP-004.",
+      "No recorded experiment compares this layout with another. If the hands cross so that their wrists swap sides, A and B swap. The research notes propose a different 158-value layout with presence flags; comparing the two is part of planned experiment EXP-004.",
   },
   hi: {
     intro:
-      "मॉडल कभी पिक्सेल नहीं देखता। वह लैंडमार्क से निकाले गए दो वेक्टरों में से एक देखता है, जिनकी परिभाषा एक तय अनुबंध में है ताकि प्रशिक्षण कोड और ब्राउज़र बिल्कुल एक जैसी संख्याएँ बनाएँ।",
+      "कोई मॉडल पिक्सेल नहीं देखता। स्थिर मुद्रा पढ़ने वाले मॉडल लैंडमार्क से निकाले गए दो वेक्टरों में से एक देखते हैं, जिनकी परिभाषा एक तय अनुबंध में है ताकि प्रशिक्षण कोड और ब्राउज़र बिल्कुल एक जैसी संख्याएँ बनाएँ। गति पढ़ने वाले मॉडल इनकी जगह हाथों और शरीर के लैंडमार्क की थोड़ी देर की कड़ी लेते हैं।",
     schema: "स्कीमा",
     steps: "हाथ संख्याओं में कैसे बदलता है",
     step1: "छवि के आस्पेक्ट अनुपात को हटाएँ, ताकि x की एक इकाई y की एक इकाई जितनी लंबी हो:",
@@ -79,9 +78,9 @@ const messages = defineMessages({
       "हर हाथ को अलग-अलग वर्गीकृत करने पर एक-एक हाथ के दो लेबल मिलते हैं। दो-हाथ वाले संकेतों को जो चीज़ अलग करती है — हाथ कहाँ छूते हैं, कितनी दूर हैं, हथेलियाँ एक-दूसरे की ओर कैसे हैं — वह इनपुट में कभी थी ही नहीं, इसलिए दो लेबलों को जोड़ने का कोई नियम उसे वापस नहीं ला सकता।",
     why3:
       "सूचकांक 126 से 155 ठीक यही संबंध रखते हैं। इसलिए दो-हाथ वाली श्रेणियाँ 156 मानों के वेक्टर से एक ही विन्यास के रूप में वर्गीकृत होती हैं, दो एक-हाथ लेबलों को जोड़कर कभी नहीं। पुराने प्रोटोटाइप का \"ड्यूल-हैंड\" मोड दो स्वतंत्र एक-हाथ ASL पहचानकर्ता थे; इसी कारण उसे ISL नहीं कहा जा सकता।",
-    limitTitle: "बिना परखा डिज़ाइन",
+    limitTitle: "बनावट की तुलना अभी नहीं हुई",
     limit:
-      "किसी प्रयोग ने इस बनावट का मूल्यांकन नहीं किया है। अगर हाथ इस तरह एक-दूसरे को पार करें कि कलाइयाँ जगह बदल लें, तो A और B बदल जाते हैं। शोध टिप्पणियाँ उपस्थिति-संकेतों वाली 158 मानों की एक अलग बनावट प्रस्तावित करती हैं; दोनों की तुलना नियोजित प्रयोग EXP-004 का हिस्सा है।",
+      "किसी दर्ज प्रयोग ने इस बनावट की तुलना किसी दूसरी बनावट से नहीं की है। अगर हाथ इस तरह एक-दूसरे को पार करें कि कलाइयाँ जगह बदल लें, तो A और B बदल जाते हैं। शोध टिप्पणियाँ उपस्थिति-संकेतों वाली 158 मानों की एक अलग बनावट प्रस्तावित करती हैं; दोनों की तुलना नियोजित प्रयोग EXP-004 का हिस्सा है।",
   },
 });
 
@@ -95,17 +94,17 @@ const groupFill: Record<FeatureBlock["group"], string> = {
 };
 
 function LayoutTable({ caption, blocks }: { caption: string; blocks: FeatureBlock[] }) {
-  const t = useMessages(messages);
+  const t = useMessages(featureMessages);
   return (
     <ScrollRegion label={caption}>
-      <table className={`${tableClass} min-w-[32rem]`}>
+      <table className={tableClass}>
         <caption className={captionClass}>{caption}</caption>
         <thead>
           <tr>
-            <th scope="col" className={thClass}>
+            <th scope="col" className={`${thClass} whitespace-nowrap`}>
               {t.colIndex}
             </th>
-            <th scope="col" className={thClass}>
+            <th scope="col" className={`${thClass} whitespace-nowrap`}>
               {t.colSize}
             </th>
             <th scope="col" className={thClass}>
@@ -131,9 +130,12 @@ function LayoutTable({ caption, blocks }: { caption: string; blocks: FeatureBloc
   );
 }
 
+/* The tables above have no minimum width: the two number columns do not wrap
+   and the text column does, so they fit a 320 px screen without scrolling. */
+
 /** The 156 values drawn to scale; the table below carries the same information as text. */
 function DualStrip() {
-  const t = useMessages(messages);
+  const t = useMessages(featureMessages);
   return (
     <figure className="mt-6">
       <div aria-hidden="true" className="flex h-12 overflow-hidden rounded-field border border-line-strong">
@@ -157,14 +159,14 @@ function DualStrip() {
 
 function Formula({ children }: { children: string }) {
   return (
-    <code className="mt-2 block overflow-x-auto rounded-field bg-background-secondary px-4 py-3 font-mono text-label whitespace-nowrap text-ink">
+    <code className="mt-2 block rounded-field bg-background-secondary px-4 py-3 font-mono text-small break-words whitespace-pre-wrap text-ink">
       {children}
     </code>
   );
 }
 
 export function FeatureSpec() {
-  const t = useMessages(messages);
+  const t = useMessages(featureMessages);
   return (
     <DocSection
       id="features"
@@ -179,7 +181,7 @@ export function FeatureSpec() {
     >
       <div className="flex flex-col gap-14">
         <div className="max-w-narrow">
-          <SubHeading>{t.steps}</SubHeading>
+          <SubHeading id="features-steps">{t.steps}</SubHeading>
           <ol className="mt-5 flex list-decimal flex-col gap-5 pl-5 text-body text-ink">
             <li>
               {t.step1}
@@ -197,12 +199,12 @@ export function FeatureSpec() {
         </div>
 
         <div className="max-w-narrow">
-          <SubHeading className="mb-5">{t.singleTitle}</SubHeading>
+          <SubHeading id="features-single" className="mb-5">{t.singleTitle}</SubHeading>
           <LayoutTable caption={t.singleCaption} blocks={SINGLE_HAND_LAYOUT} />
         </div>
 
         <div className="max-w-narrow">
-          <SubHeading>{t.dualTitle}</SubHeading>
+          <SubHeading id="features-dual">{t.dualTitle}</SubHeading>
           <p className="mt-3 max-w-reading text-body text-muted">{t.dualLead}</p>
           <DualStrip />
           <div className="mt-6">
@@ -214,7 +216,7 @@ export function FeatureSpec() {
         </div>
 
         <div className="max-w-reading">
-          <SubHeading>{t.whyTitle}</SubHeading>
+          <SubHeading id="features-why">{t.whyTitle}</SubHeading>
           <div className="mt-4 flex flex-col gap-4 text-body text-ink">
             <p>{t.why1}</p>
             <p>{t.why2}</p>

@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { PageEndWarning } from "@/components/layout/PageWarnings";
 import { ToneIcon, toneSoft, toneText, type Tone } from "./Badge";
+import { Container } from "./Container";
 
 export type NoticeProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "className"> & {
   /** info (default) · warning · danger · success · neutral */
@@ -16,6 +16,13 @@ export type NoticeProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "class
   compact?: boolean;
   /** Buttons or links shown under the text. */
   actions?: ReactNode;
+  /**
+   * A notice always renders where it is written. "page-end" is only for the
+   * one fixed note about limits that closes a page: write it as the last
+   * element of the page and it gets the page column and gutter. A notice that
+   * depends on state, belongs to a control or carries a button stays inline.
+   */
+  placement?: "inline" | "page-end";
   className?: string;
 };
 
@@ -31,6 +38,7 @@ export function Notice({
   live,
   compact = false,
   actions,
+  placement = "inline",
   className,
   children,
   ...rest
@@ -60,5 +68,5 @@ export function Notice({
       </div>
     </div>
   );
-  return tone === "warning" ? <PageEndWarning>{notice}</PageEndWarning> : notice;
+  return placement === "page-end" ? <Container className="py-6">{notice}</Container> : notice;
 }

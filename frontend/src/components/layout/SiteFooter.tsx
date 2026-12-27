@@ -1,70 +1,60 @@
 "use client";
 
-import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/ui";
 import { useMessages } from "@/i18n";
-import { NAV_ITEMS, SIMULATOR_DEMO_HREF, STUDIO_HREF, layoutMessages } from "./navigation";
 import { BrandMark } from "./BrandMark";
 import { DeleteLocalData } from "./DeleteLocalData";
+import { FOOTER_GROUPS, layoutMessages } from "./navigation";
 
 const linkClass =
-  "inline-flex min-h-11 items-center text-small font-semibold text-ink underline decoration-transparent underline-offset-4 transition-colors duration-200 ease-calm hover:decoration-[#90cbbb]";
+  "inline-flex min-h-11 items-center text-small font-semibold text-ink underline decoration-transparent underline-offset-4 transition-colors hover:decoration-ink";
 
 /**
- * Site footer: navigation, an honest capability statement and the privacy
- * line. It links only to routes that exist and carries no invented contact
- * details.
+ * Site footer, the one teal band besides a page's stage: what RTSLR can do
+ * today in one statement, then every page in three groups. It links only to
+ * routes that exist and carries no invented contact details.
  */
 export function SiteFooter() {
   const t = useMessages(layoutMessages);
 
   return (
-    <footer data-site-footer="" data-tone="ink" className="border-t border-[#527972] bg-[#123a33]">
-      <Container className="grid gap-7 py-10 md:grid-cols-2 lg:grid-cols-12 lg:py-12">
-        <div className="flex flex-col items-start gap-3 lg:col-span-3">
-          <Link href="/" aria-label={t.brandLabel} className="inline-flex w-fit items-center gap-3 rounded-field text-ink">
-            <BrandMark className="size-12 ring-1 ring-[#6e9c90]" />
-            <span className="text-h2 font-extrabold tracking-[-0.06em]">RTSLR</span>
+    <footer data-site-footer="" data-tone="brand" className="bg-background text-ink">
+      <Container className="grid gap-x-gutter gap-y-10 py-section-tight lg:grid-cols-12">
+        <div className="flex flex-col items-start gap-4 lg:col-span-5">
+          <Link
+            href="/"
+            aria-label={t.brandLabel}
+            className="inline-flex min-h-11 items-center gap-2 rounded-mark text-h3 font-bold text-ink"
+          >
+            <BrandMark className="size-8" />
+            <span>RTSLR</span>
           </Link>
-          <p className="max-w-[32ch] text-small text-[#c3dfd6]">{t.footerTagline}</p>
+          <p className="max-w-[52ch] text-small text-muted">{t.capability}</p>
         </div>
 
-        <nav aria-label={t.footerNav} className="border-t border-[#527972] pt-4 md:border-0 md:pt-0 lg:col-span-4">
-          <h2 className="mb-2 text-small font-bold text-[#b9e4d4]">{t.footerExplore}</h2>
-          <ul className="grid grid-cols-2 gap-x-4">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={linkClass}>
-                  {t.nav[item.key]}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link href={STUDIO_HREF} className={linkClass}>
-                {t.footerStudio}
-              </Link>
-            </li>
-            <li><Link href={SIMULATOR_DEMO_HREF} className={linkClass}>{t.footerSimulator}</Link></li>
-          </ul>
-        </nav>
-
-        <div className="flex flex-col gap-4 md:col-span-2 lg:col-span-5">
-          <div className="flex flex-col gap-2">
-            <h2 className="text-small font-bold text-[#b9e4d4]">{t.capabilityTitle}</h2>
-            <p className="max-w-[55ch] text-small text-[#cfe6de]">{t.capability}</p>
-          </div>
-          <div id="local-data" className="scroll-mt-[calc(var(--header-height)+1rem)] rounded-card border border-[#527972] bg-[#1b463d] px-4 pb-1 pt-3">
-            <div className="flex items-start gap-3">
-              <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#b9e4d4]" />
-              <div>
-                <h2 className="text-small font-bold text-[#b9e4d4]">{t.privacyTitle}</h2>
-                <p className="mt-1 text-small text-[#cfe6de]">{t.privacy}</p>
-                <DeleteLocalData />
-              </div>
+        <nav aria-label={t.footerNav} className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:col-span-7">
+          {FOOTER_GROUPS.map((group) => (
+            <div key={group.key}>
+              <h2 className="text-small text-muted">{t.footerGroups[group.key]}</h2>
+              <ul className="mt-1 flex flex-col">
+                {group.links.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className={linkClass}>
+                      {t.nav[item.key]}
+                    </Link>
+                  </li>
+                ))}
+                {group.key === "project" ? (
+                  /* Other pages link here as #local-data. */
+                  <li id="local-data">
+                    <DeleteLocalData />
+                  </li>
+                ) : null}
+              </ul>
             </div>
-          </div>
-        </div>
+          ))}
+        </nav>
       </Container>
     </footer>
   );

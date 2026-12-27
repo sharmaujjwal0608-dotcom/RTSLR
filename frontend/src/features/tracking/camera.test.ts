@@ -37,6 +37,19 @@ describe("CameraController", () => {
     expect(constraints.video.facingMode).toEqual({ ideal: "user" });
   });
 
+  it("asks for a light 16:9 stream at 30 fps with only soft constraints", async () => {
+    const media = installMediaDevices(() => Promise.resolve(fakeStream()));
+    await controller.start({ video: fakeVideo() });
+    const { video } = media.getUserMedia.mock.calls[0][0];
+    expect(video).toMatchObject({
+      width: { ideal: 640 },
+      height: { ideal: 360 },
+      frameRate: { ideal: 30, max: 60 },
+    });
+    expect(video.width).not.toHaveProperty("exact");
+    expect(video.height).not.toHaveProperty("exact");
+  });
+
   it("attaches the stream, plays it and becomes active", async () => {
     const stream = fakeStream();
     installMediaDevices(() => Promise.resolve(stream));

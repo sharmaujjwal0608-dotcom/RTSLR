@@ -8,7 +8,8 @@
  * Per-frame data is delivered through `onFrame`, never through React state.
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { TrackingEngine, type TrackingSettingsPatch } from "./engine";
+import type { FrameAugmenter } from "@/features/pipeline/contracts";
+import { TrackingEngine, type PerfStats, type TrackingSettingsPatch } from "./engine";
 import type { SimulatorOptions } from "./simulator";
 import type {
   FacingMode,
@@ -25,7 +26,7 @@ export type UseHandTrackingOptions = {
   initialFacingMode?: FacingMode;
   /** Supplies the chip text for each tracked hand; return null for no chip. */
   getOverlayLabel?: OverlayLabelProvider | null;
-  /** Translated text of the badge drawn on the canvas while simulating. */
+  /** Translated text of the badge drawn on the canvas while simulating. "" draws none (the page shows its own label). */
   simulatorBadge?: string;
 };
 
@@ -49,6 +50,10 @@ export type UseHandTrackingResult = {
   resume: () => Promise<void>;
   /** Subscribes to every processed frame, outside React. Returns unsubscribe. */
   onFrame: (listener: FrameListener) => () => void;
+  /** Sets the optional per-frame augmenters (quality, face, …); see TrackingEngine.setAugmenters. */
+  setAugmenters: (list: readonly FrameAugmenter[]) => void;
+  /** Rolling per-stage timings, fps and delegates; poll it (e.g. once a second), it is not reactive. */
+  getPerfStats: () => PerfStats;
 };
 
 export function useHandTracking(options: UseHandTrackingOptions = {}): UseHandTrackingResult {
@@ -96,5 +101,7 @@ export function useHandTracking(options: UseHandTrackingOptions = {}): UseHandTr
     flip: engine.flip,
     resume: engine.resume,
     onFrame: engine.onFrame,
+    setAugmenters: engine.setAugmenters,
+    getPerfStats: engine.getPerfStats,
   };
 }

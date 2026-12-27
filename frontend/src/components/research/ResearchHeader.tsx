@@ -1,80 +1,69 @@
 "use client";
 
-import { Notice, Section } from "@/components/ui";
-import { defineMessages, useI18n, useMessages } from "@/i18n";
+import { Notice, PageHeader } from "@/components/ui";
+import { defineMessages, useI18n, useMessages, type Locale } from "@/i18n";
 
 const messages = defineMessages({
   en: {
-    title: "Research and development",
-    lead: "The working notebook behind RTSLR: how the pipeline is built, which sources were checked, what has been measured and what has not.",
-    checked: "Sources last checked",
-    references: "References recorded",
-    verifiedOf: "verified",
-    datasets: "ISL datasets surveyed",
-    usedByRtslr: "used by RTSLR",
-    experiments: "RTSLR experiments run",
-    statusTitle: "No validated ISL model exists",
+    title: "R&D notes",
+    lead: "The working notes behind RTSLR: how the pipeline is built, which models run, which sources were checked, what has been measured and what has not. Search the notes or pick a section to go straight to a model, a dataset or a source.",
+    checked: "Published sources last checked",
+    checkedLocal: "Datasets used, runs and roadmap last checked against local files",
+    statusTitle: "No ISL model is validated yet",
     status:
-      "RTSLR has no ISL dataset, no trained ISL model and no measured accuracy, latency or frame rate. Every figure on this page comes from another group's publication and is labelled with its source. It is not suitable for medical, legal, emergency or other high-stakes communication.",
-    languageTitle: "Research records are in English",
+      "The Studio runs one experimental ISL model. Its first test figures, with the limits of each test, are in the model explorer below. It has not been tested on enough new signers, so accuracy on people it has never seen is not known. Figures from other groups are labelled with their source. RTSLR is not suitable for medical, legal, emergency or other high-stakes communication.",
+    languageTitle: "The notes are in English",
     language: "",
   },
   hi: {
-    title: "शोध और विकास",
-    lead: "RTSLR की कार्य-पुस्तिका: पाइपलाइन कैसे बनी है, कौन-से स्रोत जाँचे गए, क्या मापा गया है और क्या नहीं।",
-    checked: "स्रोत अंतिम बार जाँचे गए",
-    references: "दर्ज संदर्भ",
-    verifiedOf: "सत्यापित",
-    datasets: "सर्वेक्षित ISL डेटासेट",
-    usedByRtslr: "RTSLR द्वारा उपयोग में",
-    experiments: "RTSLR के किए गए प्रयोग",
-    statusTitle: "कोई सत्यापित ISL मॉडल मौजूद नहीं है",
+    title: "शोध नोट्स",
+    lead: "RTSLR के कामकाजी नोट्स: पाइपलाइन कैसे बनी है, कौन-से मॉडल चलते हैं, कौन-से स्रोत जाँचे गए, क्या मापा गया है और क्या नहीं। नोट्स में खोजें या कोई अनुभाग चुनें और सीधे किसी मॉडल, डेटासेट या स्रोत पर पहुँचें।",
+    checked: "प्रकाशित स्रोत अंतिम बार जाँचे गए",
+    checkedLocal: "उपयोग किए गए डेटासेट, रन और रोडमैप स्थानीय फ़ाइलों से अंतिम बार मिलाए गए",
+    statusTitle: "अभी कोई ISL मॉडल प्रमाणित नहीं है",
     status:
-      "RTSLR के पास न कोई ISL डेटासेट है, न प्रशिक्षित ISL मॉडल, और न ही सटीकता, विलंब या फ़्रेम दर का कोई माप। इस पृष्ठ का हर आँकड़ा किसी अन्य समूह के प्रकाशन से लिया गया है और उसके स्रोत के साथ दिखाया गया है। यह चिकित्सा, क़ानूनी, आपातकालीन या अन्य गंभीर संचार के लिए उपयुक्त नहीं है।",
-    languageTitle: "शोध अभिलेख अंग्रेज़ी में हैं",
+      "स्टूडियो में एक प्रयोगात्मक ISL मॉडल चलता है। उसकी पहली जाँच के आँकड़े, हर जाँच की सीमाओं के साथ, नीचे मॉडल एक्सप्लोरर में हैं। उसकी जाँच पर्याप्त नए संकेतकर्ताओं पर नहीं हुई है, इसलिए जिन लोगों को उसने कभी नहीं देखा उन पर उसकी सटीकता पता नहीं है। दूसरे समूहों के आँकड़े अपने स्रोत के साथ दिखाए गए हैं। RTSLR चिकित्सा, क़ानूनी, आपातकालीन या दूसरी गंभीर बातचीत के लिए उपयुक्त नहीं है।",
+    languageTitle: "टिप्पणियाँ अंग्रेज़ी में हैं",
     language:
-      "इस पृष्ठ के शीर्षक और लेबल हिंदी में हैं। शोध अभिलेख — शीर्षक, सारांश, सीमाएँ, चेतावनियाँ और लाइसेंस की शब्दावली — अपनी मूल भाषा अंग्रेज़ी में ही दिखाए गए हैं, ताकि अनुवाद में उनका अर्थ न बदले।",
+      "इस पेज के शीर्षक और लेबल हिंदी में हैं। शोध अभिलेख — शीर्षक, सारांश, सीमाएँ, चेतावनियाँ और लाइसेंस की शब्दावली — अपनी मूल भाषा अंग्रेज़ी में ही दिखाए गए हैं, ताकि अनुवाद में उनका अर्थ न बदले।",
   },
 });
 
+/** "2026-11-21" as a date in words. The record's own text is shown when it is not a date. */
+function formatDate(iso: string, locale: Locale): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-GB", { dateStyle: "long", timeZone: "UTC" }).format(date);
+}
+
 export type ResearchHeaderProps = {
-  checkedOn: string;
-  referenceCount: number;
-  verifiedReferenceCount: number;
-  datasetCount: number;
-  datasetsUsed: number;
-  experimentCount: number;
+  /** ISO date on which the published sources were last checked, from the research records. */
+  checkedOn?: string;
+  /** ISO date on which the used-by, run and roadmap records were checked against local files. */
+  localCheckedOn?: string;
 };
 
-export function ResearchHeader({
-  checkedOn,
-  referenceCount,
-  verifiedReferenceCount,
-  datasetCount,
-  datasetsUsed,
-  experimentCount,
-}: ResearchHeaderProps) {
+export function ResearchHeader({ checkedOn, localCheckedOn }: ResearchHeaderProps) {
   const t = useMessages(messages);
   const { locale } = useI18n();
 
-  const facts: [string, string][] = [
-    [t.checked, checkedOn],
-    [t.references, `${referenceCount} (${verifiedReferenceCount} ${t.verifiedOf})`],
-    [t.datasets, `${datasetCount} (${datasetsUsed} ${t.usedByRtslr})`],
-    [t.experiments, String(experimentCount)],
-  ];
-
   return (
-    <Section titleAs="h1" title={t.title} lead={t.lead} spacing="tight">
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {facts.map(([label, value]) => (
-          <div key={label} className="flex min-w-0 flex-col gap-2 rounded-card border border-line bg-surface p-4 transition-[border-color,box-shadow] duration-200 hover:border-ink hover:shadow-sm sm:p-5">
-            <dt className="text-caption text-muted">{label}</dt>
-            <dd className="break-words font-mono text-label font-semibold text-ink">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-8 flex max-w-narrow flex-col gap-4">
+    <PageHeader title={t.title} lead={t.lead}>
+      <div className="flex max-w-narrow flex-col gap-5">
+        {checkedOn || localCheckedOn ? (
+          <ul className="flex flex-col gap-1 text-small text-muted">
+            {checkedOn ? (
+              <li>
+                {t.checked}: <time dateTime={checkedOn}>{formatDate(checkedOn, locale)}</time>
+              </li>
+            ) : null}
+            {localCheckedOn ? (
+              <li>
+                {t.checkedLocal}: <time dateTime={localCheckedOn}>{formatDate(localCheckedOn, locale)}</time>
+              </li>
+            ) : null}
+          </ul>
+        ) : null}
         <Notice tone="warning" title={t.statusTitle}>
           {t.status}
         </Notice>
@@ -84,6 +73,6 @@ export function ResearchHeader({
           </Notice>
         ) : null}
       </div>
-    </Section>
+    </PageHeader>
   );
 }

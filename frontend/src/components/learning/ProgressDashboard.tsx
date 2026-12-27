@@ -3,11 +3,12 @@
 import { Download, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
-import { Badge, Button, Notice, Section } from "@/components/ui";
+import { Badge, Button, Container, EmptyState, Notice, PageHeader, Section } from "@/components/ui";
 import { LESSONS, categoryHref, getSign, isCategoryId, signHref, type Lesson } from "@/features/learning/content";
 import { completedLessonCount, lessonAnchor, lessonStatus } from "@/features/learning/lessons";
-import { LEARNING_STORAGE_KEYS, computeStreak } from "@/features/learning/progressStore";
+import { computeStreak } from "@/features/learning/progressStore";
 import { addDays, summarizeCards } from "@/features/learning/srs";
+import { progressSummary } from "@/features/learning/summary";
 import { useProgress } from "@/features/learning/useProgress";
 import { defineMessages, useI18n, useMessages } from "@/i18n";
 import { cn } from "@/lib/cn";
@@ -20,7 +21,7 @@ const messages = defineMessages({
     summary: "Summary",
     lessonsDone: "Lessons completed",
     ofTotal: "{done} of {total}",
-    signsRated: "Signs self-rated",
+    signsRated: "Signs you rated",
     ratedDetail: "{got} “Got it”, {need} “Need practice”",
     dueToday: "Due for review today",
     quizzesTaken: "Quizzes taken",
@@ -51,17 +52,19 @@ const messages = defineMessages({
     allCategories: "All categories",
     score: "{correct} of {total}",
     quizTableLabel: "Quiz history table",
-    favouritesTitle: "Favourite signs",
-    noFavourites: "No favourites yet. Choose “Add favourite” on any sign.",
+    favouritesTitle: "Saved words",
+    noFavourites: "Nothing saved yet. Use the bookmark beside a word in the list.",
+    emptyTitle: "Nothing recorded yet",
+    emptyBody: "A quiz, a lesson, a self-rating or a saved word will show here.",
     dataTitle: "Your data",
-    dataBody: "Learning progress is kept in this browser's local storage under the key shown below. It is never sent to a server.",
+    dataBody: "Learning progress is saved in this browser only, under the name shown below. It is never sent to a server.",
     exportAction: "Export progress as JSON",
     exported: "Progress exported as a JSON file.",
     exportFailed: "The browser could not create the file. Your progress is unchanged.",
     resetAction: "Reset learning progress",
     resetTitle: "Delete all learning progress?",
     resetBody:
-      "This deletes favourites, saved lessons, lesson positions, self-ratings, quiz history and your streak from this browser. It cannot be undone. Export first if you want a copy.",
+      "This deletes saved words, saved lessons, lesson positions, self-ratings, quiz history and your streak from this browser. It cannot be undone. Export first if you want a copy.",
     resetConfirm: "Delete all learning progress",
     cancel: "Cancel",
     resetDone: "Learning progress deleted.",
@@ -72,7 +75,7 @@ const messages = defineMessages({
     summary: "सारांश",
     lessonsDone: "पूरे किए गए पाठ",
     ofTotal: "{total} में से {done}",
-    signsRated: "स्वयं आँके गए संकेत",
+    signsRated: "आपके आँके गए संकेत",
     ratedDetail: "{got} “आ गया”, {need} “और अभ्यास चाहिए”",
     dueToday: "आज दोहराने के लिए",
     quizzesTaken: "दिए गए क्विज़",
@@ -103,17 +106,19 @@ const messages = defineMessages({
     allCategories: "सभी श्रेणियाँ",
     score: "{total} में से {correct}",
     quizTableLabel: "क्विज़ इतिहास तालिका",
-    favouritesTitle: "पसंदीदा संकेत",
-    noFavourites: "अभी कोई पसंदीदा नहीं है। किसी भी संकेत पर “पसंदीदा में जोड़ें” चुनें।",
+    favouritesTitle: "सहेजे गए शब्द",
+    noFavourites: "अभी कुछ सहेजा नहीं गया। सूची में किसी शब्द के पास का बुकमार्क दबाएँ।",
+    emptyTitle: "अभी कुछ दर्ज नहीं है",
+    emptyBody: "क्विज़, पाठ, अपना आकलन या सहेजा गया शब्द यहाँ दिखेगा।",
     dataTitle: "आपका डेटा",
-    dataBody: "सीखने की प्रगति इस ब्राउज़र के लोकल स्टोरेज में नीचे दी गई कुंजी के अंतर्गत रखी जाती है। इसे कभी किसी सर्वर पर नहीं भेजा जाता।",
+    dataBody: "सीखने की प्रगति केवल इसी ब्राउज़र में, नीचे दिए गए नाम से सहेजी जाती है। इसे कभी किसी सर्वर पर नहीं भेजा जाता।",
     exportAction: "प्रगति JSON के रूप में निर्यात करें",
     exported: "प्रगति JSON फ़ाइल के रूप में निर्यात की गई।",
     exportFailed: "ब्राउज़र फ़ाइल नहीं बना सका। आपकी प्रगति जस की तस है।",
     resetAction: "सीखने की प्रगति रीसेट करें",
     resetTitle: "सीखने की सारी प्रगति हटाएँ?",
     resetBody:
-      "इससे इस ब्राउज़र से पसंदीदा, सहेजे गए पाठ, पाठों की स्थिति, स्वयं-रेटिंग, क्विज़ इतिहास और आपका सिलसिला हट जाएगा। इसे वापस नहीं लाया जा सकता। प्रति चाहिए तो पहले निर्यात करें।",
+      "इससे इस ब्राउज़र से सहेजे गए शब्द, सहेजे गए पाठ, पाठों की स्थिति, स्वयं-रेटिंग, क्विज़ इतिहास और आपका सिलसिला हट जाएगा। इसे वापस नहीं लाया जा सकता। प्रति चाहिए तो पहले निर्यात करें।",
     resetConfirm: "सीखने की सारी प्रगति हटाएँ",
     cancel: "रद्द करें",
     resetDone: "सीखने की प्रगति हटा दी गई।",
@@ -182,6 +187,8 @@ export function ProgressDashboard() {
     return sign ? [sign] : [];
   });
 
+  const hasProgress = progressSummary(state, today || "0000-00-00") !== null;
+
   const exportProgress = () => {
     try {
       downloadText(`rtslr-learning-progress-${today || "export"}.json`, store.exportJson());
@@ -200,11 +207,17 @@ export function ProgressDashboard() {
 
   return (
     <>
-      <Section titleAs="h1" spacing="tight" title={t.title} lead={t.lead}>
-        <div className="flex flex-col gap-8">
-          <LearnNav current="progress" />
+      <PageHeader title={t.title} lead={t.lead}>
+        <LearnNav current="progress" />
+      </PageHeader>
+      <Container className="flex flex-col gap-8 pb-section-tight">
           <StorageNotice linkToProgress={false} />
 
+          {!ready ? null : !hasProgress ? (
+            <EmptyState title={t.emptyTitle} titleAs="h2" action={<Button href="/learn/practice">{t.takeQuiz}</Button>}>
+              {t.emptyBody}
+            </EmptyState>
+          ) : (
           <div className="grid gap-12 lg:grid-cols-12">
             <section aria-labelledby={`${headingId}-summary`} className="lg:col-span-5">
               <h2 id={`${headingId}-summary`} className="text-h3 text-ink">
@@ -365,12 +378,11 @@ export function ProgressDashboard() {
               </section>
             </div>
           </div>
-        </div>
-      </Section>
+          )}
+      </Container>
 
       <Section tone="secondary" spacing="tight" title={t.dataTitle} lead={t.dataBody}>
         <div className="flex flex-col gap-6">
-          <p className="font-mono text-label break-all text-ink">{LEARNING_STORAGE_KEYS.progress}</p>
           <div ref={resetButtonRef} className="flex flex-wrap gap-3">
             <Button variant="secondary" leadingIcon={<Download />} onClick={exportProgress}>
               {t.exportAction}

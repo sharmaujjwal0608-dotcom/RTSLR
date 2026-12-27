@@ -49,11 +49,11 @@ const messages = defineMessages({
   },
 });
 
-/** Connector between two stages: points right in the mobile row, down in the desktop column. */
+/** Arrow between two stages in the desktop column. On a phone the stages are a grid and their numbers give the order. */
 function Connector() {
   return (
-    <span aria-hidden="true" className="flex shrink-0 items-center justify-center md:h-5">
-      <svg viewBox="0 0 24 12" className="h-3 w-6 text-line-strong md:rotate-90" fill="none" stroke="currentColor">
+    <span aria-hidden="true" className="hidden h-5 shrink-0 items-center justify-center md:flex">
+      <svg viewBox="0 0 24 12" className="h-3 w-6 rotate-90 text-line-strong" fill="none" stroke="currentColor">
         <path d="M0 6h21" strokeWidth="1.5" />
         <path d="M16 1.5 21.5 6 16 10.5" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
@@ -82,7 +82,7 @@ export function ArchitectureExplorer() {
     setSelected(next.id);
     const button = buttons.current.get(next.id);
     button?.focus();
-    // In the mobile row the newly selected stage may be off-screen.
+    // On a phone the newly selected stage may be off-screen.
     button?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }
 
@@ -118,7 +118,8 @@ export function ArchitectureExplorer() {
           <div
             role="tablist"
             aria-label={t.listLabel}
-            className="flex items-stretch gap-2 overflow-x-auto p-1 md:flex-col md:gap-0 md:overflow-visible"
+            aria-orientation="vertical"
+            className="grid grid-cols-2 gap-2 md:flex md:flex-col md:gap-0"
           >
             {PIPELINE_STAGES.map((item, index) => {
               const isSelected = item.id === selected;
@@ -139,13 +140,13 @@ export function ArchitectureExplorer() {
                     onClick={() => setSelected(item.id)}
                     onKeyDown={(event) => onKeyDown(event, index)}
                     className={cn(
-                      "flex min-h-12 w-44 shrink-0 items-center gap-3 rounded-field border px-4 py-3 text-left text-small font-semibold transition-colors duration-200 ease-calm md:w-full",
+                      "flex min-h-12 w-full min-w-0 items-center gap-3 rounded-field border px-4 py-3 text-left text-small font-semibold transition-colors",
                       isSelected
-                        ? "border-ink bg-ink text-on-ink"
+                        ? "border-brand-ink bg-brand-soft text-brand-ink ring-1 ring-brand-ink ring-inset"
                         : "border-line-strong bg-surface text-ink hover:border-ink",
                     )}
                   >
-                    <span aria-hidden="true" className="font-mono text-label opacity-70">
+                    <span aria-hidden="true" className="font-mono text-label">
                       {index + 1}
                     </span>
                     <span className="min-w-0 break-words">{t.stages[item.id]}</span>

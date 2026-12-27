@@ -2,54 +2,52 @@
 
 import { RotateCw } from "lucide-react";
 import { useEffect } from "react";
-import { Button, Container, Heading, Lead } from "@/components/ui";
+import { Button, Container, Heading, Lead, TextLink } from "@/components/ui";
 import { defineMessages, useMessages } from "@/i18n";
-import { BrandMark } from "./BrandMark";
-import { STUDIO_HREF } from "./navigation";
+import { cn } from "@/lib/cn";
 
 const messages = defineMessages({
   en: {
     notFoundTitle: "Page not found",
-    notFoundLead: "Check the address for a typo, or head back to RTSLR.",
-    home: "Back to home",
-    studio: "Open the studio",
+    notFoundLead: "The address may have a typo, or the page has moved. Every page can be reached from the home page.",
+    home: "Go to the home page",
     errorTitle: "This page could not be shown",
     errorLead:
-      "Something went wrong while loading it. Your camera data is not affected: it never leaves your browser. Try again, or go back to the home page.",
+      "Something went wrong while loading it. Your camera data is not affected: it never leaves your browser.",
     retry: "Try again",
     reference: "Error reference",
     loading: "Loading the page…",
   },
   hi: {
-    notFoundTitle: "पन्ना नहीं मिला",
-    notFoundLead: "पता दोबारा जाँचें या RTSLR के होम पेज पर लौटें।",
-    home: "होम पर जाएँ",
-    studio: "स्टूडियो खोलें",
-    errorTitle: "यह पन्ना दिखाया नहीं जा सका",
+    notFoundTitle: "पेज नहीं मिला",
+    notFoundLead: "हो सकता है पते में गलती हो या पेज हट गया हो। हर पेज होम पेज से मिल जाता है।",
+    home: "होम पेज पर जाएँ",
+    errorTitle: "यह पेज दिखाया नहीं जा सका",
     errorLead:
-      "इसे लोड करते समय कुछ गड़बड़ हुई। आपके कैमरे के डेटा पर इसका कोई असर नहीं है: वह कभी आपके ब्राउज़र से बाहर नहीं जाता। दोबारा कोशिश करें, या होम पर लौटें।",
+      "इसे लोड करते समय कुछ गड़बड़ हुई। आपके कैमरे के डेटा पर इसका कोई असर नहीं है: वह कभी आपके ब्राउज़र से बाहर नहीं जाता।",
     retry: "दोबारा कोशिश करें",
     reference: "त्रुटि संदर्भ",
-    loading: "पन्ना लोड हो रहा है…",
+    loading: "पेज लोड हो रहा है…",
   },
 });
+
+/* The pages outside the route list share one look: a short label, the
+   heading, one or two sentences and one next step. They start at the same
+   left edge as the logo and every other page; the text keeps a readable
+   width. */
+const frame = "flex flex-1 flex-col items-start justify-center gap-6 py-section [&>*]:max-w-narrow";
 
 export function NotFoundContent() {
   const t = useMessages(messages);
 
   return (
-    <Container className="grid flex-1 content-center items-center gap-8 py-section-tight md:grid-cols-12">
-      <div aria-hidden="true" className="flex items-center justify-center gap-[0.08em] rounded-panel bg-background-secondary py-10 text-[clamp(6rem,14vw,13rem)] leading-none font-bold md:col-span-5 md:py-20">
-        4<BrandMark className="size-[0.75em] rounded-full" />4
-      </div>
-      <div className="md:col-span-6 md:col-start-7">
-        <Heading size="h1"><span className="sr-only">404 </span>{t.notFoundTitle}</Heading>
-        <Lead className="mt-4">{t.notFoundLead}</Lead>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Button href="/" size="lg" variant="accent">{t.home}</Button>
-          <Button href={STUDIO_HREF} size="lg" variant="secondary">{t.studio}</Button>
-        </div>
-      </div>
+    <Container className={frame}>
+      <p className="font-mono text-small text-muted">404</p>
+      <Heading size="h1">{t.notFoundTitle}</Heading>
+      <Lead>{t.notFoundLead}</Lead>
+      <Button href="/" size="lg" variant="accent" className="mt-2">
+        {t.home}
+      </Button>
     </Container>
   );
 }
@@ -64,18 +62,18 @@ export function ErrorContent({ error, retry }: { error: unknown; retry: () => vo
   }, [error]);
 
   return (
-    <Container size="narrow" className="flex flex-1 flex-col justify-center gap-8 py-section">
+    <Container className={frame}>
       <div role="alert" className="flex flex-col gap-6">
         <Heading size="h1">{t.errorTitle}</Heading>
         <Lead>{t.errorLead}</Lead>
       </div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Button size="lg" leadingIcon={<RotateCw />} onClick={() => retry()}>
+      <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Button size="lg" variant="accent" leadingIcon={<RotateCw />} onClick={() => retry()}>
           {t.retry}
         </Button>
-        <Button href="/" size="lg" variant="secondary">
+        <TextLink href="/" standalone>
           {t.home}
-        </Button>
+        </TextLink>
       </div>
       {digest ? (
         <p className="font-mono text-label text-muted">
@@ -86,11 +84,12 @@ export function ErrorContent({ error, retry }: { error: unknown; retry: () => vo
   );
 }
 
+/** As tall as the screen, so that the footer does not jump when the page replaces it. */
 export function LoadingContent() {
   const t = useMessages(messages);
   return (
-    <Container className="flex flex-1 flex-col justify-center py-section">
-      <p role="status" className="animate-fade-in text-small font-semibold text-muted">
+    <Container className={cn(frame, "min-h-svh")}>
+      <p role="status" className="motion-enter text-small font-semibold text-muted">
         {t.loading}
       </p>
     </Container>

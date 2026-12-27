@@ -18,14 +18,13 @@
  */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { LOCALE_KEY as STORAGE_KEY } from "@/lib/storageKeys";
 
 export type Locale = "en" | "hi";
 export const LOCALES: { code: Locale; label: string }[] = [
   { code: "en", label: "English" },
   { code: "hi", label: "हिन्दी" },
 ];
-
-const STORAGE_KEY = "rtslr.locale";
 
 type I18nValue = { locale: Locale; setLocale: (l: Locale) => void };
 const I18nContext = createContext<I18nValue>({ locale: "en", setLocale: () => {} });

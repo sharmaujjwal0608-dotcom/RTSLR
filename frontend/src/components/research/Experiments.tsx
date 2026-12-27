@@ -1,8 +1,8 @@
 "use client";
 
 import { FlaskConical } from "lucide-react";
-import { Badge, ExternalLink } from "@/components/ui";
-import { isHttpUrl } from "@/content/research/guards";
+import { Badge, Disclosure, EmptyState, ExternalLink, ScrollRegion } from "@/components/ui";
+import { isHttpUrl, meetsSignerMinimum } from "@/content/research/guards";
 import { EXPERIMENT_PLANS, EXPERIMENT_PREREQUISITES, type ExperimentPlan } from "@/content/research/notes";
 import type { RtslrExperiment } from "@/content/research/types";
 import { defineMessages, useMessages } from "@/i18n";
@@ -10,10 +10,12 @@ import { commonMessages } from "./sections";
 import {
   DocSection,
   Fact,
+  HashLink,
   Mono,
-  ScrollRegion,
   SubHeading,
   captionClass,
+  entryTargetClass,
+  lineTargetClass,
   rowHeadClass,
   tableClass,
   tdClass,
@@ -23,21 +25,36 @@ import {
 /** EXPERIMENT_SPECS.md: with fewer than 5 signers a result is a pilot, not a headline claim. */
 export const PILOT_SIGNER_THRESHOLD = 5;
 
-const messages = defineMessages({
+/** The records end their notes with what the run does not show, after these words. */
+const NOT_SHOWN_MARK = "Not shown: ";
+
+/** Splits a record's notes into the notes and the list of what the run does not show. */
+export function splitNotes(notes: string | undefined): { notes: string; notShown: string } {
+  const text = notes?.trim() ?? "";
+  const at = text.indexOf(NOT_SHOWN_MARK);
+  if (at < 0) return { notes: text, notShown: "" };
+  return { notes: text.slice(0, at).trim(), notShown: text.slice(at + NOT_SHOWN_MARK.length).trim() };
+}
+
+export const experimentMessages = defineMessages({
   en: {
     intro:
-      "Only results that RTSLR itself measured belong here. Each one must state its dataset, number of signers, protocol, feature version and seed, and link to saved artefacts.",
+      "Only results that RTSLR itself measured belong here. Each one states its dataset, protocol, feature version and seed, how many people in the test were not in the training data, where the saved artefacts are, and what the run does not show.",
     resultsTitle: "RTSLR results",
-    emptyTitle: "No experiments have been run yet",
+    emptyTitle: "No run has been recorded here yet",
     empty:
-      "RTSLR has no measured accuracy, latency or frame rate. A result appears here only after an experiment has been executed and its artefacts saved. Figures published by other groups are never shown in its place.",
+      "This list holds only runs written up in full: dataset, number of signers, protocol, seed and saved artefacts. No run has been written up that way yet. The first test figures of the experimental models are quoted, with their limits, in each model's notes in the model explorer. No latency or frame-rate measurement has been recorded. Figures published by other groups are never shown in their place.",
     emptyCount: "Recorded runs",
     resultCount: (count: number) => (count === 1 ? "1 recorded run" : `${count} recorded runs`),
-    pilot: "Pilot: fewer than 5 signers",
+    pilot: (minimum: number) => `Pilot: fewer than ${minimum} signers`,
+    pilotUnknown: "Pilot: number of new signers not known",
+    signersUnknown: "Not known",
+    notShown: "What this run does not show",
+    method: "How it was measured: data, protocol, versions and saved files",
     date: "Date",
     experiment: "Experiment",
     dataset: "Dataset version",
-    signers: "Signers",
+    signers: "Signers not in the training data",
     samples: "Samples",
     protocol: "Protocol",
     featureVersion: "Feature version",
@@ -53,7 +70,7 @@ const messages = defineMessages({
     noSpread: "Not reported",
     plansTitle: "Planned experiments",
     plansIntro:
-      "These are specifications, not results. None of them has been run. They say what will be measured and how, so that the protocol is fixed before any data is seen.",
+      "These are specifications, not results. None of them has been run as written. They say what will be measured and how, so that the protocol is fixed before any data is seen. The experimental models were tested in other ways: those runs are the ones recorded above.",
     plan: "Plan, not run",
     outline: "Outline only, not run",
     hasRuns: "Run recorded above",
@@ -65,18 +82,22 @@ const messages = defineMessages({
   },
   hi: {
     intro:
-      "यहाँ केवल वही नतीजे आते हैं जो RTSLR ने ख़ुद मापे हों। हर नतीजे के साथ उसका डेटासेट, संकेतकर्ताओं की संख्या, प्रोटोकॉल, फ़ीचर संस्करण और सीड लिखा होना चाहिए, और सहेजे गए आर्टिफ़ैक्ट का लिंक होना चाहिए।",
+      "यहाँ केवल वही नतीजे आते हैं जो RTSLR ने ख़ुद मापे हों। हर नतीजे के साथ उसका डेटासेट, प्रोटोकॉल, फ़ीचर संस्करण और सीड लिखा है, जाँच में कितने लोग प्रशिक्षण डेटा से बाहर के थे, सहेजे गए आर्टिफ़ैक्ट कहाँ हैं, और यह रन क्या नहीं दिखाता।",
     resultsTitle: "RTSLR के नतीजे",
-    emptyTitle: "अभी तक कोई प्रयोग नहीं किया गया है",
+    emptyTitle: "यहाँ अभी तक कोई रन दर्ज नहीं हुआ है",
     empty:
-      "RTSLR के पास सटीकता, विलंब या फ़्रेम दर का कोई माप नहीं है। कोई नतीजा यहाँ तभी दिखेगा जब प्रयोग वास्तव में किया जा चुका हो और उसके आर्टिफ़ैक्ट सहेजे गए हों। दूसरे समूहों के प्रकाशित आँकड़े उसकी जगह कभी नहीं दिखाए जाते।",
+      "इस सूची में केवल वे रन आते हैं जो पूरे ब्योरे के साथ लिखे गए हों: डेटासेट, संकेतकर्ताओं की संख्या, प्रोटोकॉल, सीड और सहेजे गए आर्टिफ़ैक्ट। अभी तक कोई रन इस तरह दर्ज नहीं हुआ है। प्रयोगात्मक मॉडलों की पहली जाँच के आँकड़े, अपनी सीमाओं के साथ, मॉडल एक्सप्लोरर में हर मॉडल की टिप्पणियों में हैं। विलंब या फ़्रेम दर का कोई माप दर्ज नहीं है। दूसरे समूहों के प्रकाशित आँकड़े उनकी जगह कभी नहीं दिखाए जाते।",
     emptyCount: "दर्ज रन",
     resultCount: (count: number) => `${count} दर्ज रन`,
-    pilot: "पायलट: 5 से कम संकेतकर्ता",
+    pilot: (minimum: number) => `पायलट: ${minimum} से कम संकेतकर्ता`,
+    pilotUnknown: "पायलट: नए संकेतकर्ताओं की संख्या पता नहीं",
+    signersUnknown: "पता नहीं",
+    notShown: "यह रन क्या नहीं दिखाता",
+    method: "कैसे मापा गया: डेटा, प्रोटोकॉल, संस्करण और सहेजी गई फ़ाइलें",
     date: "तारीख़",
     experiment: "प्रयोग",
     dataset: "डेटासेट संस्करण",
-    signers: "संकेतकर्ता",
+    signers: "प्रशिक्षण डेटा से बाहर के संकेतकर्ता",
     samples: "नमूने",
     protocol: "प्रोटोकॉल",
     featureVersion: "फ़ीचर संस्करण",
@@ -92,7 +113,7 @@ const messages = defineMessages({
     noSpread: "नहीं बताया गया",
     plansTitle: "नियोजित प्रयोग",
     plansIntro:
-      "ये विनिर्देश हैं, नतीजे नहीं। इनमें से कोई भी प्रयोग किया नहीं गया है। ये बताते हैं कि क्या और कैसे मापा जाएगा, ताकि डेटा देखने से पहले ही प्रोटोकॉल तय रहे।",
+      "ये विनिर्देश हैं, नतीजे नहीं। इनमें से कोई भी प्रयोग जैसा लिखा है वैसा किया नहीं गया है। ये बताते हैं कि क्या और कैसे मापा जाएगा, ताकि डेटा देखने से पहले ही प्रोटोकॉल तय रहे। प्रयोगात्मक मॉडलों की जाँच दूसरे तरीक़ों से हुई: वे रन ऊपर दर्ज हैं।",
     plan: "योजना, किया नहीं गया",
     outline: "केवल रूपरेखा, किया नहीं गया",
     hasRuns: "रन ऊपर दर्ज है",
@@ -105,13 +126,19 @@ const messages = defineMessages({
 });
 
 function ExperimentRecord({ record }: { record: RtslrExperiment }) {
-  const t = useMessages(messages);
+  const t = useMessages(experimentMessages);
   const common = useMessages(commonMessages);
   const headingId = `${record.id}-title`;
   const caption = t.metricsCaption(record.title);
+  const { notes, notShown } = splitNotes(record.notes);
   return (
     <li>
-      <article aria-labelledby={headingId} className="rounded-card border border-line bg-surface p-6">
+      <article
+        id={record.id}
+        aria-labelledby={headingId}
+        tabIndex={-1}
+        className={`${entryTargetClass} pt-10`}
+      >
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="font-mono text-label text-muted">
@@ -121,36 +148,28 @@ function ExperimentRecord({ record }: { record: RtslrExperiment }) {
               {record.title}
             </h4>
           </div>
-          {record.signers < PILOT_SIGNER_THRESHOLD ? <Badge tone="warning">{t.pilot}</Badge> : null}
+          {meetsSignerMinimum(record.signers, PILOT_SIGNER_THRESHOLD) ? null : (
+            <Badge tone="warning">{record.signers === null ? t.pilotUnknown : t.pilot(PILOT_SIGNER_THRESHOLD)}</Badge>
+          )}
         </header>
 
-        <dl className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Fact label={t.dataset}>
-            <span lang="en">{record.datasetVersion}</span>
-          </Fact>
+        <dl className="mt-5 grid max-w-reading gap-x-8 gap-y-4 sm:grid-cols-2">
           <Fact label={t.signers}>
-            <Mono>{record.signers}</Mono>
+            {record.signers === null ? (
+              // The record's own note starts with "Not known" and gives the reason.
+              record.signersNote ? <span lang="en">{record.signersNote}</span> : t.signersUnknown
+            ) : (
+              <Mono>{record.signers}</Mono>
+            )}
           </Fact>
           <Fact label={t.samples}>
             <Mono>{record.samples}</Mono>
-          </Fact>
-          <Fact label={t.protocol} className="sm:col-span-2 lg:col-span-3">
-            <span lang="en">{record.protocol}</span>
-          </Fact>
-          <Fact label={t.featureVersion}>
-            <Mono>{record.featureVersion}</Mono>
-          </Fact>
-          <Fact label={t.seed}>
-            <Mono>{record.seed}</Mono>
-          </Fact>
-          <Fact label={t.commit}>
-            <Mono>{record.commit}</Mono>
           </Fact>
         </dl>
 
         <div className="mt-6">
           <ScrollRegion label={caption}>
-            <table className={`${tableClass} min-w-[28rem]`}>
+            <table className={tableClass}>
               <caption className={captionClass}>{caption}</caption>
               <thead>
                 <tr>
@@ -187,37 +206,63 @@ function ExperimentRecord({ record }: { record: RtslrExperiment }) {
               </tbody>
             </table>
           </ScrollRegion>
+          {/* Read with the numbers, never apart from them. */}
+          {notShown ? (
+            <div className="mt-5 max-w-reading border-l-2 border-line-strong pl-4">
+              <p className="text-small font-semibold text-ink">{t.notShown}</p>
+              <p lang="en" className="mt-1 text-small text-ink">
+                {notShown}
+              </p>
+            </div>
+          ) : null}
         </div>
 
-        <dl className="mt-5 grid gap-y-4">
-          <Fact label={t.artefacts}>
-            {isHttpUrl(record.artefactsUrl) ? (
-              <ExternalLink href={record.artefactsUrl} newTabLabel={common.newTab} className="text-small">
-                {t.openArtefacts}
-              </ExternalLink>
-            ) : (
-              <Mono>{record.artefactsUrl}</Mono>
-            )}
-          </Fact>
-          {record.notes ? (
-            <Fact label={t.notes}>
-              <span lang="en">{record.notes}</span>
+        <Disclosure summary={t.method} className="mt-4">
+          <dl className="grid max-w-reading gap-y-5 pt-1">
+            <Fact label={t.dataset}>
+              <span lang="en">{record.datasetVersion}</span>
             </Fact>
-          ) : null}
-        </dl>
+            <Fact label={t.protocol}>
+              <span lang="en">{record.protocol}</span>
+            </Fact>
+            <Fact label={t.featureVersion}>
+              <span lang="en">{record.featureVersion}</span>
+            </Fact>
+            <Fact label={t.seed}>
+              <Mono>{record.seed}</Mono>
+            </Fact>
+            <Fact label={t.commit}>
+              <span lang="en">{record.commit}</span>
+            </Fact>
+            <Fact label={t.artefacts}>
+              {isHttpUrl(record.artefactsUrl) ? (
+                <ExternalLink href={record.artefactsUrl} newTabLabel={common.newTab} className="text-small">
+                  {t.openArtefacts}
+                </ExternalLink>
+              ) : (
+                <Mono>{record.artefactsUrl}</Mono>
+              )}
+            </Fact>
+            {notes ? (
+              <Fact label={t.notes}>
+                <span lang="en">{notes}</span>
+              </Fact>
+            ) : null}
+          </dl>
+        </Disclosure>
       </article>
     </li>
   );
 }
 
 function PlanEntry({ plan, hasRuns }: { plan: ExperimentPlan; hasRuns: boolean }) {
-  const t = useMessages(messages);
+  const t = useMessages(experimentMessages);
   const headingId = `plan-${plan.id}`;
   return (
     <li>
       <article aria-labelledby={headingId} className="border-b border-line py-6">
         <header className="flex flex-wrap items-start justify-between gap-3">
-          <h4 id={headingId} className="min-w-0 text-h4 break-words text-ink">
+          <h4 id={headingId} tabIndex={-1} className={`${lineTargetClass} min-w-0 text-h4 break-words text-ink`}>
             <span className="mr-3 font-mono text-label font-medium text-muted">{plan.id}</span>
             <span lang="en">{plan.title}</span>
           </h4>
@@ -242,12 +287,9 @@ function PlanEntry({ plan, hasRuns }: { plan: ExperimentPlan; hasRuns: boolean }
           ) : null}
           {plan.roadmapId ? (
             <Fact label={t.scheduled}>
-              <a
-                href={`#${plan.roadmapId}`}
-                className="font-mono text-label text-accent-ink underline decoration-line-strong underline-offset-4"
-              >
+              <HashLink id={plan.roadmapId} mono>
                 {plan.roadmapId}
-              </a>
+              </HashLink>
             </Fact>
           ) : null}
         </dl>
@@ -262,7 +304,7 @@ function PlanEntry({ plan, hasRuns }: { plan: ExperimentPlan; hasRuns: boolean }
  * published figures.
  */
 export function Experiments({ experiments }: { experiments: RtslrExperiment[] }) {
-  const t = useMessages(messages);
+  const t = useMessages(experimentMessages);
   const ranIds = new Set(experiments.map((record) => record.experimentId));
 
   return (
@@ -271,25 +313,18 @@ export function Experiments({ experiments }: { experiments: RtslrExperiment[] })
         <div>
           <SubHeading id="experiment-results">{t.resultsTitle}</SubHeading>
           {experiments.length === 0 ? (
-            <div
-              data-testid="experiments-empty"
-              className="mt-5 flex max-w-narrow flex-col gap-5 rounded-card border-2 border-dashed border-line-strong p-8 sm:flex-row sm:items-start sm:gap-8"
-            >
-              <div className="flex shrink-0 items-center gap-4 sm:flex-col sm:items-start sm:gap-2">
-                <FlaskConical aria-hidden="true" className="size-8 text-accent" />
-                <p className="font-mono text-label text-muted">
-                  {t.emptyCount}: <span className="text-ink">0</span>
+            <div data-testid="experiments-empty" className="mt-5 max-w-narrow">
+              <EmptyState icon={<FlaskConical />} title={t.emptyTitle}>
+                <p>{t.empty}</p>
+                <p className="mt-2 text-caption">
+                  {t.emptyCount}: <span className="font-mono text-ink">0</span>
                 </p>
-              </div>
-              <div className="flex min-w-0 flex-col gap-2">
-                <p className="text-h3 text-ink">{t.emptyTitle}</p>
-                <p className="max-w-reading text-body text-muted">{t.empty}</p>
-              </div>
+              </EmptyState>
             </div>
           ) : (
             <>
-              <p className="mt-3 font-mono text-label text-muted">{t.resultCount(experiments.length)}</p>
-              <ul aria-labelledby="experiment-results" className="mt-5 flex max-w-narrow flex-col gap-6">
+              <p className="mt-3 text-small text-muted">{t.resultCount(experiments.length)}</p>
+              <ul aria-labelledby="experiment-results" className="mt-5 flex max-w-narrow flex-col border-t border-line">
                 {experiments.map((record) => (
                   <ExperimentRecord key={record.id} record={record} />
                 ))}

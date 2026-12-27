@@ -26,6 +26,15 @@ export type Caption = {
   text: string;
   /** Sender's clock, milliseconds since the epoch. Display only. */
   sentAt: number;
+  /**
+   * Which connection sent it: a tag the relay stamps on every caption it
+   * passes on. It is not the client id, which is a secret. A caption made on
+   * this device has none, and that is how the screen knows it is "You". Only
+   * a caption with the same sender can replace an earlier one.
+   */
+  sender?: string;
+  /** Counts the versions of a growing caption, so one that arrives late does not undo a newer one. */
+  seq?: number;
 };
 
 /** The only message kinds the skeleton sends. Text only: never audio or video. */
@@ -35,7 +44,23 @@ export type CallMessage =
   | { type: "hello"; role: CallRole; ack?: boolean }
   | { type: "bye"; role: CallRole };
 
-export type TransportStatus = "idle" | "connected" | "closed" | "unsupported";
+/**
+ * - connecting:   the first connection is being made.
+ * - connected:    messages go through.
+ * - reconnecting: the connection dropped and the browser is trying again.
+ * - full:         the room (or the server) has no place left.
+ * - closed:       the server closed the room (or `close()` was called here).
+ * - failed:       the server refused, or the browser has given up.
+ */
+export type TransportStatus =
+  | "idle"
+  | "connecting"
+  | "connected"
+  | "reconnecting"
+  | "full"
+  | "failed"
+  | "closed"
+  | "unsupported";
 
 /**
  * Carries CallMessages between the two people. The skeleton ships one
@@ -48,6 +73,16 @@ export interface CallTransport {
   send(message: CallMessage): void;
   /** Returns an unsubscribe function. */
   onMessage(listener: (message: CallMessage) => void): () => void;
+  /** Later status changes. Transports whose status never changes leave it out. */
+  onStatus?(listener: (status: TransportStatus) => void): () => void;
+  /** How many connections are open in the room, this one included. */
+  onPeople?(listener: (people: number) => void): () => void;
+  /** A message that did not reach the server. */
+  onSendFailed?(listener: (message: CallMessage) => void): () => void;
+  /** The connection was lost with this message on its way. It is kept, and sent when the connection is back. */
+  onHeld?(listener: (message: CallMessage) => void): () => void;
+  /** The server took a message and passed it to this many other people. Zero: nobody was there to read it. */
+  onDelivered?(listener: (delivery: { message: CallMessage; delivered: number }) => void): () => void;
   close(): void;
 }
 
