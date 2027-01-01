@@ -536,6 +536,7 @@ All keys and database names use the prefix `rtslr` so that they can be found and
 | Data | Storage | Default | Retention |
 |------|---------|---------|-----------|
 | Recorded sign samples (landmark vectors, label, timestamp, schema version) | IndexedDB | Created only when the user records | Until the user deletes them. Cap: 200 samples per sign and 20 MB total; at the cap the user is asked to delete before recording more. |
+| My space: notes and books (text, titles, book names, times; no picture, video or landmark) | IndexedDB `rtslr-notes` | Written only once the user has signed or typed something | Until the user deletes them. The page says that anyone who uses the browser can open them and that clearing browser data deletes them, and offers a copy as text files on the PC. |
 | Learning progress (lesson state, scores, streaks) | localStorage or IndexedDB | On | Until the user deletes it. |
 | Settings (thresholds, mirror, camera choice, theme) | localStorage | On | Until the user deletes it. |
 | Live transcript | Memory only | On | Gone on reload or tab close. Not written to storage. |

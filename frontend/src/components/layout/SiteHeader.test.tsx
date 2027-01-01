@@ -133,15 +133,15 @@ describe("site header", () => {
   });
 });
 
-describe("the menu of five (package P-20)", () => {
+describe("the menu of six (package P-20)", () => {
   const mainNav = () => within(header()).getAllByRole("navigation", { hidden: true })[0];
 
-  it("lists Studio, Learn ISL, Call, How it works and About, in that order", () => {
+  it("lists Studio, My space, Learn ISL, Call, How it works and About, in that order", () => {
     renderPage();
-    expect(NAV_ITEMS.map((item) => item.href)).toEqual(["/studio", "/learn", "/call", "/product", "/about"]);
+    expect(NAV_ITEMS.map((item) => item.href)).toEqual(["/studio", "/my-space", "/learn", "/call", "/product", "/about"]);
     const links = within(mainNav()).getAllByRole("link", { hidden: true });
     expect(links.map((link) => link.getAttribute("href"))).toEqual(NAV_ITEMS.map((item) => item.href));
-    expect(links.map((link) => link.textContent)).toEqual(["Studio", "Learn ISL", "Call", "How it works", "About"]);
+    expect(links.map((link) => link.textContent)).toEqual(["Studio", "My space", "Learn ISL", "Call", "How it works", "About"]);
   });
 
   it("names the five in Hindi when the interface is in Hindi", () => {

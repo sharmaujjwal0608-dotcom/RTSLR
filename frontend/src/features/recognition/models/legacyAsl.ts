@@ -30,7 +30,7 @@ import { LANDMARKS_PER_HAND } from "../../../types/recognition";
 import { REASONS } from "../reasons";
 
 export const LEGACY_ASL_MODEL_ID = "rtslr-legacy-asl-rules";
-export const LEGACY_ASL_MODEL_VERSION = "1.0.1";
+export const LEGACY_ASL_MODEL_VERSION = "1.0.2";
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
@@ -473,7 +473,7 @@ export const LEGACY_ASL_INFO: ModelInfo = {
     "American Sign Language letters only. It does not recognise Indian Sign Language.",
     "Never evaluated: no accuracy figure exists for these rules.",
     "The score is a sum of rule weights, not a probability.",
-    "One hand only. When two hands are visible only the primary hand is classified.",
+    "One hand only. When two hands are visible only the raised hand is classified.",
     "J and Z need movement. The fingertip-trail heuristics for them are weak and often fire on ordinary hand movement.",
     "Closed-fist letters (A, E, M, N, S, T) and the pairs U/V/R and I/J/Y are frequently confused. A closed fist can even score highest as P, because the downward-finger rule fires on curled fingertips.",
     "Thresholds were tuned by eye for an upright hand facing the camera; rotation, distance and camera angle change the result.",
@@ -494,11 +494,24 @@ function hasUsableLandmarks(hand: TrackedHand): boolean {
   );
 }
 
+/** How much higher the other hand must be before it takes over, as a part of the picture's height. */
+const TAKE_OVER = 0.05;
+
+/** The hand that spells: the raised one. `last` is the slot read before, so two level hands do not swap back and forth. */
+export function spellingHand(hands: readonly TrackedHand[], last: number | null): TrackedHand {
+  const current = hands.find((hand) => hand.slot === last) ?? hands[0];
+  const other = hands.find((hand) => hand !== current);
+  if (!other || !hasUsableLandmarks(other)) return current;
+  if (!hasUsableLandmarks(current)) return other;
+  return other.landmarks[9].y < current.landmarks[9].y - TAKE_OVER ? other : current;
+}
+
 export class LegacyAslModel implements SignModel {
   readonly info: ModelInfo = LEGACY_ASL_INFO;
   private readonly minScore: number;
   private readonly maxCandidates: number;
   private readonly trail = new MotionTrail();
+  private lastSlot: number | null = null;
 
   constructor(options: LegacyAslOptions = {}) {
     this.minScore = options.minScore ?? 0.5;
@@ -511,6 +524,7 @@ export class LegacyAslModel implements SignModel {
 
   reset(): void {
     this.trail.reset();
+    this.lastSlot = null;
   }
 
   dispose(): void {
@@ -527,7 +541,7 @@ export class LegacyAslModel implements SignModel {
 
     const hands = features.frame.hands;
     if (hands.length === 0) {
-      this.trail.reset();
+      this.reset();
       return {
         ...base,
         classId: null,
@@ -540,8 +554,8 @@ export class LegacyAslModel implements SignModel {
       };
     }
 
-    // hands are ordered by slot; the primary hand is the lowest slot.
-    const primary = hands[0];
+    const primary = spellingHand(hands, this.lastSlot);
+    this.lastSlot = primary.slot;
     if (!hasUsableLandmarks(primary)) {
       this.trail.reset();
       return {
@@ -573,6 +587,7 @@ export class LegacyAslModel implements SignModel {
         score: best.score,
         scoreType: this.info.scoreType,
         handsUsed: 1,
+        handSlot: primary.slot,
         candidates,
         reason: twoHands
           ? `${REASONS.legacyNoRuleMatch} ${REASONS.legacyPrimaryHandOnly}`
@@ -588,6 +603,7 @@ export class LegacyAslModel implements SignModel {
       score: best.score,
       scoreType: this.info.scoreType,
       handsUsed: 1,
+      handSlot: primary.slot,
       candidates,
       ...(twoHands ? { reason: REASONS.legacyPrimaryHandOnly } : {}),
     };

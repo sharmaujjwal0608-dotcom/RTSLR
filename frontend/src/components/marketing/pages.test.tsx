@@ -70,7 +70,8 @@ describe("How it works", () => {
     const { container } = show(<HowItWorksPage />);
     const [models, data] = screen.getAllByRole("table");
     expect(within(models).getAllByRole("rowheader").map((cell) => cell.textContent)).toEqual([
-      "ISL letters and 52 words",
+      "ISL letters and 139 words",
+      "ASL letters",
       "Your own signs",
     ]);
     expect(within(data).getAllByRole("rowheader").map((cell) => cell.textContent)).toEqual([
@@ -78,12 +79,13 @@ describe("How it works", () => {
       "Hand points",
       "Transcript",
       "Your own signs",
+      "Your notes in My space",
       "Call text",
       "Speech",
     ]);
     // On a phone the column name stands above each value.
     for (const cell of within(data).getAllByRole("cell")) expect(cell.getAttribute("data-label")).toBeTruthy();
-    expect(container.textContent!.match(/Neither is validated/g)).toHaveLength(1);
+    expect(container.textContent!.match(/None of them is validated/g)).toHaveLength(1);
   });
 });
 
@@ -132,7 +134,7 @@ describe("Credits", () => {
   it("lists every dataset named in the model files and the model records", () => {
     const named = new Set<string>();
     // "Trained only on …: RealSign (CC0 1.0), … (CC BY 4.0)."
-    for (const model of ["unified"]) {
+    for (const model of ["unified", "unified_trial"]) {
       const licence: string = readJson(`public/models/${model}/student.json`).license;
       for (const part of licence.slice(licence.indexOf(":") + 1).split(/\),/)) named.add(part.split(" (")[0].trim());
     }
@@ -142,8 +144,8 @@ describe("Credits", () => {
         for (const match of text.matchAll(/([A-Z][\w-]+) dataset/g)) named.add(match[1]);
       }
     }
-    // Exactly the five datasets of Stage A, and none that forbids commercial use.
-    expect(named.size).toBe(5);
+    // The five datasets of Stage A and the one the trial adds, and none that forbids commercial use.
+    expect(named.size).toBe(6);
     expect(DATASETS.some((dataset) => /NC/.test(dataset.licence))).toBe(false);
 
     show(<CreditsPage />);
@@ -170,6 +172,8 @@ describe("Credits", () => {
     // The model files themselves agree.
     expect(readJson("public/models/unified/student.json").license).toContain("ISLAN");
     expect(MODEL_DATA.isl_unified_a!.datasets).toContain("islan");
+    expect(readJson("public/models/unified_trial/student.json").license).toContain("ISL-Connect");
+    expect(MODEL_DATA.isl_unified_trial!.datasets).toContain("isl_connect");
 
     show(<CreditsPage />);
     const models = screen.getAllByRole("table")[1];

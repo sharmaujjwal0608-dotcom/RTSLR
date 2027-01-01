@@ -63,8 +63,8 @@ function jointAngles(h: Points): number[] {
   return out;
 }
 
-function handFeatures(image: Points, world: Points, side: "left" | "right"): number[] {
-  const s = allFinite(world) ? world : image;
+/** The 39 hand-shape values (angles, extension, fingertip distances, spread, thumb contacts, openness). */
+export function handShape(s: Points): number[] {
   const out = jointAngles(s);
   const ext = FINGERS.map((c) => nanDiv(dist(s[c[0]], s[c[3]]), dist(s[c[0]], s[c[1]]) + dist(s[c[1]], s[c[2]]) + dist(s[c[2]], s[c[3]])));
   out.push(...ext);
@@ -75,6 +75,11 @@ function handFeatures(image: Points, world: Points, side: "left" | "right"): num
   for (let k = 1; k < 5; k++) out.push(clip(1 - nanDiv(dist(s[THUMB_TIP], s[TIPS[k]]), size) / 0.35, 0, 1));
   const finite = ext.filter(fin);
   out.push(finite.length ? finite.reduce((a, b) => a + b, 0) / finite.length : NaN);
+  return out;
+}
+
+function handFeatures(image: Points, world: Points, side: "left" | "right"): number[] {
+  const out = handShape(allFinite(world) ? world : image);
   const fr = palmFrame(image, side);
   out.push(...fr.normal, ...fr.forward, ...fr.across);
   out.push((Math.atan2(fr.across[1], fr.across[0]) * 180) / Math.PI);
@@ -260,12 +265,14 @@ const roundHalfEven = (x: number) => {
 /**
  * `clear`: raw feature columns set to 0 before normalisation (the unified model's short, letter view clears the
  * signing-space and motion streams; RTSLR-V2 training/unified/letter_windows.short_view).
+ * `mapRow`: changes one row of raw features before normalisation (the trial model's word view, unified/wordView.ts).
  */
-export function windowInput(frames: FsFrame[], mean: Float32Array, std: Float32Array, clear?: ReadonlySet<number>): { x: Float32Array; hands: boolean } {
+export function windowInput(frames: FsFrame[], mean: Float32Array, std: Float32Array, clear?: ReadonlySet<number>, mapRow?: (row: Float32Array) => Float32Array): { x: Float32Array; hands: boolean } {
   const { rows, hands } = frameFeatures(frames);
   const D = mean.length, x = new Float32Array(SEQ_FRAMES * D);
   for (let k = 0; k < SEQ_FRAMES; k++) {
-    const r = rows[roundHalfEven((k * (rows.length - 1)) / (SEQ_FRAMES - 1))];
+    const row = rows[roundHalfEven((k * (rows.length - 1)) / (SEQ_FRAMES - 1))];
+    const r = mapRow ? mapRow(row) : row;
     for (let d = 0; d < D; d++) {
       let v = ((clear?.has(d) ? 0 : r[d]) - mean[d]) / std[d];
       if (!Number.isFinite(v)) v = 0;

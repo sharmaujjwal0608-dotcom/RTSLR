@@ -8,7 +8,7 @@
 export const REASONS = {
   /* Legacy ASL prototype */
   legacyPrimaryHandOnly:
-    "Two hands are visible. The ASL prototype reads one hand only, so it classified the primary hand and ignored the other.",
+    "Two hands are visible. The ASL prototype reads one hand only, so it classified the raised hand and ignored the other.",
   legacyNoRuleMatch: "No ASL letter rule matched this hand shape strongly enough.",
   legacyBadLandmarks: "The tracked hand did not have 21 usable landmarks.",
 

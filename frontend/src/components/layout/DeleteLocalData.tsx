@@ -8,7 +8,7 @@ import { deleteStoredData, type DeleteReport } from "@/lib/storedData";
 const messages = defineMessages({
   en: {
     open: "Delete my data",
-    body: "This removes the samples you recorded, the transcript history, your learning progress and your settings saved in this browser. It cannot be undone. The page then reloads.",
+    body: "This removes your notes and books in My space, the samples you recorded, the transcript history, your learning progress and your settings saved in this browser. It cannot be undone. The page then reloads.",
     confirm: "Delete everything",
     working: "Deleting",
     done: "Your data in this browser is deleted. The page reloads when you close this box.",
@@ -17,7 +17,7 @@ const messages = defineMessages({
   },
   hi: {
     open: "मेरा डेटा हटाएँ",
-    body: "इससे इस ब्राउज़र में सहेजे गए आपके नमूने, ट्रांसक्रिप्ट का इतिहास, सीखने की प्रगति और सेटिंग हट जाएँगी। इसे वापस नहीं लाया जा सकता। इसके बाद पेज दोबारा लोड होगा।",
+    body: "इससे इस ब्राउज़र में सहेजे गए “मेरा स्पेस” के आपके नोट और किताबें, आपके नमूने, ट्रांसक्रिप्ट का इतिहास, सीखने की प्रगति और सेटिंग हट जाएँगी। इसे वापस नहीं लाया जा सकता। इसके बाद पेज दोबारा लोड होगा।",
     confirm: "सब कुछ हटाएँ",
     working: "हटाया जा रहा है",
     done: "इस ब्राउज़र में आपका डेटा हटा दिया गया है। यह बॉक्स बंद करने पर पेज दोबारा लोड होगा।",

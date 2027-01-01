@@ -6,6 +6,7 @@ afterEach(cleanup);
 
 const MODEL = {
   stageA: "rtslr-isl-unified-stage-a",
+  trial: "rtslr-isl-unified-trial-112",
   own: "rtslr-isl-user-templates",
 };
 
@@ -27,7 +28,7 @@ function show(patch: Partial<SettingsPanelProps> = {}) {
 const slider = (name: RegExp) => screen.getByRole<HTMLInputElement>("slider", { name });
 const range = (el: HTMLInputElement) => ({ min: el.min, max: el.max, step: el.step, value: el.value });
 
-describe.each([MODEL.stageA])("word settings for %s", (modelId) => {
+describe.each([MODEL.stageA, MODEL.trial])("word settings for %s", (modelId) => {
   it("changes the word time and the word score separately", () => {
     const p = show({ modelId });
     const time = slider(/time to write a word/i);

@@ -201,7 +201,7 @@ export default function DesignSystemPage() {
       </Section>
 
       <Container className="py-10">
-        <p className="text-caption text-muted">Rules and contrast: docs/frontend-transformation/DESIGN_SYSTEM.md.</p>
+        <p className="text-caption text-muted">An automatic test checks the contrast of every colour pair.</p>
       </Container>
     </PageTransition>
   );

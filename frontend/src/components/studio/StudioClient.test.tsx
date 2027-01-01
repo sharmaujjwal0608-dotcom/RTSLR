@@ -50,6 +50,7 @@ const h = vi.hoisted(() => ({
   recognition: null as unknown,
   /** Label the replaced recogniser reports as the current stable sign. */
   activeLabel: null as string | null,
+  latest: null as unknown,
   resetRecognition: vi.fn(),
   reloadModel: vi.fn(),
   /** What the Studio passed to useHandTracking on its latest render. */
@@ -102,7 +103,7 @@ vi.mock("@/features/recognition", async (importOriginal) => {
     useRecognition: (options: UseRecognitionOptions) => {
       h.recognition = options;
       return {
-        state: { ...actual.INITIAL_RECOGNITION_SNAPSHOT.state, label: h.activeLabel },
+        state: { ...actual.INITIAL_RECOGNITION_SNAPSHOT.state, label: h.activeLabel, latest: h.latest as never },
         modelStatus: h.modelStatus,
         modelMessage: h.modelStatus === "error" ? "The model files could not be loaded." : null,
         modelInfo: actual.listModels(null).find((entry) => entry.id === options.modelId)?.info ?? null,
@@ -118,7 +119,7 @@ vi.mock("@/features/recognition", async (importOriginal) => {
   };
 });
 
-import { MODEL_IDS, UNIFIED_WORDS, unifiedLive } from "@/features/recognition";
+import { MODEL_IDS, UNIFIED_TRIAL_WORDS, UNIFIED_WORDS, unifiedLive } from "@/features/recognition";
 import { vocabulary } from "@/features/language";
 import { StudioClient } from "./StudioClient";
 import { studioMessages } from "./messages";
@@ -128,14 +129,17 @@ import { studioMessages } from "./messages";
 /** The model ids the Studio knows. They are stored in saved sessions, so they are written out here. */
 const MODEL = {
   stageA: "rtslr-isl-unified-stage-a",
+  trial: "rtslr-isl-unified-trial-112",
   validatedSlot: "rtslr-isl-static",
   legacyAsl: "rtslr-legacy-asl-rules",
   ownSamples: "rtslr-isl-user-templates",
 } as const;
-/** What a person can pick. The ASL rules read the simulator only. */
-const CHOOSABLE = [MODEL.stageA, MODEL.ownSamples, MODEL.validatedSlot];
+/** What a person can pick. */
+const CHOOSABLE = [MODEL.trial, MODEL.stageA, MODEL.legacyAsl, MODEL.ownSamples, MODEL.validatedSlot];
+/** The model that opens first. */
+const FIRST = MODEL.trial;
 
-const NEEDS_BODY_TRACKING: readonly string[] = [MODEL.stageA];
+const NEEDS_BODY_TRACKING: readonly string[] = [MODEL.stageA, MODEL.trial];
 
 /* Keys of this browser's saved Studio settings. People already have values under them. */
 const SAVED = {
@@ -256,6 +260,7 @@ beforeEach(() => {
   h.trackingState = IDLE;
   h.recognition = null;
   h.activeLabel = null;
+  h.latest = null;
   h.answerDefaultModel = null;
   h.validatedPublished = true;
   h.modelStatus = "ready";
@@ -278,22 +283,22 @@ afterEach(cleanup);
 
 describe("the model the Studio opens with", () => {
   /*
-   * OWNER DECISION H-04 (2026-12-26): Stage A opens first. This is the one
-   * expectation to change if the first model changes again. No other test in
+   * OWNER DECISION H-18 (2027-01-02): the 139-word trial opens first. FIRST is the one
+   * value to change if the first model changes again. No other test in
    * this file depends on which model comes first: each one picks its model.
    */
-  it("DEFAULT MODEL: opens on Stage A (letters and words)", () => {
+  it("DEFAULT MODEL: opens on the 139-word trial (letters and words)", () => {
     renderStudio();
-    expect(recognition().modelId).toBe(MODEL.stageA);
-    expect(modelChoice(MODEL.stageA).checked).toBe(true);
+    expect(recognition().modelId).toBe(FIRST);
+    expect(modelChoice(FIRST).checked).toBe(true);
   });
 
-  it("offers the letters-and-words model and the person's own signs, and nothing else", () => {
+  it("offers the two letters-and-words models, the ASL letters and the person's own signs, and nothing else", () => {
     h.validatedPublished = false;
     renderStudio();
     expect(Object.values(MODEL_IDS).sort()).toEqual(Object.values(MODEL).sort());
     const offered = [...document.querySelectorAll<HTMLInputElement>('input[type="radio"]')].map((radio) => radio.value).filter((value) => value.startsWith("rtslr-"));
-    expect(offered).toEqual([MODEL.stageA, MODEL.ownSamples]);
+    expect(offered).toEqual([MODEL.trial, MODEL.stageA, MODEL.legacyAsl, MODEL.ownSamples]);
     for (const id of offered) {
       chooseModel(id);
       expect(recognition().modelId).toBe(id);
@@ -327,6 +332,7 @@ describe("commit settings handed to the recogniser", () => {
     [MODEL.validatedSlot, fromSettingsPanel],
     [MODEL.ownSamples, fromSettingsPanel],
     [MODEL.stageA, { minScore: 0.15, holdSeconds: 0.5, repeatWhileHeld: false }],
+    [MODEL.trial, { minScore: 0.15, holdSeconds: 0.5, repeatWhileHeld: false }],
   ])("%s, nothing saved", (id, expected) => {
     renderStudio();
     chooseModel(id);
@@ -357,6 +363,7 @@ describe("commit settings handed to the recogniser", () => {
 
   describe.each([
     ["Stage A", MODEL.stageA],
+    ["trial", MODEL.trial],
   ])("word score and word time, %s", (_name, id) => {
     it("starts at word score 0.15 and word time 0.9 s", () => {
       renderStudio();
@@ -515,6 +522,15 @@ describe("frames", () => {
     expect(provider(0)).toBe("A");
     expect(provider(1)).toBeNull();
   });
+
+  it("puts the label on the other hand when the model read that one", () => {
+    h.activeLabel = "L";
+    h.latest = { handSlot: 1 };
+    renderStudio(CAMERA_RUNNING);
+    const provider = h.tracking.setOverlayLabelProvider.mock.lastCall?.[0] as (slot: 0 | 1) => string | null;
+    expect(provider(0)).toBeNull();
+    expect(provider(1)).toBe("L");
+  });
 });
 
 describe("recognised signs reach the transcript", () => {
@@ -554,6 +570,7 @@ describe("recognised signs reach the transcript", () => {
 
   it.each([
     ["Stage A", MODEL.stageA, UNIFIED_WORDS],
+    ["trial", MODEL.trial, UNIFIED_TRIAL_WORDS],
   ])("knows the Hindi meaning of a %s word once that model is picked", (_name, id, words) => {
     renderStudio();
     // The first model may know words too: start from a model without words.
@@ -672,7 +689,7 @@ describe("the simulator and models that need the camera", () => {
     expect(note.closest('[role="status"]')).not.toBeNull();
   });
 
-  it.each([MODEL.ownSamples])("leaves %s in place: it can read the simulator's hands", (id) => {
+  it.each([MODEL.ownSamples, MODEL.legacyAsl])("leaves %s in place: it can read the simulator's hands", (id) => {
     const view = renderStudio(IDLE);
     chooseModel(id);
     fireEvent.click(screen.getByRole("button", { name: t.openSimulator }));
@@ -697,7 +714,17 @@ describe("the simulator and models that need the camera", () => {
     view.setTracking(SIMULATOR_RUNNING);
     expect(recognition().modelId).toBe(MODEL.legacyAsl);
     view.setTracking(IDLE);
-    expect(recognition().modelId).toBe(MODEL.stageA);
+    expect(recognition().modelId).toBe(FIRST);
+  });
+
+  it("reads the camera with the ASL letters when the person picks them, without following the body", () => {
+    const view = renderStudio(IDLE);
+    chooseModel(MODEL.legacyAsl);
+    fireEvent.click(screen.getByRole("button", { name: t.startCamera }));
+    view.setTracking(CAMERA_RUNNING);
+    expect(recognition().modelId).toBe(MODEL.legacyAsl);
+    expect(lastTrackingSettings().withPose).toBe(false);
+    expect(document.body.textContent).toContain("American Sign Language");
   });
 });
 
@@ -901,17 +928,17 @@ describe("a link to a model (?model=)", () => {
     expect(recognition().modelId).toBe(MODEL.ownSamples);
   });
 
-  it.each(["model=nothing", "model=", "model=Rtslr-Isl-Static", "model=__proto__", "model=rtslr-isl-unified-stage-b", "model=rtslr-legacy-asl-rules"])("ignores %j", (query) => {
+  it.each(["model=nothing", "model=", "model=Rtslr-Isl-Static", "model=__proto__", "model=rtslr-isl-unified-stage-b"])("ignores %j", (query) => {
     h.search = query;
     renderStudio();
-    expect(recognition().modelId).toBe(MODEL.stageA);
+    expect(recognition().modelId).toBe(FIRST);
   });
 
   it("ignores the slot for a validated model while none is published", () => {
     h.validatedPublished = false;
     h.search = `model=${MODEL.validatedSlot}`;
     renderStudio();
-    expect(recognition().modelId).toBe(MODEL.stageA);
+    expect(recognition().modelId).toBe(FIRST);
   });
 });
 
@@ -919,7 +946,7 @@ describe("what the model sees", () => {
   const t = studioMessages.en;
   const readout = () => screen.queryByText(t.seesTitle)?.closest("details") ?? null;
 
-  it.each([MODEL.stageA])("is one closed readout under the stage for %s", (id) => {
+  it.each([MODEL.stageA, MODEL.trial])("is one closed readout under the stage for %s", (id) => {
     renderStudio(CAMERA_RUNNING);
     chooseModel(id);
     const box = readout();
@@ -951,6 +978,7 @@ describe("the Settings tab follows the model", () => {
 
   it.each([
     [MODEL.stageA, ["0.05-0.5", "0.5-1.5", "0.5-2"]],
+    [MODEL.trial, ["0.05-0.5", "0.5-1.5", "0.5-2"]],
     [MODEL.ownSamples, ["0.5-0.95", "0.5-1.5", "0.5-2.5"]],
   ])("shows only the sliders %s reads (and the speaking speed)", (id, expected) => {
     renderStudio();

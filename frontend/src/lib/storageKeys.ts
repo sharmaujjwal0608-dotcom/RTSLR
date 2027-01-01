@@ -20,6 +20,9 @@ export const STUDIO_SETTINGS_KEY = "rtslr.studio.settings";
 export const WORD_DELAY_KEY = "rtslr.studio.unifiedWordDelay";
 export const WORD_SCORE_KEY = "rtslr.studio.unifiedWordScore";
 
+/** The sign model chosen in My space (components/space/SignCamera.tsx). */
+export const SPACE_MODEL_KEY = "rtslr.space.model";
+
 /** Settings of a model that was removed. Nothing writes them now; they stay listed so that older ones are deleted too. */
 const RETIRED_KEYS = [
   "rtslr.studio.fingerspellingMinScore",
@@ -48,6 +51,7 @@ export const LOCAL_STORAGE_KEYS: readonly string[] = [
   STUDIO_SETTINGS_KEY,
   WORD_DELAY_KEY,
   WORD_SCORE_KEY,
+  SPACE_MODEL_KEY,
   ...RETIRED_KEYS,
   ...TRANSCRIPT_KEYS,
   ...LEARNING_KEYS,
@@ -60,8 +64,9 @@ export const LOCAL_STORAGE_KEYS: readonly string[] = [
 export const LOCAL_STORAGE_NAMESPACES: readonly string[] = ["rtslr.learning."];
 
 /**
- * IndexedDB databases: the recorded samples (features/recognition/sampleStore.ts)
+ * IndexedDB databases: the recorded samples (features/recognition/sampleStore.ts),
+ * the notes of My space (features/notes/notesStore.ts)
  * and the speech-to-text model kept by the Call page's worker
  * (features/call/stt/voskClient.ts).
  */
-export const INDEXED_DB_NAMES: readonly string[] = ["rtslr-samples", "/vosk"];
+export const INDEXED_DB_NAMES: readonly string[] = ["rtslr-samples", "rtslr-notes", "/vosk"];

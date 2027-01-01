@@ -59,12 +59,13 @@ function serving(files: Record<string, string>): typeof fetch {
 }
 
 describe("registry", () => {
-  it("lists the four models with honest kinds, and the validated ISL model as not available", () => {
+  it("lists the five models with honest kinds, and the validated ISL model as not available", () => {
     const models = listModels();
     expect(models.map((m) => [m.id, m.info.kind, m.info.signLanguage, m.availability])).toEqual([
+      [MODEL_IDS.unifiedTrial, "experimental_isl_bundled", "ISL", "available"],
       [MODEL_IDS.unified, "experimental_isl_bundled", "ISL", "available"],
-      [MODEL_IDS.islUser, "experimental_isl_user_trained", "ASL", "available"],
       [MODEL_IDS.legacyAsl, "legacy_asl_prototype", "ASL", "available"],
+      [MODEL_IDS.islUser, "experimental_isl_user_trained", "ASL", "available"],
       [MODEL_IDS.validatedIsl, "validated_isl", "ISL", "not_available"],
     ]);
     const validated = models.find((m) => m.id === MODEL_IDS.validatedIsl)!;
@@ -77,15 +78,15 @@ describe("registry", () => {
     expect(MODEL_KIND_LABELS.experimental_isl_user_trained).toMatch(/not validated/);
   });
 
-  it("defaults to Stage A (letters and words) until a validated ISL model is available", () => {
-    expect(selectDefaultModelId(false)).toBe(MODEL_IDS.unified);
+  it("defaults to the 139-word model until a validated ISL model is available", () => {
+    expect(selectDefaultModelId(false)).toBe(MODEL_IDS.unifiedTrial);
     expect(selectDefaultModelId(true)).toBe(MODEL_IDS.validatedIsl);
     const defaults = listModels().filter((m) => m.isDefault);
-    expect(defaults.map((m) => m.id)).toEqual([MODEL_IDS.unified]);
+    expect(defaults.map((m) => m.id)).toEqual([MODEL_IDS.unifiedTrial]);
   });
 
-  it("lets a person choose only the letters-and-words model and their own signs", () => {
-    expect(choosableModels(listModels()).map((m) => m.id)).toEqual([MODEL_IDS.unified, MODEL_IDS.islUser]);
+  it("lets a person choose every model that exists", () => {
+    expect(choosableModels(listModels()).map((m) => m.id)).toEqual([MODEL_IDS.unifiedTrial, MODEL_IDS.unified, MODEL_IDS.legacyAsl, MODEL_IDS.islUser]);
   });
 
   it("creates each registered model and rejects unknown ids", () => {
@@ -101,7 +102,7 @@ describe("registry", () => {
 });
 
 describe("validated ISL model slot", () => {
-  it("with no model file: probe says so plainly, default stays Stage A", async () => {
+  it("with no model file: probe says so plainly, default stays the 139-word model", async () => {
     const probe = await probeValidatedIslModel({ policy, fetchImpl: notFound });
     expect(probe.available).toBe(false);
     expect(probe.message).toBe(NO_VALIDATED_ISL_MODEL);
@@ -109,7 +110,7 @@ describe("validated ISL model slot", () => {
     expect(probe.twoHand.status).toBe("missing");
 
     const resolved = await resolveDefaultModel({ policy, fetchImpl: notFound });
-    expect(resolved.modelId).toBe(MODEL_IDS.unified);
+    expect(resolved.modelId).toBe(MODEL_IDS.unifiedTrial);
     expect(resolved.models.find((m) => m.id === MODEL_IDS.validatedIsl)!.availability).toBe("not_available");
   });
 

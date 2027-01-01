@@ -11,7 +11,6 @@ import { useSavedNumber } from "@/lib/useSavedNumber";
 import { useHandTracking, type SimulatorOptions, type SimulatorPose } from "@/features/tracking";
 import {
   UNIFIED_STABILIZER,
-  UNIFIED_WORDS,
   setUnifiedWordDelay,
   setUnifiedWordScore,
   unifiedLive,
@@ -19,6 +18,7 @@ import {
   WORD_SCORE_RANGE,
   unifiedClassId,
   MODEL_IDS,
+  MODEL_WORDS,
   StrayLetters,
   choosableModels,
   listModels,
@@ -36,8 +36,8 @@ import {
 } from "@/lib/storageKeys";
 import { DEFAULT_STUDIO_SETTINGS, type StudioSettings } from "./SettingsPanel";
 
-/** The letters-and-words model. */
-export const isUnified = (id: string): boolean => id === MODEL_IDS.unified;
+/** A letters-and-words model. */
+export const isUnified = (id: string): boolean => Object.hasOwn(MODEL_WORDS, id);
 /** This model places the hands by the shoulders, so it needs body tracking and the live camera. */
 export const needsBody = isUnified;
 
@@ -184,9 +184,11 @@ export function useStudio() {
     : { minScore: settings.minScore, holdSeconds: settings.holdSeconds, repeatWhileHeld: settings.repeatWhileHeld };
   const recognition = useRecognition({ subscribe, modelId, settings: commitSettings, onCommit });
   const activeLabel = recognition.state.label;
+  /** The hand that was read: the ASL model reads the raised one. */
+  const labelSlot = recognition.state.latest?.handSlot ?? 0;
   useEffect(() => {
-    setOverlayLabelProvider((slot) => slot === 0 ? activeLabel : null);
-  }, [setOverlayLabelProvider, activeLabel]);
+    setOverlayLabelProvider((slot) => slot === labelSlot ? activeLabel : null);
+  }, [setOverlayLabelProvider, activeLabel, labelSlot]);
 
   const { reset: resetRecognition } = recognition;
   useEffect(() => {
@@ -196,7 +198,7 @@ export function useStudio() {
   // The unified model's word signs are words (so "I" is the pronoun, not the letter I), with Hindi glosses.
   useEffect(() => {
     if (!isUnified(modelId)) return;
-    for (const [name, w] of Object.entries(UNIFIED_WORDS)) {
+    for (const [name, w] of Object.entries(MODEL_WORDS[modelId])) {
       const classId = unifiedClassId(name);
       try {
         if (!vocabulary.get(classId, "ISL")) vocabulary.registerCustomClass({ classId, label: w.en, signLanguage: "ISL", kind: w.en.includes(" ") ? "phrase" : "word", hi: w.hi });

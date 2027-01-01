@@ -9,13 +9,25 @@
 import type { FrameFeatures, ModelInfo, RecognitionResult, SignModel } from "../../../../types/recognition";
 import { assignHands, windowInput, type FsFrame, type FsHand, type Points } from "../fingerspelling/features";
 import { Student, type StudentMeta } from "../fingerspelling/student";
+import { DEFAULT_STABILIZER_CONFIG } from "../../stabilizer";
 import WORDS from "./words.json";
+import WORDS_TRIAL from "./words_trial.json";
+import { isParked, type Side, withoutRestingHand } from "./restingHand";
+import { flatWordRow } from "./wordView";
 
 export const UNIFIED_MODEL_ID = "rtslr-isl-unified-stage-a";
 export const UNIFIED_ASSETS = "/models/unified/";
 /**
+ * The trial (RTSLR-V2 training/islconnect, 2026-12-28): Stage A's data plus 100 words of ISL-Connect. Since 2026-12-31
+ * (training/own_letters) also letters with a resting hand and two alphabet videos (two people), used with permission. Since 2027-01-01
+ * (training/own_words) 139 words: also two word videos of one person, used with permission, INCLUDE's clips of seven of their
+ * words, and nine more words of ISL-Connect. The id keeps its first number (112), so that saved settings still find the model.
+ */
+export const UNIFIED_TRIAL_MODEL_ID = "rtslr-isl-unified-trial-112";
+export const UNIFIED_TRIAL_ASSETS = "/models/unified_trial/";
+/**
  * Commit settings for the Studio's stabiliser: a letter or word must be the model's answer for half a second.
- * minScore is the word floor: the model itself only reports letters scoring at least LETTER_COMMIT.
+ * minScore is the word floor: the model itself decides which letters are sure enough (see `sureLetter`).
  */
 export const UNIFIED_STABILIZER = { minScore: 0.15, holdSeconds: 0.5 } as const;
 
@@ -26,6 +38,8 @@ const SCORE_EVERY_MS = 100;
 const HAND_HOLD_MS = 150;
 /** Wrist height on the shoulder (0) to hip (1) scale below which a hand counts as raised (training: 0.80). */
 const RAISED_BELOW = 0.8;
+/** Same scale: only a hand at least this low can be one that just lies in view. Letters are held higher than a desk or lap. */
+const IDLE_FROM = 0.45;
 /** A sign ends when no hand has been raised for this long (longer when the word delay is set above its default). */
 const END_GAP_MS = 300;
 const WORD_HOLD_MS = 500;
@@ -58,15 +72,26 @@ const WORD_MAX_MS = 4000;
 /** A word is reported for this long after its sign ends, so the stabiliser can commit it once. */
 const WORD_SHOW_MS = 900;
 /**
+ * With a slow camera the stabiliser's votes alone take most of that time (below 8 pictures a second no word was ever
+ * written), so the word stays until it has had its votes and its hold, but never longer than this.
+ */
+const WORD_SHOW_MAX_MS = 2500;
+/**
  * A word's score is spread over 79 classes (label smoothing), so a right word often scores 0.15-0.4. Chosen together
  * with WORD_MIN_MS (figures there).
  */
 const WORD_FLOOR = 0.15;
 /** If letters were held during a segment (fingerspelling), its end is not read as a word. */
-const LETTER_RUN_SCORE = 0.5;
 const LETTER_RUN_FRAMES = 3;
 /** Letters are only reported as recognised from this score (the old stabiliser threshold for letters). */
 const LETTER_COMMIT = 0.5;
+/**
+ * A letter below LETTER_COMMIT that still leads clearly: at least this score, and this many times the next answer of any
+ * kind. Only for models with `clearLeadLetters`. The trial's VALIDATION, letters written right / wrong, without and with it:
+ * chart shapes 58/0 -> 73/0%, ISLAN 42/6 -> 55/7.5%, other photos 55/10 -> 60/14%; letters seen inside word signs 2.6 -> 3.1%.
+ */
+const LETTER_LEAD_MIN = 0.2;
+const LETTER_LEAD = 4;
 /**
  * Range of the Studio's word score slider; the default is the model's own floor. Stage A VALIDATION, normal speed,
  * right / clips with a wrong word of 193: 0.05 -> 164/19, 0.15 -> 159/12, 0.25 -> 135/10, 0.5 -> 91/8.
@@ -102,6 +127,7 @@ const LETTERS = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i)
  * Copied from RTSLR-V2 training/unified/word_vocab.json; the Hindi glosses are machine-written, not reviewed.
  */
 export const UNIFIED_WORDS: Readonly<Record<string, { en: string; hi: string }>> = WORDS;
+export const UNIFIED_TRIAL_WORDS: Readonly<Record<string, { en: string; hi: string }>> = WORDS_TRIAL;
 
 /** Class id the transcript sees: letters share the fingerspelling ids, words get their own (so the word "I" is not the letter I). */
 export const unifiedClassId = (name: string): string => (LETTERS.includes(name) ? `fs-${name}` : `uw-${name.replace(/[^a-z]/g, "")}`);
@@ -132,6 +158,41 @@ export const UNIFIED_INFO: ModelInfo = {
   ],
 };
 
+export const UNIFIED_TRIAL_INFO: ModelInfo = {
+  ...UNIFIED_INFO,
+  id: UNIFIED_TRIAL_MODEL_ID,
+  version: "0.4.0",
+  name: "ISL letters + words (unified, 139-word trial)",
+  classes: unifiedClasses(UNIFIED_TRIAL_WORDS),
+  description:
+    `A trial with ${Object.keys(WORDS_TRIAL).length} ISL word signs and the fingerspelled letters. Sign the word, then lower your hands. Trained on data that allows commercial use, and on four videos used with permission.`,
+  limitations: [
+    "A trial, not validated. It was read on two people it never saw: 91.5% of 2,272 clips of its 109 ISL-Connect words were right.",
+    "It is weaker than Stage A on Stage A's own words (sitting: 87% against 91%) and on photos of letters (73% against 76%).",
+    "Letters: it also learned from the alphabet videos of two people, and to read a one-handed letter while the other hand rests in view. It reads those two people's way of signing best. With the hand shapes of this site's own letter drawings it still does not write A, D, O, T and X.",
+    "26 of its words were added from two videos of one person, and 15 of them it knows from that person alone. They may fail when you sign the word in another way.",
+    "It sees hands and arms, not the face. So it cannot tell \"How are you?\" from \"I'm fine\", and it does not read a nod as yes.",
+    "Some words, such as mother, father, sister and baby, seem to be signed in more than one way. It may know only one of them.",
+    "It often mixes up eat and food, good evening and good night, and thank you and school.",
+    "Lower your hands (out of view or to your lap) after each word: that is how the model knows the word has ended.",
+    "Keep your head, shoulders and both hands in view.",
+  ],
+};
+
+type Variant = {
+  info: ModelInfo;
+  assets: string;
+  words: Readonly<Record<string, { en: string; hi: string }>>;
+  wordRow?: (row: Float32Array) => Float32Array;
+  /** Leave a resting hand out of the letter view, for a model that never saw letters with one (the trial has learned them). */
+  hideRestingHand?: boolean;
+  /** Also write letters that score below LETTER_COMMIT but lead clearly (LETTER_LEAD). */
+  clearLeadLetters?: boolean;
+};
+const STAGE_A: Variant = { info: UNIFIED_INFO, assets: UNIFIED_ASSETS, words: UNIFIED_WORDS, hideRestingHand: true };
+/** Word floor 0.15 as in Stage A. Validation, sitting: 211 right and 22 wrong of 253 INCLUDE clips, 1858 and 159 of 2069 ISL-Connect clips. */
+export const UNIFIED_TRIAL: Variant = { info: UNIFIED_TRIAL_INFO, assets: UNIFIED_TRIAL_ASSETS, words: UNIFIED_TRIAL_WORDS, wordRow: flatWordRow, clearLeadLetters: true };
+
 
 const toPoints = (lm: { x: number; y: number; z: number }[]): Points => lm.map((p) => [p.x, p.y, p.z]);
 
@@ -143,8 +204,8 @@ type UnifiedMeta = StudentMeta & { classes?: string[]; short_view_clear?: number
  * When the hips are not seen (sitting at a desk), the hip line is placed 1.51 shoulder widths below the shoulders.
  * `aspect` = image width / height (landmarks are normalised per axis).
  */
-export function wristHeightInfo(pose: FsFrame["pose"], aspect = 16 / 9): { height: number; hipsEstimated: boolean } {
-  const none = { height: NaN, hipsEstimated: false };
+export function wristHeightInfo(pose: FsFrame["pose"], aspect = 16 / 9): { height: number; left: number; right: number; hipsEstimated: boolean } {
+  const none = { height: NaN, left: NaN, right: NaN, hipsEstimated: false };
   if (!pose) return none;
   const pt = (i: number) => pose.image[i];
   const vis = (i: number) => (pose.vis ? pose.vis[i] ?? 0 : 1);
@@ -162,7 +223,8 @@ export function wristHeightInfo(pose: FsFrame["pose"], aspect = 16 / 9): { heigh
     hy = sy + TORSO_PER_SHOULDER_WIDTH * width;
     hipsEstimated = true;
   }
-  return { height: (Math.min(...wy) - sy) / (hy - sy), hipsEstimated };
+  const on = (y: number) => (y - sy) / (hy - sy);
+  return { height: on(Math.min(...wy)), left: on(pt(L_WRIST)?.[1] ?? NaN), right: on(pt(R_WRIST)?.[1] ?? NaN), hipsEstimated };
 }
 
 /** Higher wrist on the shoulder (0) to hip (1) scale; NaN without usable shoulders. */
@@ -207,16 +269,20 @@ export class UnifiedModel implements SignModel {
   private buffer: FsFrame[] = [];
   private last: { t: number; out: Probs | null } | null = null;
   private seen: { left: { hand: FsHand; t: number } | null; right: { hand: FsHand; t: number } | null } = { left: null, right: null };
-  private segment: { start: number; lastActive: number; letterRun: number; letterRuns: number } | null = null;
-  private word: { name: string; score: number; until: number; start: number; candidates: { name: string; score: number }[] } | null = null;
+  /** `left` / `right`: that hand has been seen raised during this sign. */
+  private segment: { start: number; lastActive: number; letterRun: number; letterRuns: number; left: boolean; right: boolean } | null = null;
+  /** A hand that only lies in view (on a desk, on the stomach) while the other one signs. */
+  private idle: Side | null = null;
+  private word: { name: string; score: number; until: number; start: number; candidates: { name: string; score: number }[]; shown: number; votedAt: number; done: boolean } | null = null;
   private lastCheck: UnifiedLive["lastCheck"] = null;
 
   constructor(
     assets: string | null = null,
     private readonly fetcher: typeof fetch = (...a) => fetch(...a),
+    private readonly variant: Variant = STAGE_A,
   ) {
-    this.info = UNIFIED_INFO;
-    this.assets = assets ?? UNIFIED_ASSETS;
+    this.info = variant.info;
+    this.assets = assets ?? variant.assets;
   }
 
   async load(): Promise<void> {
@@ -237,6 +303,7 @@ export class UnifiedModel implements SignModel {
     this.last = null;
     this.seen = { left: null, right: null };
     this.segment = null;
+    this.idle = null;
     this.word = null;
     this.lastCheck = null;
     unifiedLive.current = null;
@@ -257,7 +324,7 @@ export class UnifiedModel implements SignModel {
   /** Long (word) view over the frames of one whole sign. For tests and offline use. */
   classifyLong(frames: FsFrame[]): Probs | null {
     if (!this.student || frames.length < MIN_FRAMES) return null;
-    const { x, hands } = windowInput(frames, this.student.mean, this.student.std);
+    const { x, hands } = windowInput(frames, this.student.mean, this.student.std, undefined, this.variant.wordRow);
     return { probs: hands ? this.student.predict(x) : [], hands };
   }
 
@@ -270,7 +337,7 @@ export class UnifiedModel implements SignModel {
   }
 
   private label(name: string): string {
-    return UNIFIED_WORDS[name]?.en ?? name;
+    return this.variant.words[name]?.en ?? name;
   }
 
   /**
@@ -299,13 +366,52 @@ export class UnifiedModel implements SignModel {
     const letter = all.find((c) => LETTERS.includes(c.name))?.score ?? 0;
     if (best.name === "__none__" || LETTERS.includes(best.name) || best.score < needed) return check("no_word", words, none, letter);
     check("word", words, none, letter);
-    this.word = { name: best.name, score: best.score, until: t + WORD_SHOW_MS, start: seg.start, candidates: all.slice(0, 3) };
+    this.word = { name: best.name, score: best.score, until: t + WORD_SHOW_MS, start: seg.start, candidates: all.slice(0, 3), shown: 0, votedAt: 0, done: false };
+  }
+
+  /** The word that just ended, while it is still to be shown. */
+  private wordShown(t: number) {
+    const w = this.word;
+    return w && (t <= w.until || (!w.done && t <= w.until - WORD_SHOW_MS + WORD_SHOW_MAX_MS)) ? w : null;
   }
 
   /** Lowest score a word needs now. A chosen score below the model's own floor lowers the after-letters one with it. */
   private WORD_FLOOR(afterLetters: boolean): number {
     const floor = wordScore ?? WORD_FLOOR;
     return afterLetters ? Math.max(floor, WORD_OVER_LETTERS * Math.min(1, floor / WORD_FLOOR)) : floor;
+  }
+
+  /**
+   * Whether a hand is raised to sign. A hand that only lies in view does not count once the other hand has done the
+   * signing: it would keep the sign open for ever and no word would be written. A letter held still by one hand is
+   * not affected, because no other hand was raised.
+   */
+  private signing(wrist: { left: number; right: number }, aspect: number): boolean {
+    const up = { left: wrist.left < RAISED_BELOW, right: wrist.right < RAISED_BELOW };
+    const parked = (side: Side) => wrist[side] >= IDLE_FROM && isParked(this.buffer, side, aspect);
+    if (up.left && up.right) {
+      const seg = this.segment, first: Side | null = seg && seg.left !== seg.right ? (seg.left ? "left" : "right") : null;
+      if (first && parked(first)) {
+        // The second hand comes up beside one that has only been lying there: the sign starts now.
+        this.idle = first;
+        this.segment = null;
+      } else if (this.idle && !parked(this.idle)) this.idle = null;
+      return true;
+    }
+    if (!up.left && !up.right) {
+      this.idle = null;
+      return false;
+    }
+    const only: Side = up.left ? "left" : "right";
+    if (!parked(only)) this.idle = null;
+    else if (this.segment?.[only === "left" ? "right" : "left"]) this.idle = only;
+    return this.idle !== only;
+  }
+
+  /** Whether the best of these answers (best first, at least two) is a letter that may be written. */
+  private sureLetter([best, next]: { name: string; score: number }[]): boolean {
+    if (!LETTERS.includes(best.name)) return false;
+    return best.score >= LETTER_COMMIT || (!!this.variant.clearLeadLetters && best.score >= LETTER_LEAD_MIN && best.score >= LETTER_LEAD * next.score);
   }
 
   /** Fastest wrist over the last 0.2 s, in shoulder widths per second; null without a usable body. */
@@ -359,12 +465,13 @@ export class UnifiedModel implements SignModel {
     const aspect = frame.imageWidth > 0 && frame.imageHeight > 0 ? frame.imageWidth / frame.imageHeight : 16 / 9;
     const hinfo = wristHeightInfo(pose, aspect);
     const wh = hinfo.height;
-    const active = anySeen && (Number.isFinite(wh) ? wh < RAISED_BELOW : true);
+    const active = anySeen && (Number.isFinite(wh) ? this.signing(hinfo, aspect) : true);
     const speed = this.wristSpeed(t, aspect);
     const moving = speed !== null && speed > LETTER_MAX_SPEED;
     if (active) {
-      if (!this.segment) this.segment = { start: t, lastActive: t, letterRun: 0, letterRuns: 0 };
+      if (!this.segment) this.segment = { start: t, lastActive: t, letterRun: 0, letterRuns: 0, left: false, right: false };
       this.segment.lastActive = t;
+      for (const side of ["left", "right"] as const) if (hands[side] && hinfo[side] < RAISED_BELOW) this.segment[side] = true;
     } else if (this.segment && t - this.segment.lastActive >= wordTimes.gapMs) {
       this.endSegment(t);
     }
@@ -375,11 +482,10 @@ export class UnifiedModel implements SignModel {
     let out: Probs | null;
     if (this.last && t - this.last.t < SCORE_EVERY_MS && this.last.out) out = this.last.out;
     else {
-      out = anySeen ? this.classifyShort(recent) : null;
+      out = anySeen ? this.classifyShort(this.variant.hideRestingHand ? withoutRestingHand(recent, aspect) : recent) : null;
       this.last = { t, out };
-      const b = out?.hands ? this.top(out.probs, 1)[0] : null;
       if (this.segment) {
-        const isLetter = !moving && !!b && LETTERS.includes(b.name) && b.score >= LETTER_RUN_SCORE;
+        const isLetter = !moving && !!out?.hands && this.sureLetter(this.top(out.probs, 2));
         this.segment.letterRun = isLetter ? this.segment.letterRun + 1 : 0;
         if (this.segment.letterRun === LETTER_RUN_FRAMES) this.segment.letterRuns += 1;
       }
@@ -396,12 +502,15 @@ export class UnifiedModel implements SignModel {
       segment: this.segment ? { ms: Math.round(t - this.segment.start), letterRuns: this.segment.letterRuns } : null,
       letters: shortTop,
       lastCheck: this.lastCheck,
-      wordSegmentStart: this.word && t <= this.word.until ? this.word.start : null,
+      wordSegmentStart: this.wordShown(t)?.start ?? null,
     };
 
     // --- a word that just ended wins over letters while it is shown
-    if (this.word && t <= this.word.until) {
-      const w = this.word;
+    const w = this.wordShown(t);
+    if (w) {
+      w.shown += 1;
+      if (w.shown === DEFAULT_STABILIZER_CONFIG.minVotes) w.votedAt = t;
+      w.done ||= w.shown > DEFAULT_STABILIZER_CONFIG.minVotes && t - w.votedAt >= wordTimes.holdMs;
       return {
         ...base,
         status: "recognized",
@@ -429,7 +538,7 @@ export class UnifiedModel implements SignModel {
         reason: "Hand moving: hold a letter still, or finish the word and lower your hands.",
       };
     }
-    if (!LETTERS.includes(best.name) || best.score < LETTER_COMMIT) {
+    if (!this.sureLetter(cands)) {
       return {
         ...base, candidates, score: best.score, scoreType: "classifier_score", status: "uncertain",
         reason: best.name === "__none__"

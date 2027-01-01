@@ -90,7 +90,7 @@ const PAGES_WITHOUT_CAMERA = [
 
 const CAMERA_CODE = /^(features\/(recognition|tracking|pipeline|call)|components\/(studio|call))\//;
 /** Data, not code: the word lists of the models (3.6 KB and 16.9 KB). */
-const ALLOWED = /^features\/recognition\/models\/unified\/words(_b)?\.json$/;
+const ALLOWED = /^features\/recognition\/models\/unified\/words(_trial)?\.json$/;
 
 describe("pages without a camera", () => {
   it.each(PAGES_WITHOUT_CAMERA)("%s reaches no recognition, tracking or call code", (page) => {

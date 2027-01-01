@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { emptyProgress, progressStore } from "@/features/learning/progressStore";
 import { getSampleStore } from "@/features/recognition/sampleStore";
+import { getNotesStore } from "@/features/notes";
 import { deleteAllLocalData } from "./localData";
 import { INDEXED_DB_NAMES, LOCAL_STORAGE_KEYS, STORAGE_PREFIX } from "./storageKeys";
 import { deleteStoredData } from "./storedData";
@@ -81,7 +82,7 @@ describe("deleteStoredData", () => {
     seed();
     const report = await deleteStoredData();
 
-    expect(report.databases).toEqual(["rtslr-samples"]);
+    expect(report.databases).toEqual(["rtslr-samples", "rtslr-notes"]);
     expect(report.errors).toHaveLength(1);
     expect(report.errors[0]).toContain("/vosk");
     expect(keysUnderPrefix(window.localStorage)).toEqual([]);
@@ -109,9 +110,13 @@ describe("deleteAllLocalData", () => {
     progressStore.toggleFavourite("hello");
     expect(window.localStorage.getItem("rtslr.learning.progress")).not.toBeNull();
     seed();
+    const notes = getNotesStore();
+    await notes.load();
+    notes.changeNote(notes.addNote("first").id, { text: "private" });
 
     const report = await deleteAllLocalData();
 
+    expect(notes.getState().notes).toEqual([]);
     expect(clearAll).toHaveBeenCalledTimes(1);
     expect(close).toHaveBeenCalledTimes(1);
     expect(order).toEqual(["clear", "close before 0 deletions"]);

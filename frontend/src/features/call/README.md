@@ -4,7 +4,7 @@ A call between a person who signs and a person who speaks. Signs become text (an
 person; speech becomes text for the deaf person. Page: `/call`. Screens: `src/components/call/` (`CallSetup` before
 the call, `CallRoom` in it).
 
-**Experimental.** It reads the 26 ISL letters and 52 word signs with the Studio's Stage A model (not validated),
+**Experimental.** It reads the 26 ISL letters and 139 word signs with the model the Studio opens with (not validated),
 turns English speech into text with a small offline model, and carries text only, through a relay on the RTSLR server
 (no audio or video).
 
@@ -84,7 +84,7 @@ The same list lives in `pipeline.ts` (`CALL_PIPELINE`) and is drawn on the page.
 
 | Part | Today | To make it real |
 |---|---|---|
-| Sign model | The experimental unified model, Stage A: 26 letters and 52 words, shoulders must be in view. Not validated. | Validate a model with a written method on people it never saw. Longer conversation needs more words and whole sentences. |
+| Sign model | The model the Studio opens with (experimental): 26 letters and 139 words, shoulders must be in view. Not validated. | Validate a model with a written method on people it never saw. Longer conversation needs more words and whole sentences. |
 | Transport | `createRelayTransport`: server-sent events plus POST to `/api/call/{room}`, relayed from the memory of one server process. Works with `next dev` and a single `next start`; not on serverless or several instances. No accounts: anyone with the invite can join. `createLoopbackTransport` (two tabs, one browser) is kept for tests. | Implement `CallTransport` over a WebRTC data channel in `createWebRtcTransport`; move signalling to the backend; add a TURN server and room tokens. |
 | Speech-to-text | Offline, English only: Vosk small model in a WebAssembly worker (`speechToText.ts`, `stt/`). Not evaluated by this project. | Hindi: add the Hindi Vosk model to `scripts/fetch_stt_model.py` and to `STT_MODELS`, then offer the language on the page. A larger model or another engine can replace `stt/voskClient.ts` behind the same controller. |
 | Audio / video of the call | None. Only text is exchanged. | Add media tracks to the WebRTC connection. |

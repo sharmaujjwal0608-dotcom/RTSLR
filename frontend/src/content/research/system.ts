@@ -156,6 +156,7 @@ export type ModelInputId = "single_hand_static" | "single_or_dual_static" | "seq
 /** One key per record. Several records share a kind, so the page takes its headings and element ids from the key. */
 export type ModelRecordKey =
   | "isl_unified_a"
+  | "isl_unified_trial"
   | "own_signs"
   | "legacy_asl"
   | "simulator"
@@ -184,7 +185,7 @@ export type ModelRecord = {
 
 /**
  * Mirrors the static `ModelInfo` of every model registered in
- * `frontend/src/features/recognition/registry.ts`: UNIFIED_INFO
+ * `frontend/src/features/recognition/registry.ts`: UNIFIED_INFO and UNIFIED_TRIAL_INFO
  * (models/unified/index.ts), ISL_USER_INFO
  * (models/islUserTemplates.ts), LEGACY_ASL_INFO (models/legacyAsl.ts) and
  * VALIDATED_ISL_PLACEHOLDER_INFO (models/validatedIsl.ts). The registry is not
@@ -220,12 +221,39 @@ export const MODEL_RECORDS: ModelRecord[] = [
     module: "frontend/src/features/recognition/models/unified/index.ts",
   },
   {
+    key: "isl_unified_trial",
+    kind: "experimental_isl_bundled",
+    exists: true,
+    name: "ISL letters + words (unified, 139-word trial)",
+    id: "rtslr-isl-unified-trial-112",
+    version: "0.4.0",
+    signLanguage: "ISL",
+    input: "sequence",
+    scoreType: "classifier_score",
+    validated: false,
+    description:
+      "A trial with 139 ISL word signs and the fingerspelled letters. Sign the word, then lower your hands. Trained on data that allows commercial use, and on four videos used with permission.",
+    limitations: [
+      "A trial, not validated. It was read on two people it never saw: 91.5% of 2,272 clips of its 109 ISL-Connect words were right.",
+      "It is weaker than Stage A on Stage A's own words (sitting: 87% against 91%) and on photos of letters (73% against 76%).",
+      "Letters: it also learned from the alphabet videos of two people, and to read a one-handed letter while the other hand rests in view. It reads those two people's way of signing best. With the hand shapes of this site's own letter drawings it still does not write A, D, O, T and X.",
+      "26 of its words were added from two videos of one person, and 15 of them it knows from that person alone. They may fail when you sign the word in another way.",
+      "It sees hands and arms, not the face. So it cannot tell \"How are you?\" from \"I'm fine\", and it does not read a nod as yes.",
+      "Some words, such as mother, father, sister and baby, seem to be signed in more than one way. It may know only one of them.",
+      "It often mixes up eat and food, good evening and good night, and thank you and school.",
+      "Lower your hands (out of view or to your lap) after each word: that is how the model knows the word has ended.",
+      "Keep your head, shoulders and both hands in view.",
+    ],
+    requires: [],
+    module: "frontend/src/features/recognition/models/unified/index.ts",
+  },
+  {
     key: "legacy_asl",
     kind: "legacy_asl_prototype",
     exists: true,
     name: "Legacy ASL fingerspelling prototype (rules)",
     id: "rtslr-legacy-asl-rules",
-    version: "1.0.1",
+    version: "1.0.2",
     signLanguage: "ASL",
     input: "single_hand_static",
     scoreType: "classifier_score",
@@ -236,7 +264,7 @@ export const MODEL_RECORDS: ModelRecord[] = [
       "American Sign Language letters only. It does not recognise Indian Sign Language.",
       "Never evaluated: no accuracy figure exists for these rules.",
       "The score is a sum of rule weights, not a probability.",
-      "One hand only. When two hands are visible only the primary hand is classified.",
+      "One hand only. When two hands are visible only the raised hand is classified.",
       "J and Z need movement. The fingertip-trail heuristics for them are weak and often fire on ordinary hand movement.",
       "Closed-fist letters (A, E, M, N, S, T) and the pairs U/V/R and I/J/Y are frequently confused. A closed fist can even score highest as P, because the downward-finger rule fires on curled fingertips.",
       "Thresholds were tuned by eye for an upright hand facing the camera; rotation, distance and camera angle change the result.",

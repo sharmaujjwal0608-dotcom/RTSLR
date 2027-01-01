@@ -37,10 +37,11 @@ function removeKeys(storage: Storage): number {
 
 /** "blocked": a tab or a worker still has the database open. */
 function deleteDatabase(name: string): Promise<"deleted" | "blocked" | "unavailable"> {
-  const factory: IDBFactory | undefined = (globalThis as { indexedDB?: IDBFactory }).indexedDB;
-  if (!factory) return Promise.resolve("unavailable");
   return new Promise((resolve) => {
     try {
+      // Reading `indexedDB` itself can throw when the browser blocks storage.
+      const factory: IDBFactory | undefined = (globalThis as { indexedDB?: IDBFactory }).indexedDB;
+      if (!factory) return resolve("unavailable");
       const request = factory.deleteDatabase(name);
       request.onsuccess = () => resolve("deleted");
       request.onerror = () => resolve("unavailable");

@@ -165,6 +165,8 @@ export type RecognitionResult = {
   timestamp: number;
   /** Number of hands the decision used. */
   handsUsed: 0 | 1 | 2;
+  /** Which hand a one-hand model read when two were visible. Left out: the first. */
+  handSlot?: 0 | 1;
   /** Best alternatives, highest score first (may be empty). */
   candidates: RecognitionCandidate[];
   /** Human-readable reason when status is "unsupported" or "uncertain". */

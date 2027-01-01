@@ -1,0 +1,558 @@
+{
+ "actor": {
+  "en": "Actor",
+  "hi": "अभिनेता"
+ },
+ "alright": {
+  "en": "Alright",
+  "hi": "ठीक है"
+ },
+ "artist": {
+  "en": "Artist",
+  "hi": "कलाकार"
+ },
+ "author": {
+  "en": "Author",
+  "hi": "लेखक"
+ },
+ "baby": {
+  "en": "Baby",
+  "hi": "बच्चा"
+ },
+ "bad": {
+  "en": "Bad",
+  "hi": "बुरा"
+ },
+ "bank": {
+  "en": "Bank",
+  "hi": "बैंक"
+ },
+ "bathroom": {
+  "en": "Bathroom",
+  "hi": "स्नानघर"
+ },
+ "beautiful": {
+  "en": "Beautiful",
+  "hi": "सुंदर"
+ },
+ "big": {
+  "en": "Big",
+  "hi": "बड़ा"
+ },
+ "book": {
+  "en": "Book",
+  "hi": "किताब"
+ },
+ "boy": {
+  "en": "Boy",
+  "hi": "लड़का"
+ },
+ "bus": {
+  "en": "Bus",
+  "hi": "बस"
+ },
+ "call": {
+  "en": "Call",
+  "hi": "फ़ोन करना"
+ },
+ "car": {
+  "en": "Car",
+  "hi": "कार"
+ },
+ "child": {
+  "en": "Child",
+  "hi": "बच्चा"
+ },
+ "city": {
+  "en": "City",
+  "hi": "शहर"
+ },
+ "close": {
+  "en": "Close",
+  "hi": "बंद करना"
+ },
+ "cold": {
+  "en": "Cold",
+  "hi": "ठंडा"
+ },
+ "computer": {
+  "en": "Computer",
+  "hi": "कंप्यूटर"
+ },
+ "court": {
+  "en": "Court",
+  "hi": "अदालत"
+ },
+ "deaf": {
+  "en": "Deaf",
+  "hi": "बधिर"
+ },
+ "doctor": {
+  "en": "Doctor",
+  "hi": "डॉक्टर"
+ },
+ "drink": {
+  "en": "Drink",
+  "hi": "पीना"
+ },
+ "eat": {
+  "en": "Eat",
+  "hi": "खाना (क्रिया)"
+ },
+ "family": {
+  "en": "Family",
+  "hi": "परिवार"
+ },
+ "fast": {
+  "en": "Fast",
+  "hi": "तेज़"
+ },
+ "father": {
+  "en": "Father",
+  "hi": "पिता"
+ },
+ "finish": {
+  "en": "Finish",
+  "hi": "समाप्त"
+ },
+ "food": {
+  "en": "Food",
+  "hi": "भोजन"
+ },
+ "friend": {
+  "en": "Friend",
+  "hi": "दोस्त"
+ },
+ "girl": {
+  "en": "Girl",
+  "hi": "लड़की"
+ },
+ "give": {
+  "en": "Give",
+  "hi": "देना"
+ },
+ "go": {
+  "en": "Go",
+  "hi": "जाना"
+ },
+ "good": {
+  "en": "Good",
+  "hi": "अच्छा"
+ },
+ "good afternoon": {
+  "en": "Good afternoon",
+  "hi": "शुभ दोपहर"
+ },
+ "good evening": {
+  "en": "Good evening",
+  "hi": "शुभ संध्या"
+ },
+ "good morning": {
+  "en": "Good morning",
+  "hi": "सुप्रभात"
+ },
+ "good night": {
+  "en": "Good night",
+  "hi": "शुभ रात्रि"
+ },
+ "ground": {
+  "en": "Ground",
+  "hi": "मैदान"
+ },
+ "happy": {
+  "en": "Happy",
+  "hi": "खुश"
+ },
+ "he": {
+  "en": "He",
+  "hi": "वह"
+ },
+ "hello": {
+  "en": "Hello",
+  "hi": "नमस्ते"
+ },
+ "help": {
+  "en": "Help",
+  "hi": "मदद"
+ },
+ "hospital": {
+  "en": "Hospital",
+  "hi": "अस्पताल"
+ },
+ "hot": {
+  "en": "Hot",
+  "hi": "गरम"
+ },
+ "house": {
+  "en": "House",
+  "hi": "घर"
+ },
+ "how are you": {
+  "en": "How are you",
+  "hi": "आप कैसे हैं"
+ },
+ "husband": {
+  "en": "Husband",
+  "hi": "पति"
+ },
+ "i": {
+  "en": "I",
+  "hi": "मैं"
+ },
+ "india": {
+  "en": "India",
+  "hi": "भारत"
+ },
+ "it": {
+  "en": "It",
+  "hi": "यह"
+ },
+ "job": {
+  "en": "Job",
+  "hi": "नौकरी"
+ },
+ "lawyer": {
+  "en": "Lawyer",
+  "hi": "वकील"
+ },
+ "library": {
+  "en": "Library",
+  "hi": "पुस्तकालय"
+ },
+ "location": {
+  "en": "Location",
+  "hi": "स्थान"
+ },
+ "man": {
+  "en": "Man",
+  "hi": "आदमी"
+ },
+ "manager": {
+  "en": "Manager",
+  "hi": "प्रबंधक"
+ },
+ "market": {
+  "en": "Market",
+  "hi": "बाज़ार"
+ },
+ "medicine": {
+  "en": "Medicine",
+  "hi": "दवाई"
+ },
+ "mother": {
+  "en": "Mother",
+  "hi": "माँ"
+ },
+ "new": {
+  "en": "New",
+  "hi": "नया"
+ },
+ "no": {
+  "en": "No",
+  "hi": "नहीं"
+ },
+ "office": {
+  "en": "Office",
+  "hi": "कार्यालय"
+ },
+ "old": {
+  "en": "Old",
+  "hi": "पुराना"
+ },
+ "open": {
+  "en": "Open",
+  "hi": "खोलना"
+ },
+ "pain": {
+  "en": "Pain",
+  "hi": "दर्द"
+ },
+ "park": {
+  "en": "Park",
+  "hi": "पार्क"
+ },
+ "patient": {
+  "en": "Patient",
+  "hi": "मरीज़"
+ },
+ "pen": {
+  "en": "Pen",
+  "hi": "क़लम"
+ },
+ "please": {
+  "en": "Please",
+  "hi": "कृपया"
+ },
+ "pleased": {
+  "en": "Pleased",
+  "hi": "प्रसन्न"
+ },
+ "police": {
+  "en": "Police",
+  "hi": "पुलिस"
+ },
+ "price": {
+  "en": "Price",
+  "hi": "क़ीमत"
+ },
+ "priest": {
+  "en": "Priest",
+  "hi": "पुजारी"
+ },
+ "reporter": {
+  "en": "Reporter",
+  "hi": "पत्रकार"
+ },
+ "restaurant": {
+  "en": "Restaurant",
+  "hi": "रेस्टोरेंट"
+ },
+ "sad": {
+  "en": "Sad",
+  "hi": "दुखी"
+ },
+ "school": {
+  "en": "School",
+  "hi": "विद्यालय"
+ },
+ "secretary": {
+  "en": "Secretary",
+  "hi": "सचिव"
+ },
+ "she": {
+  "en": "She",
+  "hi": "वह"
+ },
+ "sister": {
+  "en": "Sister",
+  "hi": "बहन"
+ },
+ "sit": {
+  "en": "Sit",
+  "hi": "बैठना"
+ },
+ "slow": {
+  "en": "Slow",
+  "hi": "धीमा"
+ },
+ "small": {
+  "en": "Small",
+  "hi": "छोटा"
+ },
+ "soldier": {
+  "en": "Soldier",
+  "hi": "सैनिक"
+ },
+ "store or shop": {
+  "en": "Shop",
+  "hi": "दुकान"
+ },
+ "street or road": {
+  "en": "Road",
+  "hi": "सड़क"
+ },
+ "student": {
+  "en": "Student",
+  "hi": "छात्र"
+ },
+ "tea": {
+  "en": "Tea",
+  "hi": "चाय"
+ },
+ "teacher": {
+  "en": "Teacher",
+  "hi": "शिक्षक"
+ },
+ "temple": {
+  "en": "Temple",
+  "hi": "मंदिर"
+ },
+ "thank you": {
+  "en": "Thank you",
+  "hi": "धन्यवाद"
+ },
+ "they": {
+  "en": "They",
+  "hi": "वे"
+ },
+ "time": {
+  "en": "Time",
+  "hi": "समय"
+ },
+ "today": {
+  "en": "Today",
+  "hi": "आज"
+ },
+ "tomorrow": {
+  "en": "Tomorrow",
+  "hi": "कल"
+ },
+ "train station": {
+  "en": "Train station",
+  "hi": "रेलवे स्टेशन"
+ },
+ "university": {
+  "en": "University",
+  "hi": "विश्वविद्यालय"
+ },
+ "wait": {
+  "en": "Wait",
+  "hi": "इंतज़ार"
+ },
+ "waiter": {
+  "en": "Waiter",
+  "hi": "वेटर"
+ },
+ "water": {
+  "en": "Water",
+  "hi": "पानी"
+ },
+ "we": {
+  "en": "We",
+  "hi": "हम"
+ },
+ "what": {
+  "en": "What",
+  "hi": "क्या"
+ },
+ "where": {
+  "en": "Where",
+  "hi": "कहाँ"
+ },
+ "which": {
+  "en": "Which",
+  "hi": "कौन सा"
+ },
+ "why": {
+  "en": "Why",
+  "hi": "क्यों"
+ },
+ "work": {
+  "en": "Work",
+  "hi": "काम"
+ },
+ "yes": {
+  "en": "Yes",
+  "hi": "हाँ"
+ },
+ "yesterday": {
+  "en": "Yesterday",
+  "hi": "कल (बीता)"
+ },
+ "you": {
+  "en": "You",
+  "hi": "आप"
+ },
+ "you (plural)": {
+  "en": "You (plural)",
+  "hi": "आप सब"
+ },
+ "again": {
+  "en": "Again",
+  "hi": "फिर से"
+ },
+ "bye": {
+  "en": "Bye",
+  "hi": "अलविदा"
+ },
+ "correct": {
+  "en": "Correct",
+  "hi": "सही"
+ },
+ "day": {
+  "en": "Day",
+  "hi": "दिन"
+ },
+ "difficult": {
+  "en": "Difficult",
+  "hi": "कठिन"
+ },
+ "don't understand": {
+  "en": "Don't understand",
+  "hi": "समझ नहीं आया"
+ },
+ "easy": {
+  "en": "Easy",
+  "hi": "आसान"
+ },
+ "fear": {
+  "en": "Fear",
+  "hi": "डर"
+ },
+ "hearing": {
+  "en": "Hearing",
+  "hi": "सुनने वाला"
+ },
+ "language": {
+  "en": "Language",
+  "hi": "भाषा"
+ },
+ "morning": {
+  "en": "Morning",
+  "hi": "सुबह"
+ },
+ "my name is": {
+  "en": "My name is",
+  "hi": "मेरा नाम है"
+ },
+ "namaste": {
+  "en": "Namaste",
+  "hi": "नमस्ते"
+ },
+ "no fear": {
+  "en": "No fear",
+  "hi": "डर नहीं"
+ },
+ "peace": {
+  "en": "Peace",
+  "hi": "शांति"
+ },
+ "remember": {
+  "en": "Remember",
+  "hi": "याद रखना"
+ },
+ "sign": {
+  "en": "Sign",
+  "hi": "संकेत"
+ },
+ "sorry": {
+  "en": "Sorry",
+  "hi": "माफ़ कीजिए"
+ },
+ "strong": {
+  "en": "Strong",
+  "hi": "मज़बूत"
+ },
+ "thank you very much": {
+  "en": "Thank you very much",
+  "hi": "बहुत-बहुत धन्यवाद"
+ },
+ "thin": {
+  "en": "Thin",
+  "hi": "पतला"
+ },
+ "understand": {
+  "en": "Understand",
+  "hi": "समझना"
+ },
+ "weak": {
+  "en": "Weak",
+  "hi": "कमज़ोर"
+ },
+ "welcome": {
+  "en": "Welcome",
+  "hi": "स्वागत है"
+ },
+ "woman": {
+  "en": "Woman",
+  "hi": "औरत"
+ },
+ "wrong": {
+  "en": "Wrong",
+  "hi": "गलत"
+ },
+ "hard": {
+  "en": "Hard",
+  "hi": "कठोर"
+ }
+}

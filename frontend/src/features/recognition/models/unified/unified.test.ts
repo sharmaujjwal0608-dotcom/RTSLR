@@ -124,6 +124,25 @@ describe("UnifiedModel.predict", () => {
     }
   }, 30000);
 
+  it.each([30, 10, 7.5, 6, 4])("writes a recognised word once, also at %s pictures a second", async (fps) => {
+    await model.load();
+    const c = longCases.find((x) => x.top === "pleased")!;
+    const last = c.frames[c.frames.length - 1];
+    model.reset();
+    const stab = new Stabilizer({ minScore: UNIFIED_STABILIZER.minScore, holdMs: UNIFIED_STABILIZER.holdSeconds * 1000 });
+    for (const f of c.frames) stab.update(model.predict(toFeatures(f)));
+    const written: string[] = [];
+    let shownUntil = 0;
+    for (let ms = 1000 / fps; ms <= 5000; ms += 1000 / fps) {
+      const r = model.predict(toFeatures({ t: last.t + ms, left: null, right: null, pose: last.pose }));
+      if (r.status === "recognized") shownUntil = ms;
+      const { commit } = stab.update(r);
+      if (commit) written.push(commit.classId);
+    }
+    expect(written).toEqual([unifiedClassId("pleased")]);
+    expect(shownUntil).toBeLessThanOrEqual(3100); // the pause that ends the sign, one picture, and the longest a word is shown
+  }, 30000);
+
   it("writes a word only when it reaches the chosen score", async () => {
     await model.load();
     const c = longCases.find((x) => x.top === "house")!; // the live logic scores this sign just under 0.15

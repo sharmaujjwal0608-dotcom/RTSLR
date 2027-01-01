@@ -7,6 +7,7 @@
  * part that needs no feature code is in ./storedData.ts.
  */
 import { progressStore } from "@/features/learning/progressStore";
+import { getNotesStore } from "@/features/notes";
 import { getSampleStore } from "@/features/recognition/sampleStore";
 import { deleteStoredData, type DeleteReport } from "./storedData";
 
@@ -22,6 +23,11 @@ export async function deleteAllLocalData(): Promise<DeleteReport> {
     samples.close();
   } catch (e) {
     errors.push(`samples: ${(e as Error).message}`);
+  }
+  try {
+    await getNotesStore().clearAll();
+  } catch (e) {
+    errors.push(`notes: ${(e as Error).message}`);
   }
   try {
     progressStore.reset();

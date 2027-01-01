@@ -10,14 +10,14 @@
  * Each stage says honestly whether it works today. The call page renders this
  * list, so the screen and the code cannot drift apart.
  *
- * The sign model is the experimental unified model: the 26 ISL letters and 52
+ * The sign model is the one the Studio opens with: the 26 ISL letters and 139
  * word signs. It needs the shoulders in view, so the call tracks the body too.
  * It is not validated.
  */
 
-import { MODEL_IDS } from "../recognition/registry";
+import { selectDefaultModelId } from "../recognition/registry";
 
-export const CALL_SIGN_MODEL_ID = MODEL_IDS.unified;
+export const CALL_SIGN_MODEL_ID = selectDefaultModelId(false);
 
 /**
  * - ready:     implemented elsewhere in RTSLR and reused as is.

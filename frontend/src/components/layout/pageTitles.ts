@@ -28,6 +28,7 @@ export const HINDI_TITLES: Readonly<Record<string, string>> = {
   "/learn/practice": withSite(`अभ्यास — ${LEARN}`),
   "/learn/progress": withSite(`प्रगति — ${LEARN}`),
   [SIGN_ROUTE]: withSite(`{sign} — ${LEARN}`),
+  "/my-space": withSite(nav.mySpace),
   "/product": withSite(nav.product),
   "/research": withSite("शोध नोट्स"),
   "/studio": withSite(nav.studio),

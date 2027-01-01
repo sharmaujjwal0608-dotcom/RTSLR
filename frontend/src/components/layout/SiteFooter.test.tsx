@@ -46,7 +46,7 @@ describe("site footer", () => {
   it("has three groups: Use, Learn about it, Project", () => {
     renderFooter();
     expect(groups()).toEqual([
-      ["Use", [["Studio", "/studio"], ["Learn ISL", "/learn"], ["Call", "/call"]]],
+      ["Use", [["Studio", "/studio"], ["My space", "/my-space"], ["Learn ISL", "/learn"], ["Call", "/call"]]],
       ["Learn about it", [["How it works", "/product"], ["Use cases", "/use-cases"], ["R&D", "/research"]]],
       ["Project", [["About", "/about"], ["Credits", "/credits"]]],
     ]);

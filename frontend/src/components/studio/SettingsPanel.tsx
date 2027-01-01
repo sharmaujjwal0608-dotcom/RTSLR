@@ -5,7 +5,7 @@ import { RotateCcw } from "lucide-react";
 import { Button, Slider, Switch } from "@/components/ui";
 import { formatMessage } from "@/features/language";
 import {
-  MODEL_IDS,
+  MODEL_WORDS,
   WORD_DELAY_RANGE,
   WORD_SCORE_RANGE,
 } from "@/features/recognition";
@@ -56,7 +56,7 @@ const scoreText = (v: number) => v.toFixed(2);
 export function SettingsPanel(props: SettingsPanelProps) {
   const t = useMessages(studioMessages);
   const { modelId, settings, onChange } = props;
-  const unified = modelId === MODEL_IDS.unified;
+  const unified = Object.hasOwn(MODEL_WORDS, modelId);
   const [wasReset, setWasReset] = useState(false);
 
   const hint = (text: string, value: string) => `${text} ${formatMessage(t.defaultValue, { value })}`;

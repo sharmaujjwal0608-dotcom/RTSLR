@@ -3,6 +3,7 @@ import { defineMessages } from "@/i18n";
 /** The menu, in display order. Home is the wordmark. Every href is a route that exists. */
 export const NAV_ITEMS = [
   { href: "/studio", key: "studio" },
+  { href: "/my-space", key: "mySpace" },
   { href: "/learn", key: "learn" },
   { href: "/call", key: "call" },
   { href: "/product", key: "product" },
@@ -23,7 +24,7 @@ const link = (key: NavKey): NavLink => [...NAV_ITEMS, ...MORE_PAGES].find((item)
 
 /** The footer: every page of the menu and of MORE_PAGES, once. */
 export const FOOTER_GROUPS: { key: "use" | "learnAbout" | "project"; links: NavLink[] }[] = [
-  { key: "use", links: [link("studio"), link("learn"), link("call")] },
+  { key: "use", links: [link("studio"), link("mySpace"), link("learn"), link("call")] },
   { key: "learnAbout", links: [link("product"), link("useCases"), link("research")] },
   { key: "project", links: [link("about"), link("credits")] },
 ];
@@ -42,6 +43,7 @@ export const layoutMessages = defineMessages({
   en: {
     nav: {
       studio: "Studio",
+      mySpace: "My space",
       learn: "Learn ISL",
       call: "Call",
       product: "How it works",
@@ -69,6 +71,7 @@ export const layoutMessages = defineMessages({
   hi: {
     nav: {
       studio: "स्टूडियो",
+      mySpace: "मेरा स्पेस",
       learn: "ISL सीखें",
       call: "कॉल",
       product: "यह कैसे काम करता है",

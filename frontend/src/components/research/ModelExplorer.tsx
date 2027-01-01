@@ -9,11 +9,12 @@ import { DocSection, Fact, Mono, lineTargetClass } from "./parts";
 export const modelMessages = defineMessages({
   en: {
     intro:
-      "Everything the Studio can run, with the description and limits the Studio itself shows for it. The ISL model here is experimental. One slot, a validated ISL model, is empty and stays visible so that nothing else is mistaken for it.",
+      "Everything the Studio can run, with the description and limits the Studio itself shows for it. Both ISL models here are experimental. One slot, a validated ISL model, is empty and stays visible so that nothing else is mistaken for it.",
     titles: {
       isl_unified_a: "ISL letters and 52 words (Stage A)",
+      isl_unified_trial: "ISL letters and 139 words (trial)",
       own_signs: "Your own signs",
-      legacy_asl: "Legacy ASL prototype",
+      legacy_asl: "ASL letters (American Sign Language)",
       simulator: "Simulator",
       validated_isl: "Validated ISL model — none yet",
     } satisfies Record<ModelRecordKey, string>,
@@ -44,11 +45,12 @@ export const modelMessages = defineMessages({
   },
   hi: {
     intro:
-      "स्टूडियो जो कुछ चला सकता है, वह सब यहाँ है — उसी विवरण और उन्हीं सीमाओं के साथ जो स्टूडियो ख़ुद दिखाता है। यहाँ का ISL मॉडल प्रयोगात्मक है। एक स्थान — प्रमाणित ISL मॉडल — ख़ाली है और दिखता रहता है, ताकि किसी और चीज़ को वह न समझ लिया जाए।",
+      "स्टूडियो जो कुछ चला सकता है, वह सब यहाँ है — उसी विवरण और उन्हीं सीमाओं के साथ जो स्टूडियो ख़ुद दिखाता है। यहाँ के दोनों ISL मॉडल प्रयोगात्मक हैं। एक स्थान — प्रमाणित ISL मॉडल — ख़ाली है और दिखता रहता है, ताकि किसी और चीज़ को वह न समझ लिया जाए।",
     titles: {
       isl_unified_a: "ISL के अक्षर और 52 शब्द (स्टेज A)",
+      isl_unified_trial: "ISL के अक्षर और 139 शब्द (परीक्षण)",
       own_signs: "आपके अपने संकेत",
-      legacy_asl: "पुराना ASL प्रोटोटाइप",
+      legacy_asl: "ASL के अक्षर (अमेरिकी सांकेतिक भाषा)",
       simulator: "सिम्युलेटर",
       validated_isl: "प्रमाणित ISL मॉडल — अभी कोई नहीं",
     } satisfies Record<ModelRecordKey, string>,

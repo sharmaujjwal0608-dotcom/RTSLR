@@ -12,7 +12,7 @@ export const overviewMessages = defineMessages({
     goal2:
       "The first milestone was deliberately narrow: static ISL fingerspelling and digits, evaluated on signers the model has never seen. That evaluation has not been done yet. An experimental model now also reads a short window of hand and body movement, for letters and a fixed list of word signs. None of this is \"ISL recognition\" in general: grammar, facial expression and the use of space are not read.",
     goal3:
-      "Today the pipeline runs end to end with one experimental ISL model for letters and a fixed list of words. A model built from samples a person records in their own browser can also run, and so can a simulator, which old ASL rules read. No model is validated. Three earlier ISL models were removed in December 2026.",
+      "Today the pipeline runs end to end with two experimental ISL models, each for letters and a fixed list of words. A model built from samples a person records in their own browser can also run, and so can the old rules for ASL letters, which read the simulator too. No model is validated. Three earlier ISL models were removed in December 2026.",
     establishedTitle: "What is established",
     establishedIntro: "Statements read on a source that was opened. The ids link to the reference list.",
     assumedTitle: "What is assumed",
@@ -30,7 +30,7 @@ export const overviewMessages = defineMessages({
     goal2:
       "पहला पड़ाव जान-बूझकर सीमित रखा गया था: स्थिर ISL फ़िंगरस्पेलिंग और अंक, जिनका मूल्यांकन ऐसे संकेतकर्ताओं पर हो जिन्हें मॉडल ने पहले कभी नहीं देखा। वह मूल्यांकन अभी नहीं हुआ है। एक प्रयोगात्मक मॉडल अब हाथों और शरीर की थोड़ी देर की गति भी पढ़ता है: अक्षरों और तय सूची के शब्दों के लिए। फिर भी यह सामान्य अर्थ में \"ISL पहचान\" नहीं है: व्याकरण, चेहरे के भाव और स्थान का उपयोग नहीं पढ़ा जाता।",
     goal3:
-      "आज पाइपलाइन शुरू से अंत तक एक प्रयोगात्मक ISL मॉडल के साथ चलती है, जो अक्षर और तय सूची के शब्द पढ़ता है। अपने ब्राउज़र में रिकॉर्ड किए गए नमूनों से बना मॉडल भी चल सकता है, और सिम्युलेटर भी, जिसे पुराने ASL नियम पढ़ते हैं। कोई भी मॉडल प्रमाणित नहीं है। तीन पुराने ISL मॉडल दिसंबर 2026 में हटा दिए गए।",
+      "आज पाइपलाइन शुरू से अंत तक दो प्रयोगात्मक ISL मॉडलों के साथ चलती है, जो अक्षर और तय सूची के शब्द पढ़ते हैं। अपने ब्राउज़र में रिकॉर्ड किए गए नमूनों से बना मॉडल भी चल सकता है, और ASL अक्षरों के पुराने नियम भी, जो सिम्युलेटर को भी पढ़ते हैं। कोई भी मॉडल प्रमाणित नहीं है। तीन पुराने ISL मॉडल दिसंबर 2026 में हटा दिए गए।",
     establishedTitle: "क्या स्थापित है",
     establishedIntro: "ऐसे कथन जो खोले गए स्रोत पर पढ़े गए। आईडी संदर्भ सूची से जुड़ी हैं।",
     assumedTitle: "क्या माना गया है",

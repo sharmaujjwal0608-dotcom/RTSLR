@@ -1,5 +1,5 @@
 /**
- * Whether the Studio's ISL model has a sign in its list.
+ * Whether the ISL model the Studio opens with has a sign in its list.
  *
  * The word list is the model's own label file. A word counts when its English name is the same as a label after
  * lower-casing and trimming. A different name counts only when it is in SAME_SIGN below. Other near names ("How" and
@@ -9,7 +9,7 @@
  * This says what a model was trained to read. It never says that the model reads it correctly.
  */
 
-import WORDS from "@/features/recognition/models/unified/words.json";
+import WORDS from "@/features/recognition/models/unified/words_trial.json";
 import type { SignItem } from "./content";
 
 export type ModelSupport =

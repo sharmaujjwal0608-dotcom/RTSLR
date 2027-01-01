@@ -67,14 +67,14 @@ type RecordingState = {
 ## `registry`
 
 ```ts
-const MODEL_IDS: { unified: "rtslr-isl-unified-stage-a"; validatedIsl: "rtslr-isl-static"; islUser: "rtslr-isl-user-templates"; legacyAsl: "rtslr-legacy-asl-rules" };
+const MODEL_IDS: { unified: "rtslr-isl-unified-stage-a"; unifiedTrial: "rtslr-isl-unified-trial-112"; validatedIsl: "rtslr-isl-static"; islUser: "rtslr-isl-user-templates"; legacyAsl: "rtslr-legacy-asl-rules" };
 const MODEL_KIND_LABELS: Record<ModelKind, string>;       // honest badge text (English)
 const NO_VALIDATED_ISL_MODEL: string;                     // the sentence to show
 
 function listModels(probe?: ValidatedIslProbe | null): RegistryEntry[];
 // RegistryEntry = { id, info, kindLabel, availability: "available" | "not_available", unavailableReason, isDefault }
 
-function selectDefaultModelId(validatedIslAvailable: boolean): RegisteredModelId; // false → unified; never legacyAsl
+function selectDefaultModelId(validatedIslAvailable: boolean): RegisteredModelId; // false → unifiedTrial; never legacyAsl
 function probeValidatedIslModel(deps?): Promise<ValidatedIslProbe>;               // never throws
 function resolveDefaultModel(deps?): Promise<{ modelId; probe; models: RegistryEntry[] }>;
 function createModel(id: string, deps?: { store?; knn?; validatedIsl? }): SignModel; // call load() before predict()

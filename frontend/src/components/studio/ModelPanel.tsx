@@ -4,18 +4,13 @@ import { useState } from "react";
 import { Badge, Disclosure, Input, Notice, RadioGroup } from "@/components/ui";
 import { MODEL_KEYS, useModelName } from "@/content/models/names";
 import { formatMessage } from "@/features/language";
-import { MODEL_IDS, UNIFIED_WORDS, choosableModels, type ModelLoadStatus, type RegistryEntry } from "@/features/recognition";
+import { MODEL_WORDS, choosableModels, wordCount, type ModelLoadStatus, type ModelWords, type RegistryEntry } from "@/features/recognition";
 import { useMessages } from "@/i18n";
 import type { ModelInfo, RecognitionCandidate } from "@/types/recognition";
 import { studioMessages } from "./messages";
 
-type Words = Readonly<Record<string, { en: string; hi: string }>>;
-const MODEL_WORDS: Readonly<Record<string, Words>> = {
-  [MODEL_IDS.unified]: UNIFIED_WORDS,
-};
-
 /** The words a model knows, in English and Hindi, with a search box. */
-function WordList({ words }: { words: Words }) {
+function WordList({ words }: { words: ModelWords }) {
   const t = useMessages(studioMessages);
   const [query, setQuery] = useState("");
   const all = Object.values(words);
@@ -72,12 +67,10 @@ export function ModelPanel({
   const selected = models.find((m) => m.id === modelId);
   const words = MODEL_WORDS[modelId];
 
-  // While the simulator runs, its own model is the one in use, so it is shown then and only then.
-  const shown = selected && !choosableModels(models).includes(selected) ? [selected, ...choosableModels(models)] : choosableModels(models);
-  const options = shown.map((model) => {
+  const options = choosableModels(models).map((model) => {
     const key = MODEL_KEYS[model.id];
     const text = key ? t.models[key] : null;
-    const count = Object.keys(MODEL_WORDS[model.id] ?? {}).length;
+    const count = wordCount(model.id);
     const lines: [string, string][] = !text
       ? [[t.modelReads, model.info.description]]
       : key === "validated"

@@ -48,7 +48,7 @@ type PageModule = {
   generateStaticParams?: () => Record<string, string>[];
 };
 
-/** The 15 routes of the site. `[id]` routes are visited once for the first and once for the last known id. */
+/** The 16 routes of the site. `[id]` routes are visited once for the first and once for the last known id. */
 const ROUTES: { route: string; load: () => Promise<unknown> }[] = [
   { route: "/", load: () => import("./page") },
   { route: "/about", load: () => import("./about/page") },
@@ -61,6 +61,7 @@ const ROUTES: { route: string; load: () => Promise<unknown> }[] = [
   { route: "/learn/practice", load: () => import("./learn/practice/page") },
   { route: "/learn/progress", load: () => import("./learn/progress/page") },
   { route: "/learn/sign/[id]", load: () => import("./learn/sign/[id]/page") },
+  { route: "/my-space", load: () => import("./my-space/page") },
   { route: "/product", load: () => import("./product/page") },
   { route: "/research", load: () => import("./research/page") },
   { route: "/studio", load: () => import("./studio/page") },
@@ -256,7 +257,7 @@ describe("the list of routes", () => {
       .map((file) => `/${file.replace(/\/?page\.tsx$/, "")}`)
       .sort();
     expect(onDisk).toEqual(ROUTES.map((entry) => entry.route).sort());
-    expect(ROUTES).toHaveLength(15);
+    expect(ROUTES).toHaveLength(16);
   });
 
   it("waits only for pages that are really not there yet, each with a written reason", () => {
@@ -324,8 +325,8 @@ describe("links", () => {
     }
   });
 
-  it("in the menu are the five, in order, and the footer names every page of the menu once", () => {
-    expect(NAV_ITEMS.map((item) => item.href)).toEqual(["/studio", "/learn", "/call", "/product", "/about"]);
+  it("in the menu are the six, in order, and the footer names every page of the menu once", () => {
+    expect(NAV_ITEMS.map((item) => item.href)).toEqual(["/studio", "/my-space", "/learn", "/call", "/product", "/about"]);
     const inFooter = FOOTER_GROUPS.flatMap((group) => group.links.map((link) => link.href));
     expect([...inFooter].sort()).toEqual([...NAV_ITEMS, ...MORE_PAGES].map((item) => item.href).sort());
   });

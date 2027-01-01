@@ -47,16 +47,23 @@ const messages = defineMessages({
     },
     models: {
       title: "What RTSLR can read",
-      lead: "The Studio opens with the letters-and-words model. You can also record your own signs. Neither is validated, so expect mistakes.",
+      lead: "The Studio opens with the model for ISL letters and words. You can also choose American Sign Language (ASL) letters, or record your own signs. None of them is validated, so expect mistakes.",
       caption: "Models in the Studio: what each reads, how to sign for it, what it needs and its known limits",
       columns: { model: "Model", reads: "Reads", how: "How to sign", needs: "Needs", limit: "Known limits" },
       rows: [
         {
-          model: "ISL letters and 52 words",
-          reads: "The 26 letters, and 52 words such as Hello, Thank you and School.",
+          model: "ISL letters and 139 words",
+          reads: "The 26 letters, and 139 words such as Hello, Thank you, Yes, No and Help.",
           how: "Hold a letter still for about half a second. Sign a word, then lower your hands.",
           needs: "The live camera, with your head, shoulders and both hands in view.",
-          limit: "32 of 50 letter photos were right on two people it had never seen. Two people are too few to say more. How well it reads words from new people is not known.",
+          limit: "On video clips of two people it had never seen, about 9 in 10 signs were right, for 109 words. Two people are too few to say more, and live use makes more mistakes. 15 other words it knows from one person only. Letters are read less well than words.",
+        },
+        {
+          model: "ASL letters",
+          reads: "The 26 letters of American Sign Language. No words, and not ISL.",
+          how: "Hold the letter still with one hand for about a second.",
+          needs: "One hand in view, upright and facing the camera.",
+          limit: "Simple rules from the first version of RTSLR, never tested on real signers. Closed hands such as A, E, M, N, S and T are often mixed up.",
         },
         {
           model: "Your own signs",
@@ -79,6 +86,7 @@ const messages = defineMessages({
         { what: "Hand points", where: "Nowhere.", kept: "Only inside the samples you record for your own signs." },
         { what: "Transcript", where: "Nowhere, unless you copy or export it yourself.", kept: "Until you close or reload the page. Longer only if you switch on “Keep history on this device”." },
         { what: "Your own signs", where: "Nowhere, unless you export them as a file yourself.", kept: "In this browser, until you delete them." },
+        { what: "Your notes in My space", where: "Nowhere, unless you save a copy as files yourself.", kept: "In this browser, until you delete them. Anyone who uses this browser can open them." },
         { what: "Call text", where: "To everyone who has the room's link or code, through the server that runs RTSLR. Whoever runs that server can read it as it passes.", kept: "Not on the server. It is gone when the page is closed." },
         { what: "Speech", where: "Your voice in a call is turned into text on this device. Text is read aloud by a voice on your device; if your browser has only an online voice, you are asked first, because the text then goes to the company that makes the voice.", kept: "No. There is no sound or video in a call." },
       ] satisfies DataRow[],
@@ -134,16 +142,23 @@ const messages = defineMessages({
     },
     models: {
       title: "RTSLR क्या पढ़ सकता है",
-      lead: "स्टूडियो अक्षरों और शब्दों वाले मॉडल के साथ खुलता है। आप अपने संकेत भी रिकॉर्ड कर सकते हैं। दोनों में से कोई भी प्रमाणित नहीं है, इसलिए गलतियाँ होंगी।",
+      lead: "स्टूडियो ISL के अक्षरों और शब्दों वाले मॉडल के साथ खुलता है। आप अमेरिकी सांकेतिक भाषा (ASL) के अक्षर भी चुन सकते हैं, या अपने संकेत रिकॉर्ड कर सकते हैं। इनमें से कोई भी प्रमाणित नहीं है, इसलिए गलतियाँ होंगी।",
       caption: "स्टूडियो के मॉडल: हर एक क्या पढ़ता है, उसके लिए संकेत कैसे करें, उसे क्या चाहिए और उसकी ज्ञात सीमाएँ",
       columns: { model: "मॉडल", reads: "क्या पढ़ता है", how: "संकेत कैसे करें", needs: "क्या चाहिए", limit: "ज्ञात सीमाएँ" },
       rows: [
         {
-          model: "ISL के अक्षर और 52 शब्द",
-          reads: "26 अक्षर, और 52 शब्द, जैसे नमस्ते, धन्यवाद और विद्यालय।",
+          model: "ISL के अक्षर और 139 शब्द",
+          reads: "26 अक्षर, और 139 शब्द, जैसे नमस्ते, धन्यवाद, हाँ, नहीं और मदद।",
           how: "अक्षर को लगभग आधा सेकंड स्थिर रखें। शब्द का संकेत करें, फिर हाथ नीचे कर लें।",
           needs: "चालू कैमरा, जिसमें सिर, कंधे और दोनों हाथ दिखें।",
-          limit: "जिन दो लोगों को इसने पहले नहीं देखा था, उनकी अक्षरों की 50 तस्वीरों में से 32 सही पढ़ी गईं। दो लोग इतने कम हैं कि इससे ज़्यादा नहीं कहा जा सकता। नए लोगों के शब्द यह कितने सही पढ़ता है, यह पता नहीं है।",
+          limit: "जिन दो लोगों को इसने पहले नहीं देखा था, उनके वीडियो में 109 शब्दों के 10 में से लगभग 9 संकेत सही पढ़े गए। दो लोग इतने कम हैं कि इससे ज़्यादा नहीं कहा जा सकता, और कैमरे के सामने गलतियाँ ज़्यादा होती हैं। 15 और शब्द इसने केवल एक ही व्यक्ति से सीखे हैं। अक्षर यह शब्दों से कम सही पढ़ता है।",
+        },
+        {
+          model: "ASL के अक्षर",
+          reads: "अमेरिकी सांकेतिक भाषा के 26 अक्षर। कोई शब्द नहीं, और यह ISL नहीं है।",
+          how: "एक हाथ से अक्षर को लगभग एक सेकंड स्थिर रखें।",
+          needs: "तस्वीर में एक हाथ, सीधा और कैमरे की ओर।",
+          limit: "RTSLR के पहले संस्करण के सरल नियम, जिनकी असली लोगों के संकेतों पर कभी जाँच नहीं हुई। A, E, M, N, S और T जैसे बंद हाथ वाले अक्षर अक्सर आपस में मिल जाते हैं।",
         },
         {
           model: "आपके अपने संकेत",
@@ -166,6 +181,7 @@ const messages = defineMessages({
         { what: "हाथ के बिंदु", where: "कहीं नहीं।", kept: "केवल उन नमूनों में, जो आप अपने संकेतों के लिए रिकॉर्ड करते हैं।" },
         { what: "ट्रांसक्रिप्ट", where: "कहीं नहीं, जब तक आप खुद उसे कॉपी या निर्यात न करें।", kept: "पेज बंद करने या दोबारा खोलने तक। इससे ज़्यादा तभी, जब आप “इतिहास इस डिवाइस पर रखें” चालू करें।" },
         { what: "आपके अपने संकेत", where: "कहीं नहीं, जब तक आप खुद उन्हें फ़ाइल के रूप में निर्यात न करें।", kept: "इसी ब्राउज़र में, जब तक आप उन्हें हटा न दें।" },
+        { what: "“मेरा स्पेस” में आपके नोट", where: "कहीं नहीं, जब तक आप खुद उनकी कॉपी फ़ाइलों में न सहेजें।", kept: "इसी ब्राउज़र में, जब तक आप उन्हें न हटाएँ। जो भी यह ब्राउज़र इस्तेमाल करता है, वह उन्हें खोल सकता है।" },
         { what: "कॉल का पाठ", where: "हर उस व्यक्ति तक जिसके पास रूम का लिंक या कोड है, उस सर्वर से होकर जिस पर RTSLR चलता है। सर्वर चलाने वाला उसे गुज़रते समय पढ़ सकता है।", kept: "सर्वर पर नहीं। पेज बंद होते ही यह चला जाता है।" },
         { what: "बोली", where: "कॉल में आपकी आवाज़ इसी डिवाइस पर पाठ में बदली जाती है। पाठ को आपके डिवाइस की आवाज़ पढ़कर सुनाती है; अगर ब्राउज़र में केवल ऑनलाइन आवाज़ है, तो पहले आपसे पूछा जाता है, क्योंकि तब पाठ आवाज़ बनाने वाली कंपनी के पास जाता है।", kept: "नहीं। कॉल में न आवाज़ जाती है, न वीडियो।" },
       ] satisfies DataRow[],

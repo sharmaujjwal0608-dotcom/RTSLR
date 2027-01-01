@@ -1,6 +1,6 @@
 # RTSLR
 
-RTSLR reads Indian Sign Language (ISL) from a camera and writes it as text, in the browser. The Studio uses one experimental model, Stage A: 26 letters and 52 words. You can also record your own signs. Nothing is validated, so expect mistakes. The simulator shows ASL sample hands and is a demo only.
+RTSLR reads Indian Sign Language (ISL) from a camera and writes it as text, in the browser. The Studio opens with an experimental model for 26 letters and 139 words. An earlier model with 52 words (Stage A), simple rules for American Sign Language (ASL) letters, and signs you record yourself can be chosen too. Nothing is validated, so expect mistakes. The simulator shows ASL sample hands and is a demo only.
 
 The datasets, their licences and the code used are listed on the Credits page (`/credits`). [ISL training](training/README.md) describes the earlier letters-only model, which the Studio no longer uses.
 

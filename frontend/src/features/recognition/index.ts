@@ -21,7 +21,9 @@ export type {
 export {
   MODEL_IDS,
   MODEL_KIND_LABELS,
+  MODEL_WORDS,
   NO_VALIDATED_ISL_MODEL,
+  WORD_MODEL_IDS,
   choosableModels,
   createModel,
   isRegisteredModelId,
@@ -29,11 +31,13 @@ export {
   probeValidatedIslModel,
   resolveDefaultModel,
   selectDefaultModelId,
+  wordCount,
 } from "./registry";
 export type {
   DefaultModelResolution,
   ModelAvailability,
   ModelFactoryDeps,
+  ModelWords,
   RegisteredModelId,
   RegistryEntry,
   ValidatedIslProbe,
@@ -81,6 +85,9 @@ export {
   UNIFIED_INFO,
   UNIFIED_MODEL_ID,
   UNIFIED_STABILIZER,
+  UNIFIED_TRIAL_INFO,
+  UNIFIED_TRIAL_MODEL_ID,
+  UNIFIED_TRIAL_WORDS,
   UNIFIED_WORDS,
   UnifiedModel,
   WORD_DELAY_RANGE,

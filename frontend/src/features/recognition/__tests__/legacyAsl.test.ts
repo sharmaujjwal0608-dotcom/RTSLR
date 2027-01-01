@@ -183,7 +183,7 @@ describe("LegacyAslModel", () => {
     expect(result).toMatchObject({ status: "no_hands", classId: null, score: null, scoreType: null, handsUsed: 0 });
   });
 
-  it("with two hands it classifies only the primary hand and says so", () => {
+  it("with two hands at the same height it classifies only the first and says so", () => {
     const result = new LegacyAslModel().predict(
       makeFeatures(2, { hands: [flatHand(0, FLAT_OPEN), flatHand(1, INDEX_AND_THUMB)] }),
     );
@@ -191,6 +191,22 @@ describe("LegacyAslModel", () => {
     expect(result.classId).toBe("B"); // slot 0, not the "L" hand in slot 1
     expect(result.handsUsed).toBe(1);
     expect(result.reason).toBe(REASONS.legacyPrimaryHandOnly);
+  });
+
+  it("with two hands it reads the raised one, and does not swap while they are level", () => {
+    const model = new LegacyAslModel();
+    const at = (slot: 0 | 1, shape: Landmark[], down: number) => flatHand(slot, shape.map((p) => ({ ...p, y: p.y + down })));
+    const read = (n: number, resting: number) =>
+      model.predict(makeFeatures(2, { timestamp: n * 33, hands: [at(0, FLAT_OPEN, resting), at(1, INDEX_AND_THUMB, 0)] }));
+    expect(read(0, 0.3)).toMatchObject({ classId: "L", handSlot: 1, handsUsed: 1, reason: REASONS.legacyPrimaryHandOnly });
+    // The other hand comes up level: the letter stays.
+    expect(read(1, 0)).toMatchObject({ classId: "L", handSlot: 1 });
+    expect(read(2, -0.03)).toMatchObject({ classId: "L", handSlot: 1 });
+    // It is clearly the higher one now.
+    expect(read(3, -0.2)).toMatchObject({ classId: "B", handSlot: 0 });
+    // After no hands, the first hand counts again.
+    model.predict(makeFeatures(0, { timestamp: 132 }));
+    expect(read(5, 0)).toMatchObject({ classId: "B", handSlot: 0 });
   });
 
   it("is uncertain when no rule clears the threshold", () => {

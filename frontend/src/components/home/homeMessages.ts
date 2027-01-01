@@ -5,7 +5,7 @@ export const homeMessages = defineMessages({
   en: {
     hero: {
       title: ["Sign to your camera.", "Read it as text."],
-      lead: "RTSLR reads the letters of Indian Sign Language (ISL) and 52 words. It is experimental, so expect mistakes.",
+      lead: "RTSLR reads the letters of Indian Sign Language (ISL) and 139 words. It is experimental, so expect mistakes.",
       primary: "Open Studio",
       demo: "Try without a camera",
       private: "Your camera picture stays in this browser.",
@@ -34,15 +34,19 @@ export const homeMessages = defineMessages({
       title: "What it reads today",
       lettersTitle: "26 letters",
       lettersLead: "Most ISL letters use both hands. Choose one to study it.",
-      wordsTitle: "52 words",
+      wordsTitle: "139 words",
       wordsLead: "Single words, not sentences. Slow, clear signing works best.",
       topics: {
-        talking: "Greetings and pronouns",
+        talking: "Greetings and talking",
         people: "People",
         places: "Places",
+        doing: "Things to do",
+        things: "Things",
+        describing: "Feelings and describing",
+        time: "Time and questions",
         work: "Work",
       } satisfies Record<WordTopic, string>,
-      more: "You can also record your own signs: they are saved in this browser only.",
+      more: "In the Studio you can also choose the letters of American Sign Language (ASL), or record your own signs. Yours are saved in this browser only.",
       moreLink: "How the model was tested",
     },
     limits: {
@@ -62,7 +66,7 @@ export const homeMessages = defineMessages({
   hi: {
     hero: {
       title: ["कैमरे के सामने संकेत करें।", "पाठ में पढ़ें।"],
-      lead: "RTSLR भारतीय सांकेतिक भाषा (ISL) के अक्षर और 52 शब्द पढ़ता है। यह प्रयोगात्मक है, इसलिए गलतियाँ होंगी।",
+      lead: "RTSLR भारतीय सांकेतिक भाषा (ISL) के अक्षर और 139 शब्द पढ़ता है। यह प्रयोगात्मक है, इसलिए गलतियाँ होंगी।",
       primary: "स्टूडियो खोलें",
       demo: "बिना कैमरे के आज़माएँ",
       private: "आपके कैमरे की तस्वीर इसी ब्राउज़र में रहती है।",
@@ -91,15 +95,19 @@ export const homeMessages = defineMessages({
       title: "यह आज क्या पढ़ता है",
       lettersTitle: "26 अक्षर",
       lettersLead: "ISL के ज़्यादातर अक्षर दोनों हाथों से बनते हैं। किसी अक्षर को चुनकर देखें।",
-      wordsTitle: "52 शब्द",
+      wordsTitle: "139 शब्द",
       wordsLead: "अकेले शब्द, वाक्य नहीं। धीरे और साफ़ संकेत करने पर सबसे अच्छा काम करता है।",
       topics: {
-        talking: "अभिवादन और सर्वनाम",
+        talking: "अभिवादन और बातचीत",
         people: "लोग",
         places: "जगहें",
+        doing: "करने की बातें",
+        things: "चीज़ें",
+        describing: "भावनाएँ और विशेषताएँ",
+        time: "समय और सवाल",
         work: "काम",
       } satisfies Record<WordTopic, string>,
-      more: "आप अपने संकेत भी रिकॉर्ड कर सकते हैं: वे केवल इसी ब्राउज़र में सहेजे जाते हैं।",
+      more: "स्टूडियो में आप अमेरिकी सांकेतिक भाषा (ASL) के अक्षर भी चुन सकते हैं, या अपने संकेत रिकॉर्ड कर सकते हैं। आपके संकेत केवल इसी ब्राउज़र में सहेजे जाते हैं।",
       moreLink: "मॉडल कैसे जाँचा गया",
     },
     limits: {

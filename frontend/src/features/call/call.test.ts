@@ -121,8 +121,8 @@ describe("placeholders say what they are", () => {
     expect(createWebRtcTransport().status).toBe("unsupported");
   });
 
-  it("runs on the experimental letters-and-words model and marks it as a stand-in", () => {
-    expect(CALL_SIGN_MODEL_ID).toBe(MODEL_IDS.unified);
+  it("runs on the model the Studio opens with and marks it as a stand-in", () => {
+    expect(CALL_SIGN_MODEL_ID).toBe(MODEL_IDS.unifiedTrial);
     expect(CALL_PIPELINE.find((s) => s.id === "sign_model")?.status).toBe("skeleton");
   });
 

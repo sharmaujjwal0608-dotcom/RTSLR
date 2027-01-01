@@ -1,0 +1,185 @@
+/* My space. Books stand on a shelf as small covers; a note shows the camera beside the text from 1024 px. */
+[data-cover] {
+  --cover: var(--surface);
+  --spine: var(--line-strong);
+}
+[data-cover="teal"] { --cover: var(--tint-teal); --spine: var(--tint-teal-ink); }
+[data-cover="clay"] { --cover: var(--accent-soft); --spine: var(--accent); }
+[data-cover="iris"] { --cover: var(--tint-iris); --spine: var(--tint-iris-ink); }
+[data-cover="sky"] { --cover: var(--info-soft); --spine: var(--info); }
+[data-cover="leaf"] { --cover: var(--success-soft); --spine: var(--success); }
+[data-cover="sun"] { --cover: var(--warning-soft); --spine: var(--warning); }
+
+.space-shelf {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+
+.space-book {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 9.5rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1rem 1rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-mark) var(--radius-card) var(--radius-card) var(--radius-mark);
+  background: linear-gradient(to right, var(--spine) 0.5rem, var(--cover) 0.5rem);
+  color: var(--ink);
+  text-align: left;
+  transition: box-shadow var(--duration-base) var(--ease-calm), translate var(--duration-base) var(--ease-calm);
+}
+
+.space-book:hover:not(:disabled) {
+  box-shadow: var(--elev-soft);
+  translate: 0 -2px;
+}
+
+.space-book[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.space-book[data-cover="new"] {
+  border: 1px dashed var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+}
+
+.space-book-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-h4);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.space-swatch {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--cover);
+  color: var(--ink);
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.space-swatch input {
+  accent-color: var(--ink);
+}
+
+.space-swatch:has(:checked) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  font-weight: 600;
+}
+
+.space-notes {
+  border-bottom: 1px solid var(--line);
+}
+
+.space-note-row {
+  border-top: 1px solid var(--line);
+}
+
+.space-note-row > a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
+  border-left: 4px solid var(--spine);
+  color: var(--ink);
+}
+
+.space-note-row > a:hover {
+  background: var(--background-secondary);
+}
+
+.space-note-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.space-note-rest {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.space-note {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 64rem) {
+  .space-note {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.space-view {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-card);
+  background: var(--background);
+  color: var(--ink);
+}
+
+.space-view-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--background);
+  text-align: center;
+}
+
+.space-view-on {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--scrim-strong);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.space-view-readout {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  min-height: 4rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--scrim-strong);
+}
+
+.space-view-hold {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--live);
+  transform-origin: left;
+}

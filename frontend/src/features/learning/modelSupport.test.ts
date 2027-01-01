@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import WORDS from "@/features/recognition/models/unified/words.json";
+import WORDS from "@/features/recognition/models/unified/words_trial.json";
 import { SIGNS, type SignItem } from "./content";
 import { SAME_SIGN, modelSupport, wordLabel } from "./modelSupport";
 
@@ -17,16 +17,16 @@ describe("modelSupport", () => {
   });
 
   it("finds the words of the model", () => {
-    for (const en of ["Hello", "Good morning", "Thank you"]) expect(reads(en)).toBe("word");
+    for (const en of ["Hello", "Good morning", "Thank you", "Yes", "Water", "Family"]) expect(reads(en)).toBe("word");
   });
 
   it("does not claim a word that only the removed 262-word model had", () => {
-    for (const en of ["Family", "Monday", "Good"]) expect(reads(en)).toBe("nothing");
+    for (const en of ["Monday", "Brother", "Name"]) expect(reads(en)).toBe("nothing");
   });
 
   it("does not match a near name", () => {
-    // The model has "job" and "how are you".
-    expect(reads("Work")).toBe("nothing");
+    // The model has "bye" and "how are you".
+    expect(reads("Goodbye")).toBe("nothing");
     expect(reads("How")).toBe("nothing");
     expect(modelSupport({ en: "Goodnight", kind: "word" })).toEqual({ reads: "nothing" });
     expect(modelSupport({ en: "Hell", kind: "word" })).toEqual({ reads: "nothing" });
@@ -46,8 +46,8 @@ describe("modelSupport", () => {
   });
 
   it("says nothing reads a word that is not in the list", () => {
-    expect(reads("Water")).toBe("nothing");
-    expect(reads("Please")).toBe("nothing");
+    expect(reads("Money")).toBe("nothing");
+    expect(reads("Village")).toBe("nothing");
   });
 
   it("ignores case and spare spaces only", () => {
@@ -61,12 +61,14 @@ describe("modelSupport", () => {
   });
 
   it("matches the word list as it is today", () => {
-    expect(Object.keys(WORDS)).toHaveLength(52);
+    expect(Object.keys(WORDS)).toHaveLength(139);
     const words = SIGNS.filter((s) => s.kind === "word" || s.kind === "phrase");
     const read = words.filter((s) => modelSupport(s).reads === "word");
     expect(words).toHaveLength(68);
     expect(read.map((s) => s.en)).toEqual([
-      "Hello", "Good morning", "Good night", "Thank you", "Home", "School", "Hospital", "Market", "Shop", "Office", "Bank", "Temple",
+      "Hello", "Good morning", "Good night", "Welcome", "Thank you", "Please", "Sorry", "Yes", "No", "Help", "Water", "Food", "Home",
+      "Work", "Friend", "Good", "Bad", "Family", "Mother", "Father", "Sister", "Husband", "Child", "What", "Where", "Why", "Which",
+      "Today", "Tomorrow", "Yesterday", "Morning", "School", "Hospital", "Market", "Shop", "Office", "Bank", "Temple",
       "Railway station", "City", "India",
     ]);
     // Every label of a matched word really is that word, in the model's own English, unless it is a pair of SAME_SIGN.

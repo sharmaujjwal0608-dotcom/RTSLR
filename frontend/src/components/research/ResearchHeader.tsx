@@ -11,7 +11,7 @@ const messages = defineMessages({
     checkedLocal: "Datasets used, runs and roadmap last checked against local files",
     statusTitle: "No ISL model is validated yet",
     status:
-      "The Studio runs one experimental ISL model. Its first test figures, with the limits of each test, are in the model explorer below. It has not been tested on enough new signers, so accuracy on people it has never seen is not known. Figures from other groups are labelled with their source. RTSLR is not suitable for medical, legal, emergency or other high-stakes communication.",
+      "The Studio runs two experimental ISL models. Their first test figures, with the limits of each test, are in the model explorer below. They were tested on very few new signers, so how well they read most people is not known. Figures from other groups are labelled with their source. RTSLR is not suitable for medical, legal, emergency or other high-stakes communication.",
     languageTitle: "The notes are in English",
     language: "",
   },
@@ -22,7 +22,7 @@ const messages = defineMessages({
     checkedLocal: "उपयोग किए गए डेटासेट, रन और रोडमैप स्थानीय फ़ाइलों से अंतिम बार मिलाए गए",
     statusTitle: "अभी कोई ISL मॉडल प्रमाणित नहीं है",
     status:
-      "स्टूडियो में एक प्रयोगात्मक ISL मॉडल चलता है। उसकी पहली जाँच के आँकड़े, हर जाँच की सीमाओं के साथ, नीचे मॉडल एक्सप्लोरर में हैं। उसकी जाँच पर्याप्त नए संकेतकर्ताओं पर नहीं हुई है, इसलिए जिन लोगों को उसने कभी नहीं देखा उन पर उसकी सटीकता पता नहीं है। दूसरे समूहों के आँकड़े अपने स्रोत के साथ दिखाए गए हैं। RTSLR चिकित्सा, क़ानूनी, आपातकालीन या दूसरी गंभीर बातचीत के लिए उपयुक्त नहीं है।",
+      "स्टूडियो में दो प्रयोगात्मक ISL मॉडल चलते हैं। उनकी पहली जाँच के आँकड़े, हर जाँच की सीमाओं के साथ, नीचे मॉडल एक्सप्लोरर में हैं। उनकी जाँच बहुत कम नए संकेतकर्ताओं पर हुई है, इसलिए ज़्यादातर लोगों के संकेत वे कितने सही पढ़ते हैं, यह पता नहीं है। दूसरे समूहों के आँकड़े अपने स्रोत के साथ दिखाए गए हैं। RTSLR चिकित्सा, क़ानूनी, आपातकालीन या दूसरी गंभीर बातचीत के लिए उपयुक्त नहीं है।",
     languageTitle: "टिप्पणियाँ अंग्रेज़ी में हैं",
     language:
       "इस पेज के शीर्षक और लेबल हिंदी में हैं। शोध अभिलेख — शीर्षक, सारांश, सीमाएँ, चेतावनियाँ और लाइसेंस की शब्दावली — अपनी मूल भाषा अंग्रेज़ी में ही दिखाए गए हैं, ताकि अनुवाद में उनका अर्थ न बदले।",

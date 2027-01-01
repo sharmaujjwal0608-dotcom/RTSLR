@@ -65,8 +65,7 @@ describe("the page of a word", () => {
     expect(screen.getByText(/The Studio’s model has this word in its list/)).toBeDefined();
     expect(screen.getByRole("link", { name: "Open Studio" })).toBeDefined();
     cleanup();
-    // Only the removed 262-word model had this one.
-    show("isl-family-mother");
+    show("isl-family-brother");
     expect(screen.getByText("The Studio’s model does not read this word.")).toBeDefined();
     expect(screen.queryByRole("link", { name: "Open Studio" })).toBeNull();
   });
@@ -81,7 +80,7 @@ describe("the page of a word", () => {
   });
 
   it("offers no Studio link for a word or number the model does not read", () => {
-    show("isl-everyday-water");
+    show("isl-everyday-money");
     expect(screen.getByText("The Studio’s model does not read this word.")).toBeDefined();
     expect(screen.queryByRole("link", { name: "Open Studio" })).toBeNull();
     cleanup();

@@ -447,12 +447,12 @@ export function ComponentGallery() {
           emptyText="No practice yet."
         />
         <DefinitionList>
-          <DataRow label="Reads" value="26 letters and 52 words" detail="Stage A" />
+          <DataRow label="Reads" value="26 letters and 139 words" detail="The model that opens first" />
           <DataRow label="Version" value="v0.1.0" mono />
         </DefinitionList>
         <DefinitionList layout="tiles">
           <StatTile label="Letters" value="26" detail="A to Z, from the code" />
-          <StatTile label="Words" value="52" detail="Stage A, from the code" />
+          <StatTile label="Words" value="139" detail="The model that opens first, from the code" />
         </DefinitionList>
         <ScrollRegion label="Wide content, example">
           <p className="w-max py-3 font-mono text-small whitespace-nowrap">

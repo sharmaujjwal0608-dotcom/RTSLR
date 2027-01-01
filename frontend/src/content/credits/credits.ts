@@ -33,8 +33,8 @@ const POINTS_ONLY: Text = {
 
 /**
  * Sources: RTSLR-V2/DATASET_REGISTRY.json and DATASET_LICENSES.json (licences, links), the `license` and
- * `attribution` fields of public/models/unified/student.json (authors of INCLUDE and
- * ISLAN, "landmarks extracted and augmented"), the dataset's own description.txt (NITJ) and README.md (ISL-Fingerspelling), and the header of
+ * `attribution` fields of public/models/unified/student.json and unified_trial/student.json (authors of INCLUDE,
+ * ISLAN and ISL-Connect, "landmarks extracted and augmented"), the dataset's own description.txt (NITJ) and README.md (ISL-Fingerspelling), and the header of
  * content/demo/islLetterPoses.ts (the drawings).
  */
 export const DATASETS: readonly DatasetCredit[] = [
@@ -52,6 +52,22 @@ export const DATASETS: readonly DatasetCredit[] = [
     changed: {
       en: "Only the points of the hands and upper body were measured from the videos. No video is part of the site.",
       hi: "वीडियो से केवल हाथों और ऊपरी शरीर के बिंदु मापे गए। कोई वीडियो साइट का हिस्सा नहीं है।",
+    },
+  },
+  {
+    id: "isl_connect",
+    name: "ISL-Connect",
+    alsoNamed: ["ISL-Connect"],
+    by: "S. Mouli, N. Raj K, A. Gupta et al. “ISL-Connect: A Large-Scale Real-World Indian Sign Language Dataset Collected from Deaf Signers”, arXiv:2612.32802, 2026",
+    licence: "CC BY 4.0",
+    url: "https://arxiv.org/abs/2612.32802",
+    usedFor: {
+      en: "109 of the word signs of the 139-word trial model.",
+      hi: "139 शब्दों वाले परीक्षण मॉडल के 109 शब्द-संकेत।",
+    },
+    changed: {
+      en: "Only the published points of the hands and upper body were used, converted to this project's own measurements. The model never saw its videos, and none is part of the site.",
+      hi: "केवल हाथों और ऊपरी शरीर के प्रकाशित बिंदु लिए गए और इस प्रोजेक्ट के अपने मापों में बदले गए। मॉडल ने इसके वीडियो कभी नहीं देखे, और कोई वीडियो साइट का हिस्सा नहीं है।",
     },
   },
   {
@@ -131,6 +147,13 @@ export type ModelData = {
  */
 export const MODEL_DATA: Partial<Record<ModelRecordKey, ModelData>> = {
   isl_unified_a: { datasets: ["realsign", "hannure", "nitj", "include", "islan"] },
+  isl_unified_trial: {
+    datasets: ["realsign", "hannure", "nitj", "include", "islan", "isl_connect"],
+    note: {
+      en: "Also two alphabet videos of two people and two word videos of one person, all used with permission. Only the points of the hands and upper body were measured from them, and the videos are not part of the site.",
+      hi: "साथ ही दो लोगों के वर्णमाला के दो वीडियो और एक व्यक्ति के शब्दों के दो वीडियो, सभी अनुमति के साथ। उनसे केवल हाथों और ऊपरी शरीर के बिंदु मापे गए, और वीडियो साइट का हिस्सा नहीं हैं।",
+    },
+  },
   own_signs: {
     datasets: [],
     note: {

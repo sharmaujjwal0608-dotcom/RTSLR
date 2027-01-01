@@ -189,6 +189,12 @@ export const studioMessages = defineMessages({
         view: "Head, shoulders and both hands. Lower your hands after each word.",
         limit: "Experimental. On two people it had never seen, it read 32 of 50 letter photos right. How well it reads words from new people is not known.",
       },
+      trial: {
+        name: MODEL_NAMES.en.trial,
+        reads: "The 26 letters and {count} word signs, including yes, no, sorry, water and help.",
+        view: "Head, shoulders and both hands. Lower your hands after each word.",
+        limit: "A trial for testing. It read 91% of the signs of 109 words right on two people it had never seen. 15 other words it knows from one person only, and it is weaker than Stage A on photos of letters.",
+      },
       own: {
         name: MODEL_NAMES.en.own,
         reads: "Still hand shapes that you record in the Train tab.",
@@ -197,9 +203,9 @@ export const studioMessages = defineMessages({
       },
       asl: {
         name: MODEL_NAMES.en.asl,
-        reads: "American Sign Language letters, A to Z. Not ISL.",
+        reads: "The 26 letters of American Sign Language (ASL). No words, and not ISL.",
         view: "One hand, upright, facing the camera.",
-        limit: "Rules written by hand and never tested. The simulator uses this model.",
+        limit: "Simple rules from the first version of RTSLR, never tested on real signers. They often mix up closed hands (A, E, M, N, S and T). The simulator uses this model too.",
       },
       validated: {
         name: MODEL_NAMES.en.validated,
@@ -457,6 +463,12 @@ export const studioMessages = defineMessages({
         view: "सिर, कंधे और दोनों हाथ। हर शब्द के बाद हाथ नीचे करें।",
         limit: "प्रयोगात्मक। जिन दो लोगों को इसने पहले नहीं देखा था, उनकी अक्षरों की 50 तस्वीरों में से 32 सही पढ़ीं। नए लोगों के शब्द यह कितना सही पढ़ता है, यह पता नहीं है।",
       },
+      trial: {
+        name: MODEL_NAMES.hi.trial,
+        reads: "26 अक्षर और {count} शब्दों के संकेत, जैसे हाँ, नहीं, माफ़ कीजिए, पानी और मदद।",
+        view: "सिर, कंधे और दोनों हाथ। हर शब्द के बाद हाथ नीचे करें।",
+        limit: "जाँच के लिए परीक्षण मॉडल। दो नए लोगों के साथ इसने 109 शब्दों के 91% संकेत सही पढ़े। 15 और शब्द इसने केवल एक ही व्यक्ति से सीखे हैं, और अक्षरों की तस्वीरों में यह Stage A से कमज़ोर है।",
+      },
       own: {
         name: MODEL_NAMES.hi.own,
         reads: "हाथ के स्थिर आकार, जो आप प्रशिक्षण टैब में रिकॉर्ड करते हैं।",
@@ -465,9 +477,9 @@ export const studioMessages = defineMessages({
       },
       asl: {
         name: MODEL_NAMES.hi.asl,
-        reads: "अमेरिकी सांकेतिक भाषा के अक्षर, A से Z। यह ISL नहीं है।",
+        reads: "अमेरिकी सांकेतिक भाषा (ASL) के 26 अक्षर। कोई शब्द नहीं, और यह ISL नहीं है।",
         view: "एक हाथ, सीधा, कैमरे की ओर।",
-        limit: "हाथ से लिखे नियम, जिनकी कभी जाँच नहीं हुई। सिम्युलेटर इसी मॉडल का उपयोग करता है।",
+        limit: "RTSLR के पहले संस्करण के सरल नियम, जिनकी असली लोगों के संकेतों पर कभी जाँच नहीं हुई। बंद हाथ वाले अक्षर (A, E, M, N, S और T) अक्सर आपस में मिल जाते हैं। सिम्युलेटर भी इसी मॉडल का उपयोग करता है।",
       },
       validated: {
         name: MODEL_NAMES.hi.validated,

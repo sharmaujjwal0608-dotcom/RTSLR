@@ -2,6 +2,7 @@
 export const PUBLIC_ROUTES = [
   "/",
   "/studio",
+  "/my-space",
   "/learn",
   "/learn/alphabet",
   "/learn/everyday",

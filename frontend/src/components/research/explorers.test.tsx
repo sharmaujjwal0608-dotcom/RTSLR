@@ -74,7 +74,7 @@ describe("ModelExplorer", () => {
     for (const entry of entries) {
       expect(within(entry).getByText("Validated").nextElementSibling?.textContent).toBe("No");
     }
-    expect(screen.getByRole("article", { name: "Legacy ASL prototype" }).textContent).toContain(
+    expect(screen.getByRole("article", { name: "ASL letters (American Sign Language)" }).textContent).toContain(
       "It does not recognise Indian Sign Language",
     );
   });
